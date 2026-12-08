@@ -8,6 +8,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import socket
@@ -174,7 +175,7 @@ def active(unit):
 
 def preflight(site):
     ap = validate_site(site)
-    release = os.freedesktop_os_release()
+    release = platform.freedesktop_os_release()
     require(release.get("ID") in ("debian", "raspbian"),
             "Diese Integration unterstützt Debian und Raspberry Pi OS.")
     require(Path("/proc/1/comm").read_text().strip() == "systemd", "systemd muss als PID 1 laufen.")

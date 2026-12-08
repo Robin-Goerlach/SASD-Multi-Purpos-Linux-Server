@@ -21,6 +21,15 @@ Die WLAN-Konfiguration verwendet WPA2-Personal mit CCMP, optionalen geschützten
 
 ## Einstieg
 
+Nach dem Klonen kann Codex mit einer getesteten, rein lesenden Bestandsaufnahme beginnen:
+
+```bash
+./codex-start.sh
+codex
+```
+
+Die ausführliche Arbeitsreihenfolge und ein geeigneter Startauftrag stehen im [Codex-Runbook](docs/CODEX-RUNBOOK.md). `AGENTS.md` wird als verbindliche Arbeitsanweisung im Repository mitgeführt.
+
 1. [Installations- und Abnahmehandbuch](docs/INSTALLATION.md) an der lokalen Konsole öffnen.
 2. [Beispielinventar](config/site.example.json) kopieren und Schnittstellen, Adressen und Benutzer am echten Pi bestätigen.
 3. Das Ziel mit `check` prüfen, anschließend `apply` ausführen und die Abnahme von einem WLAN-Client durchführen.

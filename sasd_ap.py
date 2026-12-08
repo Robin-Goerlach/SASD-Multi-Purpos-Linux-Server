@@ -8,6 +8,7 @@ import ipaddress
 import json
 import os
 from pathlib import Path
+import platform
 import pwd
 import re
 import shutil
@@ -285,7 +286,7 @@ def nm_unmanaged(iface):
 
 def preflight(site):
     ap = validate_site(site)
-    release = os.freedesktop_os_release()
+    release = platform.freedesktop_os_release()
     require(release.get("ID") in ("debian", "raspbian")
             and release.get("VERSION_CODENAME") in ("bookworm", "trixie"),
             "Unterstützt werden Debian 12/13 und passende Raspberry-Pi-OS-Lite-Basen.")

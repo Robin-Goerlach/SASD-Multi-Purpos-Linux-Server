@@ -1,0 +1,45 @@
+{
+  "ap_interface": "wlan0",
+  "ap_address": "192.168.21.1/24",
+  "local_domain": "kle.rnd.sasd.de",
+  "web_domain": "pihole.kle.rnd.sasd.de",
+  "web_https_port": 8443,
+  "upstream_dns": [
+    "192.168.20.254"
+  ],
+  "local_records": [
+    {
+      "address": "192.168.21.1",
+      "names": [
+        "inf01.kle.rnd.sasd.de",
+        "inf01",
+        "pihole.kle.rnd.sasd.de",
+        "pihole"
+      ]
+    },
+    {
+      "address": "192.168.20.251",
+      "names": [
+        "rndpc01.kle.rnd.sasd.de",
+        "rndpc01"
+      ]
+    },
+    {
+      "address": "192.168.20.254",
+      "names": [
+        "fritz01.kle.rnd.sasd.de",
+        "fritz01"
+      ]
+    }
+  ],
+  "cname_records": [
+    {
+      "alias": "dns.kle.rnd.sasd.de",
+      "target": "inf01.kle.rnd.sasd.de"
+    },
+    {
+      "alias": "jump.kle.rnd.sasd.de",
+      "target": "inf01.kle.rnd.sasd.de"
+    }
+  ]
+}

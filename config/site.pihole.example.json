@@ -1,0 +1,14 @@
+{
+  "uplink_interface": "eth0",
+  "ap_interface": "wlan0",
+  "country": "DE",
+  "channel": 6,
+  "ssid": "SASD-RND",
+  "ap_address": "192.168.21.1/24",
+  "dhcp_start": "192.168.21.100",
+  "dhcp_end": "192.168.21.149",
+  "admin_user": "robin",
+  "ssh_jump_targets": [],
+  "wlan_dns_server": "192.168.21.1",
+  "wlan_admin_https_port": 8443
+}

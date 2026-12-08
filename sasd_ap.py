@@ -25,10 +25,11 @@ TARGET = "sasd-ap.target"
 SERVICES = ("sasd-hostapd", "sasd-dhcp", "sasd-sshd", "sasd-wlan-address", "sasd-ap-firewall")
 NM = Path("/etc/NetworkManager/conf.d/90-sasd-ap.conf")
 APT = Path("/etc/apt/apt.conf.d/99-sasd-ap-updates")
-SITE_FIELDS = {
+REQUIRED_SITE_FIELDS = {
     "uplink_interface", "ap_interface", "country", "channel", "ssid",
     "ap_address", "dhcp_start", "dhcp_end", "admin_user", "ssh_jump_targets",
 }
+OPTIONAL_SITE_FIELDS = {"wlan_dns_server", "wlan_admin_https_port"}
 REQUIRED = (
     "ip", "iw", "ss", "sysctl", "systemctl", "systemd-escape", "nft",
     "dnsmasq", "hostapd", "sshd", "unattended-upgrade",
@@ -52,9 +53,11 @@ def require(condition, message):
 
 
 def validate_site(site):
-    require(isinstance(site, dict) and site.keys() == SITE_FIELDS,
-            "Die Inventardatei muss genau die Felder aus config/site.example.json enthalten.")
-    for key in SITE_FIELDS - {"channel", "ssh_jump_targets"}:
+    require(isinstance(site, dict)
+            and REQUIRED_SITE_FIELDS <= site.keys()
+            and site.keys() <= REQUIRED_SITE_FIELDS | OPTIONAL_SITE_FIELDS,
+            "Die Inventardatei enthält fehlende oder unbekannte Felder.")
+    for key in REQUIRED_SITE_FIELDS - {"channel", "ssh_jump_targets"}:
         require(isinstance(site[key], str), f"{key} muss eine Zeichenkette sein.")
     for key in ("uplink_interface", "ap_interface"):
         require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,14}", site[key])
@@ -86,6 +89,19 @@ def validate_site(site):
         require(address not in ap.network
                 and any(address in ipaddress.IPv4Network(net) for net in private_ranges),
                 "Sprungziele müssen private IPv4-Adressen außerhalb des AP-Netzes sein.")
+    dns_server = site.get("wlan_dns_server")
+    web_port = site.get("wlan_admin_https_port")
+    require(dns_server is None or isinstance(dns_server, str),
+            "wlan_dns_server muss eine IPv4-Adresse oder null sein.")
+    require(web_port is None or type(web_port) is int,
+            "wlan_admin_https_port muss eine Portnummer oder null sein.")
+    require((dns_server is None) == (web_port is None),
+            "WLAN-DNS und HTTPS-Verwaltungsport gemeinsam aktivieren oder deaktivieren.")
+    if dns_server is not None:
+        require(ipaddress.IPv4Address(dns_server) == ap.ip,
+                "Der lokale WLAN-DNS muss auf der AP-Adresse dieses Servers liegen.")
+        require(1024 <= web_port <= 65535 and web_port not in (22,),
+                "Der HTTPS-Verwaltungsport muss zwischen 1024 und 65535 liegen.")
     return ap
 
 
@@ -117,6 +133,20 @@ def render(site, passphrase):
                     f"/sys/subsystem/net/devices/{iface}")
     psk = hashlib.pbkdf2_hmac("sha1", passphrase, site["ssid"].encode("ascii"), 4096, 32).hex()
     targets = site["ssh_jump_targets"]
+    dns_server = site.get("wlan_dns_server")
+    web_port = site.get("wlan_admin_https_port")
+    dns_firewall = ""
+    dns_dhcp = "dhcp-option=option:dns-server"
+    if dns_server is not None:
+        dns_firewall = (
+            f'        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} '
+            'udp dport 53 accept\n'
+            f'        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} '
+            'tcp dport 53 accept\n'
+            f'        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} '
+            f'tcp dport {web_port} accept\n'
+        )
+        dns_dhcp = f"dhcp-option=option:dns-server,{dns_server}"
     forwarding = "AllowTcpForwarding no\nPermitOpen none"
     if targets:
         forwarding = "AllowTcpForwarding local\nPermitOpen " + " ".join(
@@ -132,7 +162,7 @@ table inet sasd_ap {{
         ct state invalid drop
         iifname "{iface}" udp sport 68 udp dport 67 accept
         iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} tcp dport 22 accept
-        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} icmp type echo-request accept
+{dns_firewall}        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} icmp type echo-request accept
         iifname "{iface}" drop
         ct state {{ established, related }} accept
         iifname "{uplink}" udp sport 67 udp dport 68 accept
@@ -168,7 +198,7 @@ bind-interfaces
 dhcp-authoritative
 dhcp-range={site["dhcp_start"]},{site["dhcp_end"]},{ap.netmask},12h
 dhcp-option=option:router
-dhcp-option=option:dns-server
+{dns_dhcp}
 dhcp-leasefile=/var/lib/sasd-ap/dnsmasq.leases
 """,
         CONFIG / "sshd.conf": f"""AddressFamily inet

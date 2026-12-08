@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 /local/
 *.pass
+*.key
+*.pem
+*.token
+.env

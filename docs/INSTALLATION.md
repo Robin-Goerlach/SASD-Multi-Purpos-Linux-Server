@@ -62,7 +62,7 @@ sudoedit /root/sasd-site/site.json
 sudo sh -c 'umask 077; set -C; openssl rand -hex 24 > /root/sasd-site/wifi.pass'
 ```
 
-Passe mindestens Benutzernamen und Schnittstellennamen an. Prüfe, dass das WLAN-Netz sich weder am Pi noch am Laptop mit einem bestehenden Netz überschneidet. Den Kanal bei Bedarf an den Aufstellort anpassen. Teile die Passphrase lokal mit den berechtigten WLAN-Nutzern. Auch der aus der Passphrase abgeleitete Schlüssel in `/etc/sasd-ap/hostapd.conf` ist geheim.
+Passe mindestens Benutzernamen und Schnittstellennamen an. Prüfe, dass das WLAN-Netz sich weder am Pi noch am Laptop mit einem bestehenden Netz überschneidet. Den Kanal bei Bedarf an den Aufstellort anpassen. Teile die Passphrase lokal mit den berechtigten WLAN-Nutzern. Auch der aus der Passphrase abgeleitete Schlüssel in `/etc/sasd-ap/hostapd.conf` ist geheim. Die optionalen Felder `wlan_dns_server` und `wlan_admin_https_port` bleiben für das isolierte Grundprofil auf `null`. Für Pi-hole gilt anschließend [PIHOLE.md](PIHOLE.md).
 
 Optional `ssh_jump_targets` im Inventar mit den tatsächlich berechtigten IPv4-Zieladressen füllen. Beispiel für den bisherigen R&D-Rechner, **wenn dort SSH laufen soll**:
 
@@ -82,7 +82,7 @@ sudo python3 sasd_ap.py apply --console --site /root/sasd-site/site.json \
 sudo python3 sasd_ap.py status
 ```
 
-`check` prüft das Zielsystem sowie nftables- und dnsmasq-Syntax. Bei der Aktivierung prüft OpenSSH seine eigene Konfiguration vor dem Start. Das Skript richtet eine eigene Firewall-Tabelle ein, startet die vier AP-Dienste und aktiviert den Start beim Booten erst nach erfolgreichen lokalen Dienstprüfungen. Ein erkennbarer Startfehler löst einen Rückbauversuch aus. `--console` dokumentiert, dass lokaler Zugriff besteht. Es ersetzt keine physische Rückfallkonsole.
+`check` prüft das Zielsystem sowie nftables- und dnsmasq-Syntax. Bei der Aktivierung prüft OpenSSH seine eigene Konfiguration vor dem Start. Das Skript richtet eine eigene Firewall-Tabelle ein, startet die fünf AP-Dienste und aktiviert den Start beim Booten erst nach erfolgreichen lokalen Dienstprüfungen. Ein erkennbarer Startfehler löst einen Rückbauversuch aus. `--console` dokumentiert, dass lokaler Zugriff besteht. Es ersetzt keine physische Rückfallkonsole.
 
 Für eine unveränderte aktive Konfiguration kann `apply` erneut ausgeführt werden. Für Änderungen an Inventar oder Passphrase zuerst an der Konsole zurückbauen und anschließend neu anwenden. Das unterbricht das WLAN.
 

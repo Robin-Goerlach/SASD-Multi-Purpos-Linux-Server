@@ -15,6 +15,8 @@ Installationsgrundlage für `inf01.kle.rnd.sasd.de`, den Infrastrukturserver des
 
 Das WLAN bildet ein eigenes Netz. DHCP verteilt weder ein Standardgateway noch einen DNS-Server. Clients verbinden sich mit dem Pi über seine WLAN-IP. Das Kabel lässt sich unabhängig für Updates und Verbindungen des Pi zu R&D-Servern verwenden. Verkehr zwischen Netzschnittstellen wird verworfen. Ein zentraler DNS- und DHCP-Dienst für das **kabelgebundene** R&D-Netz, ein WLAN-Internetzugang und eine spätere Desktop-/Server-Trennung wären eigene Ausbaustufen.
 
+Die optionale zweite Ausbaustufe integriert eine native Pi-hole-v6-Installation. DHCP bleibt bei dem getrennten `dnsmasq`-Dienst. Pi-hole übernimmt DNS, Filterung, lokale Namen und die HTTPS-Verwaltung ausschließlich auf der WLAN-Adresse. Das zugehörige [Pi-hole-Handbuch](docs/PIHOLE.md) beschreibt Installation, Aktivierung, Abnahme, Zertifikate und Rückbau.
+
 Die WLAN-Konfiguration verwendet WPA2-Personal mit CCMP, optionalen geschützten Management-Frames und Client-Isolation. Die nftables-Regeln lassen am WLAN ausschließlich DHCP, Ping zum Pi und SSH zum Pi zu. Am Kabel sind Antworten auf ausgehende Verbindungen und der für die Adresskonfiguration nötige Verkehr erlaubt. Automatische APT-Updates werden aktiviert, automatische Neustarts bleiben aus.
 
 ## Einstieg
@@ -22,6 +24,8 @@ Die WLAN-Konfiguration verwendet WPA2-Personal mit CCMP, optionalen geschützten
 1. [Installations- und Abnahmehandbuch](docs/INSTALLATION.md) an der lokalen Konsole öffnen.
 2. [Beispielinventar](config/site.example.json) kopieren und Schnittstellen, Adressen und Benutzer am echten Pi bestätigen.
 3. Das Ziel mit `check` prüfen, anschließend `apply` ausführen und die Abnahme von einem WLAN-Client durchführen.
+
+Für Pi-hole werden das [AP-Profil mit DNS](config/site.pihole.example.json), das [Pi-hole-Inventar](config/pihole.example.json) und `sasd_pihole.py` verwendet. Die Pi-hole-Software selbst stammt unverändert aus dem offiziellen Pi-hole-Projekt.
 
 Für Codex enthält [AGENTS.md](AGENTS.md) die Reihenfolge und die Grenzen der Installation. Die Logik steckt in `sasd_ap.py` und benötigt für die Generierung nur Python 3 und `systemd-escape`. Für die Aktivierung kommen die Debian-Systemprogramme aus dem Handbuch hinzu.
 

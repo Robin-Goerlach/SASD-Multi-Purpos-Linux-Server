@@ -30,7 +30,7 @@ REQUIRED_SITE_FIELDS = {
     "uplink_interface", "ap_interface", "country", "channel", "ssid",
     "ap_address", "dhcp_start", "dhcp_end", "admin_user", "ssh_jump_targets",
 }
-OPTIONAL_SITE_FIELDS = {"wlan_dns_server", "wlan_admin_https_port"}
+OPTIONAL_SITE_FIELDS = {"wlan_dns_server", "wlan_admin_https_port", "jump_user"}
 REQUIRED = (
     "ip", "iw", "ss", "sysctl", "systemctl", "systemd-escape", "nft",
     "dnsmasq", "hostapd", "sshd", "unattended-upgrade",
@@ -90,6 +90,13 @@ def validate_site(site):
         require(address not in ap.network
                 and any(address in ipaddress.IPv4Network(net) for net in private_ranges),
                 "Sprungziele müssen private IPv4-Adressen außerhalb des AP-Netzes sein.")
+    jump_user = site.get("jump_user")
+    require(jump_user is None or (isinstance(jump_user, str)
+            and re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", jump_user)
+            and jump_user not in ("root", site["admin_user"])),
+            "jump_user muss null oder ein separates Nicht-root-Konto sein.")
+    require(bool(targets) == bool(jump_user),
+            "Sprungziele und separates jump_user gemeinsam aktivieren oder deaktivieren.")
     dns_server = site.get("wlan_dns_server")
     web_port = site.get("wlan_admin_https_port")
     require(dns_server is None or isinstance(dns_server, str),
@@ -145,13 +152,19 @@ def render(site, passphrase):
             f'        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} '
             'tcp dport 53 accept\n'
             f'        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} '
-            f'tcp dport {web_port} accept\n'
+            f'tcp dport {web_port} tcp flags syn ct state new limit rate 20/minute burst 10 packets accept\n'
         )
         dns_dhcp = f"dhcp-option=option:dns-server,{dns_server}"
-    forwarding = "AllowTcpForwarding no\nPermitOpen none"
+    allow_users = site["admin_user"]
+    jump_match = ""
     if targets:
-        forwarding = "AllowTcpForwarding local\nPermitOpen " + " ".join(
-            f"{address}:22" for address in targets
+        allow_users += f" {site['jump_user']}"
+        jump_match = (
+            f"\nMatch User {site['jump_user']}\n"
+            "    AllowTcpForwarding local\n"
+            "    PermitOpen " + " ".join(f"{address}:22" for address in targets) + "\n"
+            "    PermitTTY no\n"
+            "    ForceCommand /bin/false\n"
         )
     firewall = f"""# Replace only this project's table in one transaction on reload.
 add table inet sasd_ap
@@ -161,14 +174,16 @@ table inet sasd_ap {{
         type filter hook input priority filter; policy drop;
         iifname "lo" accept
         ct state invalid drop
-        iifname "{iface}" udp sport 68 udp dport 67 accept
-        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} tcp dport 22 accept
-{dns_firewall}        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} icmp type echo-request accept
-        iifname "{iface}" drop
         ct state {{ established, related }} accept
+        iifname "{iface}" udp sport 68 udp dport 67 accept
+        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} tcp dport 22 tcp flags syn ct state new limit rate 6/minute burst 4 packets accept
+{dns_firewall}        iifname "{iface}" ip saddr {ap.network} ip daddr {ap.ip} icmp type echo-request limit rate 5/second burst 10 packets accept
+        iifname "{iface}" limit rate 5/minute burst 10 packets log prefix "sasd-ap-wlan-drop: " level warning drop
+        iifname "{iface}" drop
         iifname "{uplink}" udp sport 67 udp dport 68 accept
         iifname "{uplink}" udp sport 547 udp dport 546 accept
         iifname "{uplink}" meta l4proto ipv6-icmp accept
+        limit rate 5/minute burst 10 packets log prefix "sasd-ap-input-drop: " level warning
     }}
     chain forward {{
         type filter hook forward priority filter; policy drop;
@@ -212,8 +227,9 @@ KbdInteractiveAuthentication no
 PermitEmptyPasswords no
 UsePAM yes
 AuthorizedKeysFile .ssh/authorized_keys
-AllowUsers {site["admin_user"]}
-{forwarding}
+AllowUsers {allow_users}
+AllowTcpForwarding no
+PermitOpen none
 AllowStreamLocalForwarding no
 AllowAgentForwarding no
 X11Forwarding no
@@ -221,7 +237,10 @@ PermitTunnel no
 GatewayPorts no
 PermitUserEnvironment no
 MaxAuthTries 3
+LoginGraceTime 20
+MaxStartups 3:30:10
 Subsystem sftp internal-sftp
+{jump_match}
 """,
         NM: f"[device-sasd-ap]\nmatch-device=interface-name:{iface}\nmanaged=0\n",
         APT: (
@@ -282,6 +301,25 @@ def active(unit):
 def nm_unmanaged(iface):
     state = output("nmcli", "-g", "GENERAL.STATE", "device", "show", iface)
     return state.startswith("10 ")
+
+
+def check_ssh_account(username, *, interactive):
+    account = pwd.getpwnam(username)
+    require(account.pw_uid != 0, "SSH-Konto darf nicht root sein.")
+    disabled_shells = ("/bin/false", "/usr/sbin/nologin")
+    if interactive:
+        require(account.pw_shell not in disabled_shells,
+                "Administrationskonto benötigt eine Login-Shell.")
+    else:
+        require(account.pw_shell in disabled_shells,
+                "Sprungkonto benötigt /bin/false oder /usr/sbin/nologin als Shell.")
+    keys = Path(account.pw_dir) / ".ssh/authorized_keys"
+    require(keys.is_file() and keys.stat().st_size > 0,
+            f"Öffentlichen SSH-Schlüssel für {username} in authorized_keys hinterlegen.")
+    for path in (keys, keys.parent, keys.parent.parent):
+        metadata = path.stat()
+        require(metadata.st_uid in (0, account.pw_uid) and not metadata.st_mode & 0o022,
+                f"Eigentümer oder Schreibrechte für SSH korrigieren: {path}")
 
 
 def preflight(site):
@@ -354,16 +392,9 @@ def preflight(site):
     if shutil.which("ifquery"):
         require(iface not in output("ifquery", "--list").split(),
                 "WLAN ist in ifupdown konfiguriert. Zuerst dort ausnehmen.")
-    account = pwd.getpwnam(site["admin_user"])
-    require(account.pw_uid != 0 and account.pw_shell not in ("/bin/false", "/usr/sbin/nologin"),
-            "Zugelassener SSH-Benutzer benötigt ein Nicht-root-Konto mit Login-Shell.")
-    keys = Path(account.pw_dir) / ".ssh/authorized_keys"
-    require(keys.is_file() and keys.stat().st_size > 0,
-            "Öffentlichen SSH-Schlüssel in ~/.ssh/authorized_keys des Administrators hinterlegen.")
-    for path in (keys, keys.parent, keys.parent.parent):
-        metadata = path.stat()
-        require(metadata.st_uid in (0, account.pw_uid) and not metadata.st_mode & 0o022,
-                f"Eigentümer oder Schreibrechte für SSH korrigieren: {path}")
+    check_ssh_account(site["admin_user"], interactive=True)
+    if site.get("jump_user"):
+        check_ssh_account(site["jump_user"], interactive=False)
     require(Path("/etc/ssh/ssh_host_ed25519_key").is_file()
             or Path("/etc/ssh/ssh_host_rsa_key").is_file(), "SSH-Hostschlüssel fehlen (ssh-keygen -A).")
     for tool in ("iptables-legacy-save", "ip6tables-legacy-save"):

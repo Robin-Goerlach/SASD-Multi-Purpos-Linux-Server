@@ -1,0 +1,10 @@
+{
+  "mode": "journal-upload",
+  "server_host": "mon01.kle.rnd.sasd.de",
+  "server_port": 19532,
+  "client_certificate": "/etc/sasd-logging/tls/inf01.crt",
+  "client_key": "/etc/sasd-logging/tls/inf01.key",
+  "trusted_ca": "/etc/sasd-logging/tls/sasd-log-ca.crt",
+  "rsyslog_protocol": "relp",
+  "queue_max_disk_space": "256m"
+}

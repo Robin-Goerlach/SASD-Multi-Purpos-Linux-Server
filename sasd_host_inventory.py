@@ -37,11 +37,17 @@ SERVICES = (
 COMMANDS = (
     "git", "python3", "ip", "iw", "rfkill", "ss", "sysctl", "systemctl",
     "nft", "nmcli", "networkctl", "hostapd", "dnsmasq", "sshd", "pihole",
-    "pihole-FTL",
+    "pihole-FTL", "systemd-analyze", "aa-status", "auditctl", "aide",
+    "debsums", "debsecan", "needrestart", "check-support-status", "lynis",
+    "rkhunter", "chkrootkit", "clamscan", "restic", "rsyslogd",
 )
 PACKAGES = (
     "hostapd", "dnsmasq-base", "nftables", "openssh-server",
     "unattended-upgrades", "network-manager", "iw", "rfkill",
+    "apparmor", "apparmor-utils", "auditd", "aide", "debsums", "debsecan",
+    "debian-security-support", "needrestart", "lynis", "rkhunter",
+    "chkrootkit", "clamav", "clamav-freshclam", "systemd-journal-remote",
+    "rsyslog", "rsyslog-gnutls", "rsyslog-relp", "restic",
 )
 
 

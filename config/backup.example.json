@@ -1,0 +1,17 @@
+{
+  "repository": "sftp:backup@backup01.kle.rnd.sasd.de:/srv/restic/inf01",
+  "password_file": "/etc/sasd-backup/restic-password",
+  "paths": [
+    "/root/sasd-site",
+    "/etc/sasd-ap",
+    "/etc/sasd-pihole",
+    "/etc/pihole",
+    "/var/lib/pihole"
+  ],
+  "exclude": [
+    "/var/lib/pihole/pihole-FTL.db"
+  ],
+  "keep_daily": 7,
+  "keep_weekly": 5,
+  "keep_monthly": 12
+}

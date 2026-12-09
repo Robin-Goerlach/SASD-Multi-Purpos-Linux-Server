@@ -17,6 +17,8 @@ Das WLAN bildet ein eigenes Netz. DHCP verteilt weder ein Standardgateway noch e
 
 Die optionale zweite Ausbaustufe integriert eine native Pi-hole-v6-Installation. DHCP bleibt bei dem getrennten `dnsmasq`-Dienst. Pi-hole übernimmt DNS, Filterung, lokale Namen und die HTTPS-Verwaltung ausschließlich auf der WLAN-Adresse. Das zugehörige [Pi-hole-Handbuch](docs/PIHOLE.md) beschreibt Installation, Aktivierung, Abnahme, Zertifikate und Rückbau.
 
+Weitere, getrennt aktivierbare Ausbaustufen bereiten [Härtung](docs/HARDENING.md), [Integritätsprüfungen](docs/INTEGRITY.md), [Monitoring](docs/MONITORING.md), [zentrale Protokollierung](docs/CENTRAL-LOGGING.md), [Zertifikate](docs/CERTIFICATES.md) sowie [Backup und Wiederherstellung](docs/BACKUP-RECOVERY.md) vor. Standortabhängige Werte wie Logserver, interne CA, DNS-Provider und Backup-Ziel bleiben Inventardaten außerhalb von Git.
+
 Die WLAN-Konfiguration verwendet WPA2-Personal mit CCMP, optionalen geschützten Management-Frames und Client-Isolation. Die nftables-Regeln lassen am WLAN ausschließlich DHCP, Ping zum Pi und SSH zum Pi zu. Am Kabel sind Antworten auf ausgehende Verbindungen und der für die Adresskonfiguration nötige Verkehr erlaubt. Automatische APT-Updates werden aktiviert, automatische Neustarts bleiben aus.
 
 ## Einstieg
@@ -42,4 +44,12 @@ Generierung auf einer Linux-Entwicklungsmaschine prüfen:
 
 ```bash
 python3 -m unittest discover -s tests -v
+```
+
+Sicherheitsinventare und zentrale Protokollierung ohne Zieländerung prüfen:
+
+```bash
+python3 sasd_security.py validate --config config/security.example.json
+python3 sasd_logging.py validate --config config/logging.example.json
+python3 sasd_backup.py validate --config config/backup.example.json
 ```

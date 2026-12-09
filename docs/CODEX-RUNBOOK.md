@@ -78,6 +78,7 @@ Diese Beispielwerte müssen mit der tatsächlichen Hardware und den vorhandenen 
 8. Benötigte Debian-Pakete nach dem Installationshandbuch installieren und anschließend `check` ausführen.
 9. `apply --console` nur bei tatsächlich verfügbarer lokaler Rückfallkonsole ausführen.
 10. Client-Abnahme, Journalprüfung und Neustartabnahme vollständig durchführen.
+11. Danach die getrennten Sicherheitsstufen aus `HARDENING.md`, `INTEGRITY.md`, `MONITORING.md` und `CENTRAL-LOGGING.md` vorbereiten. Gerenderte Dateien zunächst unter `local/` prüfen; keine fremden `/etc`-Dateien überschreiben.
 
 ## 5. Wann Codex anhalten muss
 
@@ -123,3 +124,17 @@ Der Abschlussbericht nennt mindestens:
 - offene Hardware- oder DNS-Anbieterprüfungen.
 
 Eine erfolgreiche Skriptausführung allein gilt nicht als vollständige Abnahme.
+
+## 8. Sicherheitsstufen nach der AP-Abnahme
+
+```bash
+python3 sasd_security.py validate --config config/security.example.json
+python3 sasd_security.py render --config config/security.example.json \
+  --output-dir local/security-rendered
+
+python3 sasd_logging.py validate --config config/logging.example.json
+python3 sasd_logging.py render --config config/logging.example.json \
+  --output-dir local/logging-rendered
+```
+
+Die Beispielwerte für `mon01`, Zertifikate und Scanpfade sind vor Ort zu bestätigen. `render` verändert das Zielsystem nicht. Codex vergleicht die Dateien mit Betriebssystemversion, Paketen und Dienstbedarf, prüft Units und Syntax und installiert sie anschließend kontrolliert an der lokalen Konsole. Ein Sicherheitsbericht nennt ausdrücklich jede nur gerenderte, noch nicht aktivierte Maßnahme.

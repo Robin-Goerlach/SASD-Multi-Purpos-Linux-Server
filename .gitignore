@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
 /local/
+/reports/
 *.pass
 *.key
 *.pem
 *.token
+restic-password
 .env

@@ -144,7 +144,9 @@ Für `pihole.kle.rnd.sasd.de` ist eine DNS-01-Challenge vorgesehen. `inf01` brau
 
 Die konkrete ACME-Automatisierung hängt von der API des DNS-Anbieters ab und ist deshalb noch nicht festgelegt. Verwende eingeschränkte API-Zugangsdaten oder delegiere `_acme-challenge` an eine separate Validierungszone. Zugangsdaten gehören nicht in dieses Repository.
 
-Pi-hole erwartet für `webserver.tls.cert` eine PEM-Datei, die Zertifikatskette und privaten Schlüssel enthält. Ein späterer Deploy-Hook muss die Datei atomar mit für den Benutzer `pihole` lesbaren Rechten ersetzen und anschließend `pihole-FTL` neu laden. Vorher Zertifikatsname, Gültigkeit und Übereinstimmung von öffentlichem und privatem Schlüssel prüfen.
+Pi-hole erwartet für `webserver.tls.cert` eine PEM-Datei, die Zertifikatskette und privaten Schlüssel enthält. Der anbieterunabhängige Deploy-Hook ersetzt sie atomar mit für den Benutzer `pihole` lesbaren Rechten und lädt anschließend `pihole-FTL` neu. Vorher werden Zertifikatsname, Gültigkeit und Übereinstimmung von öffentlichem und privatem Schlüssel geprüft.
+
+Der anbieterunabhängige Prüf- und Deploy-Teil ist in [CERTIFICATES.md](CERTIFICATES.md) und `sasd_certificate.py` umgesetzt. Offen bleibt ausschließlich die anbieterspezifische Erzeugung des DNS-01-TXT-Eintrags.
 
 ## 8. Rückbau
 

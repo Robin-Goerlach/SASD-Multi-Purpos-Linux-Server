@@ -8,6 +8,7 @@
   "dhcp_start": "192.168.21.100",
   "dhcp_end": "192.168.21.149",
   "admin_user": "robin",
+  "jump_user": null,
   "ssh_jump_targets": [],
   "wlan_dns_server": null,
   "wlan_admin_https_port": null

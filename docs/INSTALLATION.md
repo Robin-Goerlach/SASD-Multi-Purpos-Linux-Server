@@ -64,13 +64,21 @@ sudo sh -c 'umask 077; set -C; openssl rand -hex 24 > /root/sasd-site/wifi.pass'
 
 Passe mindestens Benutzernamen und Schnittstellennamen an. Prüfe, dass das WLAN-Netz sich weder am Pi noch am Laptop mit einem bestehenden Netz überschneidet. Den Kanal bei Bedarf an den Aufstellort anpassen. Teile die Passphrase lokal mit den berechtigten WLAN-Nutzern. Auch der aus der Passphrase abgeleitete Schlüssel in `/etc/sasd-ap/hostapd.conf` ist geheim. Die optionalen Felder `wlan_dns_server` und `wlan_admin_https_port` bleiben für das isolierte Grundprofil auf `null`. Für Pi-hole gilt anschließend [PIHOLE.md](PIHOLE.md).
 
-Optional `ssh_jump_targets` im Inventar mit den tatsächlich berechtigten IPv4-Zieladressen füllen. Beispiel für den bisherigen R&D-Rechner, **wenn dort SSH laufen soll**:
+Optional `ssh_jump_targets` im Inventar mit den tatsächlich berechtigten IPv4-Zieladressen füllen. Dafür ist zwingend ein separates `jump_user` mit eigenem öffentlichen Schlüssel, ohne sudo und mit `/usr/sbin/nologin` oder `/bin/false` als Shell erforderlich. Das Administrationskonto erhält kein TCP-Forwarding. Beispiel für den bisherigen R&D-Rechner, **wenn dort SSH laufen soll**:
+
+```bash
+sudo useradd --create-home --shell /usr/sbin/nologin sasdjump
+sudo install -d -o sasdjump -g sasdjump -m 0700 /home/sasdjump/.ssh
+sudo install -o sasdjump -g sasdjump -m 0600 /dev/null /home/sasdjump/.ssh/authorized_keys
+sudoedit /home/sasdjump/.ssh/authorized_keys
+```
 
 ```json
+"jump_user": "sasdjump",
 "ssh_jump_targets": ["192.168.20.251"]
 ```
 
-Der Pi prüft dabei den Weg zum Ziel über den konfigurierten kabelgebundenen Anschluss. OpenSSH begrenzt den TCP-Sprung anhand der wörtlich angegebenen IP und Port 22. Ein zugelassener Administrator mit Shell kann trotzdem vom Pi aus Verbindungen aufbauen. Das Profil stellt damit keinen eingeschränkten Zugang für fremde Benutzer bereit.
+Der Pi prüft dabei den Weg zum Ziel über den konfigurierten kabelgebundenen Anschluss. OpenSSH begrenzt das Sprungkonto auf lokales TCP-Forwarding zu den wörtlich angegebenen IP-Adressen und Port 22. Interaktive Sitzungen enden über `ForceCommand /bin/false`. Das Konto bleibt trotzdem nur für ausdrücklich berechtigte Nutzer bestimmt; Zielserver authentifizieren den weitergeleiteten Benutzer weiterhin selbst.
 
 ## 3. Prüfen und aktivieren
 
@@ -97,7 +105,7 @@ Für eine unveränderte aktive Konfiguration kann `apply` erneut ausgeführt wer
 | Isolierung | Ein zweiter WLAN-Client kann den ersten nicht direkt erreichen. Tests mit aktiver Client-Firewall getrennt bewerten. |
 | Schutz am Kabel | Vom R&D-Netz aus ist TCP 22 am Pi nicht erreichbar. Ein DHCP-Verbindungsversuch am Kabel erhält keine Antwort von diesem Pi. |
 | Trennung der Netze | Bei einem Client mit nur diesem WLAN kein direkter Zugriff auf R&D-Hosts oder das Internet. Die Kabelverbindung des Pi selbst funktioniert entsprechend ihrer bestehenden Konfiguration. |
-| Optionaler Sprung | `ssh -J robin@192.168.21.1 user@192.168.20.251` für ein freigegebenes Ziel. Für einen anderen Host oder Port verweigert OpenSSH den TCP-Sprung. |
+| Optionaler Sprung | `ssh -J sasdjump@192.168.21.1 user@192.168.20.251` für ein freigegebenes Ziel. Für einen anderen Host oder Port verweigert OpenSSH den TCP-Sprung. |
 | Paketupdates | APT-Timer vorhanden. `sudo unattended-upgrade --dry-run --debug` zeigt erwartete Debian-Sicherheitsquellen und bei Bedarf konfigurierte Herstellerquellen. |
 | Neustart | Pi startet mit anliegendem Kabel. WLAN, DHCP und Schlüsselanmeldung nach Neustart erneut prüfen. |
 
@@ -116,6 +124,10 @@ sudo python3 sasd_ap.py rollback --console
 ```
 
 Der Rückbau stoppt die AP-Dienste, entfernt ihre Startkonfiguration, die AP-Adresse, die eigene Firewall-Tabelle und die zusätzlich angelegten NetworkManager- und APT-Dateien. Pakete, Leases, Benutzer, SSH-Schlüssel, das externe Inventar und manuelle Vorarbeiten bleiben erhalten. Den zuvor dokumentierten Zustand der Debian-Paketdienste und des WLAN-Adapters bei Bedarf separat wiederherstellen. Nach einem unterbrochenen Installationslauf zuerst `status` und das Journal ansehen, dann mit `rollback` aufräumen. Wenn ein Rückbau fehlschlägt, an der Konsole die gemeldete Ursache beheben und ihn wiederholen.
+
+## 6. Sicherheitsstufen vor dem produktiven Betrieb
+
+Nach erfolgreicher Grundabnahme folgen [Härtung](HARDENING.md), [Integritätsprüfungen](INTEGRITY.md), [Monitoring](MONITORING.md), [zentrale Protokollierung](CENTRAL-LOGGING.md) sowie [Backup und Wiederherstellung](BACKUP-RECOVERY.md). Diese Stufen werden zuerst unter `local/` gerendert und am echten Pi geprüft. Beispielnamen für Log- und Backupserver sind keine aktiven Ziele. Ohne externe Logs, Integritätsbaseline und getestete Wiederherstellung gilt der Host nicht als vollständig produktionsreif.
 
 ## Referenzen
 

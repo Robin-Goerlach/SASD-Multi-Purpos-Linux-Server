@@ -3,6 +3,7 @@
 ## Beginn jeder Sitzung
 
 1. Lies `README.md`, `docs/CODEX-RUNBOOK.md` und `docs/INSTALLATION.md` vollständig. Lies zusätzlich `docs/PIHOLE.md`, wenn DNS oder Pi-hole zum Auftrag gehört.
+   Für produktive Inbetriebnahme gehören außerdem `docs/HARDENING.md`, `docs/INTEGRITY.md`, `docs/MONITORING.md`, `docs/CENTRAL-LOGGING.md`, `docs/CERTIFICATES.md` und `docs/BACKUP-RECOVERY.md` zur Pflichtlektüre.
 2. Führe `./codex-start.sh` aus. Werte `local/host-facts.json` selbst aus und verlasse dich nicht ausschließlich auf dessen Klassifikation.
 3. Stelle fest, ob du auf `inf01.kle.rnd.sasd.de` oder auf einer Entwicklungsmaschine arbeitest. Außerhalb eines unterstützten Debian-/Raspberry-Pi-OS-systemd-Zielhosts darfst du nur Inventare generieren, Dokumentation bearbeiten und Tests ausführen.
 4. Vergleiche alle Beispielwerte mit der realen Hardware, den Routen und aktiven Diensten. Berichte konkrete Abweichungen vor einer Netzänderung.
@@ -26,6 +27,8 @@ Die Werte sind ein Inventarentwurf. Schnittstellennamen, Funkland, Kanal, Adress
 - Ergänze kein Routing, NAT, Bridging, DHCP am Uplink oder WLAN-Internetzugang.
 - Installiere Pi-hole ausschließlich aus dem offiziellen Projekt. Prüfe den Installer und protokolliere dessen Git-Commit.
 - Bewahre WLAN-Passphrasen, private Schlüssel, ACME-Zugangsdaten und DNS-API-Token außerhalb des Repositories auf. Gib sie nicht in Shell-Argumenten, Git, Logs oder Codex-Ausgaben wieder.
+- Erfinde keinen Logserver, DNS-Provider, CA- oder Backup-Endpunkt. Beispielnamen sind Reservierungen und müssen vor `apply` durch bestätigte Standortdaten ersetzt werden.
+- Backup-Aufbewahrung zunächst nur mit `retention-preview` prüfen. Löschen und Pruning benötigen einen gesonderten bestätigten Auftrag und einen erfolgreichen Restore-Test.
 - Verwende nur öffentliche SSH-Schlüssel in `authorized_keys`. Vergleiche den SSH-Hostschlüsselfingerabdruck über die lokale Konsole.
 - Ändere Inventare nicht direkt aus Vermutungen. Nutze Kopien unter `/root/sasd-site/` und bewahre deren Modus 0600.
 
@@ -41,5 +44,8 @@ Die Werte sind ein Inventarentwurf. Schnittstellennamen, Funkland, Kanal, Adress
 8. Dienststatus, Journal und Firewall prüfen.
 9. Abnahme von einem WLAN-Client durchführen.
 10. Neustarten und die vollständige Abnahme wiederholen.
+11. Sicherheitsinventar rendern, jede systemd-Einschränkung auf dem Ziel testen und erst danach übernehmen.
+12. Integritätsbaseline nur nach dokumentierter sauberer Abnahme erzeugen; nie automatisch aus einem Warnlauf aktualisieren.
+13. Externen Logeingang, Warteschlange, Ausfall und Nachlieferung mit einer eindeutigen Testmeldung prüfen.
 
 Eine erfolgreiche Skriptausführung allein ist keine Abnahme. Der Abschlussbericht folgt Abschnitt 7 von `docs/CODEX-RUNBOOK.md` und nennt auch ungeprüfte Hardware-, Client-, DNS- oder Zertifikatspunkte.

@@ -1,0 +1,26 @@
+{
+  "ap_interface": "wlan0",
+  "uplink_interface": "eth0",
+  "ap_address": "192.168.21.1",
+  "admin_user": "robin",
+  "admin_client_ipv4": null,
+  "expected_tcp_ports": [22, 53, 8443],
+  "expected_udp_ports": [53, 67],
+  "certificate_file": "/etc/pihole/tls.pem",
+  "certificate_warning_days": 30,
+  "disk_warning_percent": 75,
+  "disk_critical_percent": 85,
+  "temperature_warning_celsius": 75,
+  "fail_closed_on_network_drift": true,
+  "integrity_scan_paths": [
+    "/etc/sasd-ap",
+    "/etc/sasd-pihole",
+    "/etc/ssh",
+    "/etc/systemd/system",
+    "/usr/local/bin",
+    "/usr/local/sbin"
+  ],
+  "clamav_scan_paths": [
+    "/usr/local/src"
+  ]
+}

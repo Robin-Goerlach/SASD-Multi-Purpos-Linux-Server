@@ -155,8 +155,49 @@ DISK_OPERATIONS = {
 DISK_OPERATIONS["disk.readonly"] = DISK_OPERATIONS["disk.mounts"]
 
 
-def ansible_probe(target, operation, timeout):
-    module, arguments = {**OPERATIONS, **DISK_OPERATIONS}[operation]
+SYSTEM_OPERATIONS = {
+    "cpu.info": bounded_command("lscpu", "--json"),
+    "cpu.load": bounded_command("cat", "/proc/loadavg"),
+    "cpu.usage": bounded_command("vmstat", "1", "2"),
+    "cpu.pressure": bounded_command("cat", "/proc/pressure/cpu"),
+    "cpu.io-pressure": bounded_command("cat", "/proc/pressure/io"),
+    "cpu.io-statistics": bounded_command("iostat", "-xz", "-y", "1", "1"),
+    "cpu.top": bounded_command("ps", "-eo", "pid,ppid,stat,pcpu,comm", "--sort=-pcpu"),
+    "memory.usage": bounded_command("free", "-b"),
+    "memory.info": bounded_command("cat", "/proc/meminfo"),
+    "memory.swap": bounded_command("swapon", "--show", "--bytes"),
+    "memory.top": bounded_command("ps", "-eo", "pid,stat,rss,pmem,comm", "--sort=-rss"),
+    "memory.pressure": bounded_command("cat", "/proc/pressure/memory"),
+    "memory.oom": bounded_command("journalctl", "--no-pager", "-k", "-b",
+                                  "-n", "100", "--grep=Out of memory|oom-kill|Killed process"),
+    "process.list": bounded_command("ps", "-eo", "pid,ppid,user,stat,pcpu,pmem,rss,comm"),
+    "process.count": bounded_command("ps", "-e", "-o", "pid="),
+    "process.zombies": bounded_command("ps", "-eo", "pid=,ppid=,stat=,comm="),
+    "process.threads": bounded_command("ps", "-eo", "pid,nlwp,comm", "--sort=-nlwp"),
+    "process.limits": bounded_command("sysctl", "kernel.pid_max", "kernel.threads-max",
+                                      "fs.file-max", "fs.file-nr"),
+}
+
+# A device is an explicitly selected conventional Linux device node, not an
+# arbitrary path, shell argument, partition, mapping or remote command.
+SMART_DEVICE = re.compile(r"/dev/(?:sd[a-z]{1,6}|nvme[0-9]{1,5}(?:n[0-9]{1,5})?)\Z")
+NVME_DEVICE = re.compile(r"/dev/nvme[0-9]{1,5}(?:n[0-9]{1,5})?\Z")
+
+
+def operation_spec(operation, device=None):
+    if operation in {"disk.health", "disk.nvme"}:
+        pattern = NVME_DEVICE if operation == "disk.nvme" else SMART_DEVICE
+        require(isinstance(device, str) and pattern.fullmatch(device),
+                "Explicit whole-disk or NVMe device required; unsupported device path.")
+        if operation == "disk.health":
+            return bounded_command("smartctl", "-j", "-H", device)
+        return bounded_command("nvme", "smart-log", device, "--output-format=json")
+    require(device is None, "Device argument is not supported for this operation.")
+    return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS}[operation]
+
+
+def ansible_probe(target, operation, timeout, device=None):
+    module, arguments = operation_spec(operation, device)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -230,5 +271,6 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 

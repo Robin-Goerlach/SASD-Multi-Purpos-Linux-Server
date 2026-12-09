@@ -12,6 +12,12 @@ mkdir "$HOME"
 "$tmp/venv/bin/inventory" --version
 "$tmp/venv/bin/hostctl" --version
 "$tmp/venv/bin/diskctl" --version
+"$tmp/venv/bin/cpuctl" --version
+"$tmp/venv/bin/sasd-cpuctl" --help >/dev/null
+"$tmp/venv/bin/memctl" --version
+"$tmp/venv/bin/sasd-memctl" --help >/dev/null
+"$tmp/venv/bin/procctl" --version
+"$tmp/venv/bin/sasd-procctl" --help >/dev/null
 "$tmp/venv/bin/sasd-diskctl" --help >/dev/null
 "$tmp/venv/bin/sasd-hostctl" --help >/dev/null
 "$tmp/venv/bin/inventory" init
@@ -24,6 +30,13 @@ test ! -e "$tmp/venv/bin/hostctl"
 test ! -e "$tmp/venv/bin/sasd-hostctl"
 test ! -e "$tmp/venv/bin/diskctl"
 test ! -e "$tmp/venv/bin/sasd-diskctl"
+test ! -e "$tmp/venv/bin/cpuctl"
+test ! -e "$tmp/venv/bin/sasd-cpuctl"
+test ! -e "$tmp/venv/bin/memctl"
+test ! -e "$tmp/venv/bin/sasd-memctl"
+test ! -e "$tmp/venv/bin/procctl"
+test ! -e "$tmp/venv/bin/sasd-procctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+
 
 

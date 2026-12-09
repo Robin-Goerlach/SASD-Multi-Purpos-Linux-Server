@@ -7,7 +7,7 @@ from .inventory import InventoryError, options_parser, resolve_path
 from .remote import RemoteError, select_target
 
 
-def run_cli(program, namespace, descriptions, probe, argv=None, transform=None):
+def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, configure=None):
     """Expose only registered operations; preserve the inventory CLI contract."""
     common = options_parser()
     options, rest = common.parse_known_args(argv)
@@ -23,6 +23,8 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None):
                                   description=description)
         sub.add_argument("host")
         sub.add_argument("--timeout", type=int, default=30, metavar="SECONDS")
+        if configure is not None:
+            configure(name, sub)
     args = parser.parse_args(rest)
     if not 1 <= args.timeout <= 120:
         parser.error("--timeout must be between 1 and 120 seconds")
@@ -32,7 +34,8 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None):
         path = resolve_path(options)
         result["inventory"] = str(path)
         target = select_target(path, args.host)
-        outcome = probe(target, args.command, args.timeout)
+        outcome = (probe(target, args.command, args.timeout, args)
+                   if configure is not None else probe(target, args.command, args.timeout))
         result.update(outcome)
         if transform is not None:
             transform(args.command, result)
@@ -45,4 +48,5 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None):
     print(json.dumps(result, indent=None if options.format == "json" else 2,
                      ensure_ascii=True))
     return result["exit_code"]
+
 

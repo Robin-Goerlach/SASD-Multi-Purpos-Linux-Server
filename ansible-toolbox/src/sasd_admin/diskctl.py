@@ -14,6 +14,8 @@ DESCRIPTIONS = {
     "tmp-usage": "Capacity of filesystems containing /, /tmp and /var/tmp",
     "open-deleted": "Report visible deleted open files (lsof, limited by privileges)",
     "readonly": "List mounts whose options explicitly include ro",
+    "health": "Read SMART health status of an explicitly selected disk",
+    "nvme": "Read NVMe SMART log of an explicitly selected device",
 }
 
 
@@ -22,6 +24,9 @@ def transform(command, result):
     data = result.get("data", {})
     if not isinstance(data, dict):
         raise RemoteError("Malformed disk probe result.")
+    if command in {"health", "nvme"}:
+        health_result(command, result, data)
+        return
     if result["exit_code"] != 0:
         if data.get("rc") == 124:
             result.update(status="error", exit_code=6,
@@ -54,12 +59,65 @@ def transform(command, result):
         result["note"] = "Read-only mounts can be intentional; this is not a health verdict."
 
 
+def health_result(command, result, data):
+    """Preserve native status and distinguish probe completion from drive health."""
+    if result["exit_code"] not in {0, 7}:
+        return
+    rc = data.get("rc")
+    try:
+        native = json.loads(data.get("stdout", ""))
+        if not isinstance(native, dict):
+            raise ValueError("not a JSON object")
+    except (ValueError, TypeError, RecursionError):
+        if rc == 124:
+            result.update(status="error", exit_code=6,
+                          error="Remote timeout or ambiguous native exit 124; no complete report.")
+        elif result["exit_code"] == 0:
+            raise RemoteError("No valid native drive health JSON.")
+        return
+    data["report"] = native
+    if command == "health":
+        metadata = native.get("smartctl")
+        native_rc = metadata.get("exit_status") if isinstance(metadata, dict) else None
+        if type(rc) is not int or type(native_rc) is not int or native_rc != rc or not 0 <= rc <= 255:
+            if rc == 124:
+                result.update(status="error", exit_code=6, error="Incomplete SMART report or timeout.")
+                return
+            raise RemoteError("SMART status does not match native command status.")
+        data["smart_exit_bits"] = [bit for bit in range(8) if rc & (1 << bit)]
+        # Bits 0-2 indicate command/device/SMART command errors. Health
+        # evidence from partial reports is retained, never treated as success.
+        health = native.get("smart_status")
+        passed = health.get("passed") if isinstance(health, dict) else None
+        data["health"] = ("failing" if passed is False or rc & 8 else
+                          "warning" if rc & 240 else
+                          "unknown" if rc & 7 or passed is not True else "reported_pass")
+        if rc & 7 or (rc == 0 and passed is not True):
+            result.update(status="failed", exit_code=7)
+        # Native nonzero remains a nonzero toolbox result even for a
+        # completed probe reporting a drive warning/failure.
+        result["note"] = "SMART is not a prediction of all failures; drive may wake during probing."
+    else:
+        if rc == 124 and result["exit_code"] != 0:
+            result.update(status="error", exit_code=6, error="Remote NVMe probe timed out.")
+        warning = native.get("critical_warning")
+        data["health"] = ("unknown" if result["exit_code"] != 0 or type(warning) is not int
+                          else "warning" if warning else "no_critical_warning_reported")
+        result["note"] = "NVMe log only; no self-test, no guarantee of device health."
+
+
 def main(argv=None):
-    def probe(target, command, timeout):
+    def configure(command, parser):
+        if command in {"health", "nvme"}:
+            parser.add_argument("--device", required=True, metavar="/dev/DEVICE")
+    def probe(target, command, timeout, args):
+        if command in {"health", "nvme"}:
+            return ansible_probe(target, "disk." + command, timeout, args.device)
         return ansible_probe(target, "disk." + command, timeout)
-    return run_cli("diskctl", "disk", DESCRIPTIONS, probe, argv, transform)
+    return run_cli("diskctl", "disk", DESCRIPTIONS, probe, argv, transform, configure)
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
 

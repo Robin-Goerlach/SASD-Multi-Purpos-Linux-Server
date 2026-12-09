@@ -63,3 +63,13 @@ local test inventory, not production SSH. du/lsof are unit-tested as fixed
 commands and failure handling only. Debian/Rocky/openSUSE SSH acceptance and
 resource limits under adverse conditions are still required.
 
+
+## Optional hardware health (0.7.0)
+
+    diskctl health -g lab01 --device /dev/sda
+    diskctl nvme -g lab01 --device /dev/nvme0
+
+The first command runs `smartctl -j -H`; the second reads the NVMe SMART log with `nvme smart-log --output-format=json`. Only explicit conventional whole-disk/NVMe names are accepted; no partitions, device-mapper paths, arbitrary device flags or scans. Device identity must be checked separately. No self-tests, writes, configuration or package installation. The existing remote account must already have the required device access; do not grant broad sudo or device-group access merely to make probes succeed. A read may wake a sleeping drive. SMART native exit bits and JSON are retained; nonzero is not silently converted to success. NVMe command success is not a health guarantee; the critical warning field is reported separately. JSON may contain serial numbers; keep results private. Physical hardware and actual permissions are not tested by CI; tests simulate SMART/NVMe status and exercise validation.
+
+References: https://manpages.debian.org/bookworm/smartmontools/smartctl.8.en.html and https://manpages.opensuse.org/Leap-15.6/nvme-cli/nvme-smart-log.1.en.html
+

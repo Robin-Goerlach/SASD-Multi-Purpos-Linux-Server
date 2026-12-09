@@ -77,7 +77,7 @@ class DiskTests(unittest.TestCase):
 
     def test_fixed_registry(self):
         self.assertEqual(set(remote.DISK_OPERATIONS),
-                         {"disk." + name for name in diskctl.DESCRIPTIONS})
+                         {"disk." + name for name in diskctl.DESCRIPTIONS if name not in {"health", "nvme"}})
         for module, args in remote.DISK_OPERATIONS.values():
             self.assertEqual(module, "ansible.builtin.command")
             self.assertEqual(args["argv"][:5], ["/usr/bin/timeout", "--kill-after=2s",
@@ -111,4 +111,5 @@ class DiskTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

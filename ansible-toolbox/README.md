@@ -40,5 +40,8 @@ Alle enthaltenen Playbooks sind Erstimplementierungen; die Syntaxprüfung und La
 See [inventory](docs/INVENTORY.md) for private local inventory management and [hostctl](docs/HOSTCTL.md) for the first single-target connectivity and facts tools. These are independent of monitoring and do not automatically execute playbooks.
 
 
-[Diskctl](docs/DISKCTL.md) adds individual read-only storage probes. The combined incident playbooks remain available. SMART/NVMe and cleanup are not provided by diskctl yet.
+[Diskctl](docs/DISKCTL.md) adds individual read-only storage probes. The combined incident playbooks remain available. Optional explicit SMART/NVMe probes are available; cleanup remains separate.
+
+
+[CPU, memory and process tools](docs/SYSTEM-TOOLS.md) add cpuctl, memctl and procctl using the shared read-only executor.
 

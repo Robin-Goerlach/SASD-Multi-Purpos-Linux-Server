@@ -1,4 +1,4 @@
-.TH DISKCTL 1 "December 2026" "SASD 0.6.0" "User Commands"
+.TH DISKCTL 1 "December 2026" "SASD 0.7.0" "User Commands"
 .SH NAME
 diskctl \- single-host read-only filesystem and storage diagnostics
 .SH SYNOPSIS
@@ -23,6 +23,10 @@ Capacity of filesystems containing /, /tmp and /var/tmp, not directory size.
 .TP
 .B open-deleted
 Visible deleted open files; lsof exit 1 is ambiguous.
+.TP
+.B health, nvme
+Read SMART status or NVMe SMART log; require --device /dev/DEVICE.
+No device changes; optional target utilities and access required.
 .SH OPTIONS
 .BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
 select inventory before or after command.
@@ -35,4 +39,5 @@ One active inventory host; non-root account; no automatic cleanup or escalation.
 Diagnostic results can contain sensitive paths and system information.
 .SH SEE ALSO
 .BR hostctl (1), inventory (1), df (1), du (1), lsblk (8), findmnt (8), lsof (8)
+
 

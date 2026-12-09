@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import shutil
 import sys
 import tempfile
 
@@ -105,7 +106,7 @@ def read_regular(path):
         require(len(raw) <= MAX_SIZE, "Inventory exceeds 1 MiB limit.")
     return raw, info
 
-def parse(raw):
+def load_yaml(raw):
     try:
         text = raw.decode("utf-8")
         for token in yaml.scan(text, Loader=UniqueLoader):
@@ -115,7 +116,10 @@ def parse(raw):
         data = yaml.load(text, Loader=UniqueLoader)
     except (UnicodeError, yaml.YAMLError, RecursionError) as exc:
         raise InventoryError("Invalid or unsupported YAML.") from exc
-    return validate(data)
+    return data
+
+def parse(raw):
+    return validate(load_yaml(raw))
 
 def managed(raw):
     return raw.startswith((MARKER.encode(), LEGACY_MARKER.encode()))
@@ -162,6 +166,45 @@ def parse_document(raw):
             raise InventoryError("Invalid inactive metadata.") from exc
     validate_document(root, inactive)
     return root, inactive
+
+def import_document(raw):
+    """Normalize supported flat native inventory; refuse lossy conversions."""
+    if managed(raw):
+        return parse_document(raw)
+    require(not raw.startswith(b"# Managed by SASD inventory"), "Unknown SASD format.")
+    source = load_yaml(raw)
+    require(isinstance(source, dict) and set(source) == {"all"},
+            "Import requires a single top-level all group.")
+    top = source["all"]
+    require(isinstance(top, dict) and set(top) <= {"hosts", "children"},
+            "Import does not support group vars or nested inventory configuration.")
+    hosts, children = top.get("hosts", {}), top.get("children", {})
+    require(isinstance(hosts, dict) and isinstance(children, dict),
+            "Invalid hosts or children mapping.")
+    result = {"hosts": {}, "children": {}}
+    def merge_host(name, variables):
+        valid_name(name)
+        variables = {} if variables is None else variables
+        require(isinstance(variables, dict), f"Invalid variables for {name}.")
+        merged = result["hosts"].setdefault(name, {})
+        for key, value in variables.items():
+            require(key not in merged or merged[key] == value,
+                    f"Conflicting definition of {name}.{key}")
+            merged[key] = value
+    for name, variables in hosts.items():
+        merge_host(name, variables)
+    for group, value in children.items():
+        valid_name(group, group=True)
+        require(isinstance(value, dict) and set(value) == {"hosts"}
+                and isinstance(value["hosts"], dict),
+                f"Unsupported group definition: {group}")
+        members = {}
+        for name, variables in value["hosts"].items():
+            merge_host(name, variables)
+            members[name] = None
+        result["children"][group] = {"hosts": members}
+    validate_document(result, {})
+    return result, {}
 
 def serialize(root, inactive=None):
     if inactive is None:
@@ -291,25 +334,146 @@ class AnsibleProvider:
                 "parent_group_or_world_writable": bool(parent.st_mode & 0o022),
                 "note": "Informational POSIX mode check; not an ACL or path trust audit."}
 
+    def import_file(self, source, apply):
+        source = Path(source).expanduser().absolute()
+        require(source != self.path, "Source and destination must differ.")
+        require(source.suffix in {".yml", ".yaml"}, "Import expects a YAML file.")
+        for directory in ("group_vars", "host_vars"):
+            require(not os.path.lexists(source.parent / directory),
+                    f"Import cannot preserve external {directory}; migrate explicitly.")
+        raw, _ = read_regular(source)
+        root, inactive = import_document(raw)
+        updated = serialize(root, inactive)
+
+        def destination():
+            for directory in ("group_vars", "host_vars"):
+                require(not os.path.lexists(self.path.parent / directory),
+                        f"Destination contains external {directory}.")
+            if os.path.lexists(self.path):
+                old, info = self.writable()
+                existing, disabled = parse_document(old)
+                require(not existing["hosts"] and not existing["children"] and not disabled,
+                        "Import destination must be new or an empty managed inventory.")
+                require(not os.path.samefile(source, self.path), "Same source and destination.")
+                return old, info
+            return None, None
+
+        if apply:
+            self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            with self.lock():
+                old, info = destination()
+                if info is not None:
+                    atomic_write(self.backup_path, old)
+                    atomic_write(self.path, updated, stat.S_IMODE(info.st_mode),
+                                 (info.st_uid, info.st_gid))
+                else:
+                    atomic_write(self.path, updated)
+        else:
+            destination()
+        return {"source": str(source), "destination": str(self.path),
+                "hosts": len(root["hosts"]), "inactive": len(inactive),
+                "groups": len(root["children"]), "changed": apply, "applied": apply}
+
     def capabilities(self):
         return {"static_yaml": True, "dynamic": False, "remote": False,
                 "managed_write": True, "flat_groups": True,
-                "inactive_hosts": True, "snapshot_restore": True}
+                "inactive_hosts": True, "snapshot_restore": True,
+                "static_import": True, "named_profiles": True}
+
+def config_home():
+    home = Path.home()
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config")))
+    if not xdg.is_absolute():
+        xdg = home / ".config"
+    return xdg / "sasd-ansible"
+
+def inventory_path(value):
+    path = Path(value).expanduser().absolute()
+    return path if path.suffix in {".yml", ".yaml"} else path / "hosts.yml"
+
+def profile_directory(create=False):
+    path = config_home() / "profiles"
+    if create:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.path.lexists(path):
+        info = path.lstat()
+        require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
+                and not (info.st_mode & 0o077), "Profile directory must be private and owner-controlled.")
+    return path
+
+def profile_file(name, create=False):
+    valid_name(name, group=True)
+    return profile_directory(create) / (name + ".json")
+
+def read_profile(name):
+    path = profile_file(name)
+    raw, info = read_regular(path)
+    require(info.st_uid == os.geteuid() and not (info.st_mode & 0o077),
+            "Profile file must be private and owner-controlled.")
+    try:
+        data = json.loads(raw, object_pairs_hook=unique_json)
+    except (ValueError, RecursionError) as exc:
+        raise InventoryError("Invalid profile JSON.") from exc
+    require(isinstance(data, dict) and set(data) == {"inventory"} and
+            isinstance(data["inventory"], str) and Path(data["inventory"]).is_absolute(),
+            "Profile must contain one absolute inventory path.")
+    return inventory_path(data["inventory"])
+
+def execute_profile(args):
+    action = args.profile_command
+    if action == "list":
+        directory = profile_directory()
+        names = sorted(p.stem for p in directory.glob("*.json"))
+        return {"profiles": [{"name": n, "inventory": str(read_profile(n))} for n in names]}
+    if action == "show":
+        return {"name": args.name, "inventory": str(read_profile(args.name))}
+    path = profile_file(args.name, create=action == "add")
+    with AnsibleProvider(path).lock():
+        if action == "add":
+            value = Path(args.path).expanduser()
+            require(value.is_absolute(), "Profile requires an absolute path.")
+            require(not os.path.lexists(path), "Profile already exists.")
+            target = inventory_path(value)
+            atomic_write(path, (json.dumps({"inventory": str(target)}) + "\n").encode())
+            return {"name": args.name, "inventory": str(target), "changed": True}
+        require(args.apply, "Profile removal requires --apply.")
+        read_profile(args.name)
+        path.unlink()
+        return {"name": args.name, "changed": True}
+
+def doctor(provider):
+    """Local observations only; no plugin execution, SSH or target contact."""
+    checks = {"python": sys.version.split()[0], "pyyaml": yaml.__version__,
+              "ansible": shutil.which("ansible"), "ansible_inventory": shutil.which("ansible-inventory"),
+              "ssh": shutil.which("ssh"), "inventory_path": str(provider.path)}
+    try:
+        root, inactive = provider.read_document()
+        permissions = provider.permissions()
+        checks["inventory_valid"] = True
+        checks["active_hosts"] = len(root["hosts"])
+        checks["inactive_hosts"] = len(inactive)
+        checks["permissions"] = permissions
+        checks["inventory_ready"] = not (permissions["group_or_world_writable"]
+                                         or permissions["parent_group_or_world_writable"])
+    except (InventoryError, OSError) as exc:
+        checks["inventory_valid"] = False
+        checks["inventory_ready"] = False
+        checks["inventory_error"] = str(exc)
+    checks["remote_tools_present"] = bool(checks["ansible"] and checks["ansible_inventory"] and checks["ssh"])
+    checks["note"] = "Local checks only; executable presence is not a version, trust, SSH or remote-readiness test."
+    return checks
 
 def resolve_path(options):
+    if options.profile is not None:
+        return read_profile(options.profile)
     scope = options.scope or "home"
     if scope == "global":
         return Path("/etc/sasd-ansible/inventory/hosts.yml")
     if scope == "local":
         return Path.cwd() / "inventory" / "hosts.yml"
     if scope == "explicit":
-        path = Path(options.inventory).expanduser().absolute()
-        return path if path.suffix in {".yml", ".yaml"} else path / "hosts.yml"
-    home = Path.home()
-    xdg = Path(os.environ.get("XDG_CONFIG_HOME", str(home / ".config")))
-    if not xdg.is_absolute():
-        xdg = home / ".config"
-    return xdg / "sasd-ansible/inventory/hosts.yml"
+        return inventory_path(options.inventory)
+    return config_home() / "inventory/hosts.yml"
 
 def options_parser():
     p = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
@@ -321,6 +485,7 @@ def options_parser():
                            const=value, help=f"Use {value} inventory")
     scope.add_argument("--inventory", "-i", dest="inventory", metavar="PATH",
                        help="Explicit YAML file or directory")
+    scope.add_argument("--profile", dest="profile", metavar="NAME", help="Named private inventory profile")
     provider = p.add_mutually_exclusive_group()
     provider.add_argument("--ansible", action="store_const", const="ansible",
                           dest="provider", help="Ansible provider (default)")
@@ -334,7 +499,7 @@ def command_parser(common):
                                      description="SASD static Ansible inventory manager")
     parser.add_argument("-V", "--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "validate", "path", "summary", "capabilities", "permissions"):
+    for name in ("init", "validate", "path", "summary", "capabilities", "permissions", "doctor"):
         commands.add_parser(name, allow_abbrev=False)
     listing = commands.add_parser("list", allow_abbrev=False)
     listing.add_argument("--all", action="store_true", help="Include inactive hosts")
@@ -342,6 +507,19 @@ def command_parser(common):
     backup.add_argument("--replace", action="store_true")
     restore = commands.add_parser("restore", allow_abbrev=False)
     restore.add_argument("--apply", action="store_true")
+    importer = commands.add_parser("import", allow_abbrev=False)
+    importer.add_argument("--file", required=True, metavar="PATH")
+    importer.add_argument("--apply", action="store_true")
+    profile = commands.add_parser("profile", allow_abbrev=False)
+    profile_commands = profile.add_subparsers(dest="profile_command", required=True)
+    profile_commands.add_parser("list", allow_abbrev=False)
+    for action in ("add", "show", "remove"):
+        sub = profile_commands.add_parser(action, allow_abbrev=False)
+        sub.add_argument("name")
+        if action == "add":
+            sub.add_argument("--path", required=True)
+        if action == "remove":
+            sub.add_argument("--apply", action="store_true")
     comparison = commands.add_parser("compare", allow_abbrev=False)
     comparison.add_argument("--against", required=True, metavar="PATH")
     export = commands.add_parser("export", allow_abbrev=False)
@@ -382,6 +560,10 @@ def execute(args, provider):
     if command == "init":
         provider.init()
         return {"changed": True, "path": str(provider.path)}
+    if command == "doctor":
+        return doctor(provider)
+    if command == "import":
+        return provider.import_file(args.file, args.apply)
     if command == "permissions":
         return provider.permissions()
     if command == "backup":
@@ -522,8 +704,14 @@ def main(argv=None):
         options.scope = "explicit"
     args = command_parser(common).parse_args(rest)
     try:
-        provider = AnsibleProvider(resolve_path(options))
-        result = execute(args, provider)
+        if args.command == "profile":
+            require(options.scope is None and options.profile is None,
+                    "Profile management does not take inventory scope options.")
+            provider = AnsibleProvider(config_home() / "profiles")
+            result = execute_profile(args)
+        else:
+            provider = AnsibleProvider(resolve_path(options))
+            result = execute(args, provider)
     except (InventoryError, OSError) as exc:
         if options.format == "json":
             print(json.dumps({"schema_version": 1, "status": "error",
@@ -548,7 +736,7 @@ def main(argv=None):
         print(result["path"])
     else:
         print(yaml.safe_dump(result, sort_keys=False).rstrip())
-    return 0
+    return 3 if args.command == "doctor" and not result["inventory_ready"] else 0
 
 if __name__ == "__main__":
     sys.exit(main())

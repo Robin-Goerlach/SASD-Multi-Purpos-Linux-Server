@@ -192,6 +192,75 @@ class InventoryCLI(unittest.TestCase):
         self.assertEqual(self.run_cli("list", "--all"), "")
 
 
+
+    def test_import_preview_normalize_and_conflict(self):
+        source_dir = self.directory / "source"
+        source_dir.mkdir()
+        source = source_dir / "inventory.yml"
+        source.write_text("all:\n  hosts:\n    lab01: {ansible_host: '192.0.2.1'}\n  children:\n    sasd_targets:\n      hosts:\n        lab01: {ansible_user: ops}\n        lab02:\n")
+        original = source.read_bytes()
+        self.run_cli("import", "--file", str(source))
+        self.assertFalse(self.path.exists())
+        self.run_cli("import", "--file", str(source), "--apply")
+        self.assertEqual(self.run_cli("list"), "lab01\nlab02")
+        self.assertEqual(source.read_bytes(), original)
+        result = json.loads(self.run_cli("show", "lab01", "--format", "json"))["data"]
+        self.assertEqual(result["groups"], ["sasd_targets"])
+        self.assertEqual(result["variables"]["ansible_user"], "ops")
+        self.run_cli("import", "--file", str(source), "--apply", expected=3)
+
+    def test_import_refuses_loss(self):
+        source_dir = self.directory / "source"
+        source_dir.mkdir()
+        source = source_dir / "inventory.yml"
+        self.init()
+        before = self.path.read_bytes()
+        for contents in [
+            "all:\n  vars: {ansible_user: ops}\n  hosts: {}\n",
+            "all:\n  hosts:\n    lab01: {ansible_host: '192.0.2.1'}\n  children:\n    group1:\n      hosts:\n        lab01: {ansible_host: '192.0.2.2'}\n",
+            "all:\n  hosts:\n    lab01: {ansible_password: secret}\n",
+            "plugin: aws_ec2\n",
+        ]:
+            source.write_text(contents)
+            self.run_cli("import", "--file", str(source), "--apply", expected=3)
+            self.assertEqual(self.path.read_bytes(), before)
+        source.write_text("all:\n  hosts:\n    lab01:\n")
+        (source_dir / "host_vars").mkdir()
+        self.run_cli("import", "--file", str(source), "--apply", expected=3)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_named_profiles_and_doctor(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("profile", "add", "lab", "--path", str(self.path), explicit=False)
+        self.assertEqual(self.run_cli("--profile", "lab", "list", explicit=False), "node01")
+        self.assertEqual(self.run_cli("list", "--profile", "lab", explicit=False), "node01")
+        self.run_cli("list", "--profile", "lab", "-g", expected=2, explicit=False)
+        self.run_cli("profile", "show", "lab", explicit=False)
+        self.run_cli("profile", "list", explicit=False)
+        self.run_cli("profile", "remove", "lab", expected=3, explicit=False)
+        report = json.loads(self.run_cli("doctor", "--format", "json"))["data"]
+        self.assertTrue(report["inventory_ready"])
+        self.run_cli("profile", "remove", "lab", "--apply", explicit=False)
+        self.run_cli("list", "--profile", "lab", expected=3, explicit=False)
+        self.assertTrue(self.path.exists())
+        self.path.unlink()
+        self.run_cli("doctor", expected=3)
+
+    def test_import_preserves_inactive_managed_hosts(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("disable", "node01", "--apply")
+        source_dir = self.directory / "source"
+        source_dir.mkdir()
+        source = source_dir / "inventory.yml"
+        source.write_bytes(self.path.read_bytes())
+        self.path.unlink()
+        self.run_cli("import", "--file", str(source), "--apply")
+        self.assertEqual(self.run_cli("list"), "")
+        self.assertEqual(self.run_cli("list", "--all"), "node01")
+
+
 if __name__ == "__main__":
     unittest.main()
 

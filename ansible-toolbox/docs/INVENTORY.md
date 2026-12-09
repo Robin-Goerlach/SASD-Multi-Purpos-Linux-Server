@@ -1,4 +1,4 @@
-# inventory 0.2.0 – lifecycle and recovery
+# inventory 0.3.0 – import, profiles and doctor
 
 Local-only inventory tool; no SSH connection, no monitoring system, no third-party
 inventory backend. The only runtime dependency besides Python on Linux is PyYAML
@@ -53,7 +53,7 @@ The first version supports only a strict flat static YAML subset with all.hosts
 and all.children; group host entries refer to the central host mapping.
 Files created by init carry a management marker. Unmarked compatible files
 can be read but never edited. INI, dynamic scripts, inventory plugins, nested
-groups, arbitrary host/group variables and imports are deferred. validate checks
+groups, arbitrary host/group variables are deferred; restricted import is described below. validate checks
 this file locally, not remote readiness or effective variable inheritance.
 External group_vars/host_vars are neither read nor changed by this version.
 Do not place real inventories in the public repository.
@@ -73,7 +73,7 @@ Check command -v inventory before installation to avoid name conflicts.
 ## Sequence after this increment
 
 1. Confirm CI and run inventory acceptance tests on Debian Bookworm.
-2. Finish profile config, safe import workflow and shared inventory permission design.
+2. Finish shared inventory permission design and acceptance; import and profiles are available.
 3. Build common remote executor, target resolution, doctor and structured output;
    then host connectivity and read-only ad-hoc commands.
 4. Reuse existing 26 playbooks, finish functional lab tests, then continue the
@@ -111,3 +111,56 @@ through other YAML editors: removing comments destroys inactive data. Use the
 snapshot for preserving complete state. Keep backups private. Do not pass an
 inventory directory containing other active sources if exclusion is required;
 use the explicit hosts.yml. Only trusted owner-controlled paths are supported.
+
+
+## Import and profiles (0.3.0)
+
+inventory import --file /path/source.yml previews a local import. Add --apply
+to create the destination or fill an empty managed destination. Never overwrites
+a populated inventory. Supports the managed v1/v2 format and a native YAML
+subset: one all group, optional hosts/children, one level of groups and only
+ansible_host, ansible_user, ansible_port host variables. Repeated host definitions
+must agree where they overlap. Group variables, dynamic inventories, nested
+groups, INI, external group_vars/host_vars and arbitrary variables are refused.
+No source file modification; comments/formatting of unmanaged YAML are not
+preserved. Import from a trusted source; inventory is executable configuration
+for downstream Ansible. Never import untrusted inventories. Test effective
+inventory with ansible-inventory before using it remotely.
+
+Named profiles are explicitly selected; no implicit default profile or silent
+fallback. Store one private JSON file per name under XDG_CONFIG_HOME (or
+~/.config)/sasd-ansible/profiles. A profile holds only an absolute inventory
+path, no credentials. It is mutually exclusive with -g/-H/-l/-i.
+
+    inventory profile add lab --path /absolute/path/to/hosts.yml
+    inventory --profile lab list
+    inventory list --profile lab
+    inventory profile list
+    inventory profile show lab
+    inventory profile remove lab --apply
+
+Removing a profile does not modify its inventory. Profile creation and import
+require trusted owner-controlled paths; checks are not a complete ACL or
+ancestor trust audit.
+
+inventory doctor reports Python/PyYAML versions, presence of Ansible and SSH,
+selected inventory parsing and POSIX mode indicators. Missing/invalid inventory
+or unsafe file/parent writable modes give exit 3; missing remote executables
+are informational because local inventory operations need neither. Doctor does
+not execute Ansible plugins, test SSH credentials or contact hosts. JSON mode
+reports the same local observations.
+
+## Installation and manpage
+
+Use a virtual environment and install from the reviewed checkout. Do not
+overwrite an existing inventory executable (check command -v inventory);
+the alias sasd-inventory is also provided.
+
+    python3 -m venv "$HOME/.local/venvs/sasd-admin"
+    "$HOME/.local/venvs/sasd-admin/bin/python" -m pip install .
+    "$HOME/.local/venvs/sasd-admin/bin/inventory" --version
+    install -Dm644 man/inventory.1 "$HOME/.local/share/man/man1/inventory.1"
+    man -l man/inventory.1
+
+The venv path can be added to PATH intentionally. No system-wide install or
+sudo is required. Existing CI uses temporary directories; no real inventories.

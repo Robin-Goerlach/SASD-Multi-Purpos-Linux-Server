@@ -73,7 +73,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 ## Development stages and scope
 
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
-2. Ansible ad-hoc script package (current development stage): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
+2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
 4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. Existing 26 playbooks remain in place; no orchestration or automatic decision logic.
 
@@ -99,3 +99,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Local tool catalog](docs/SASDCTL.md) adds sasdctl for machine-readable discovery of the actual CLI declarations. No operation dispatch, inventory access or remote connectivity in catalog queries. The scenario/playbook catalog remains separate.
 
 [Shared execution hardening](docs/EXECUTOR-HARDENING.md) documents 0.26.0 controller capture bounds, callback privacy and remaining release gates.
+
+[Ad-hoc installation and user guide](docs/AD-HOC-USER-GUIDE.md), [common result contract](docs/RESULT-CONTRACT.md) and [lab acceptance procedure](docs/LAB-ACCEPTANCE.md) prepare 0.27.0 for controlled lab testing. All 201 diagnostic/verification commands support local --dry-run. Actual lab acceptance and remaining remote resource bounds are open release gates.

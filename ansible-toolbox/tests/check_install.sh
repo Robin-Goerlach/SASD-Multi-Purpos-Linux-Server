@@ -63,6 +63,9 @@ mkdir "$HOME"
 "$tmp/venv/bin/inventory" init
 "$tmp/venv/bin/inventory" add lab01
 test "$("$tmp/venv/bin/sasd-inventory" list)" = lab01
+"$tmp/venv/bin/inventory" edit lab01 --user ops
+"$tmp/venv/bin/hostctl" ping lab01 --dry-run --format json >"$tmp/preview.json"
+"$tmp/venv/bin/python" -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="planned" and d["probe_invoked"] is False' "$tmp/preview.json"
 "$tmp/venv/bin/python" -m pip uninstall -y sasd-administration-toolbox
 test ! -e "$tmp/venv/bin/inventory"
 test ! -e "$tmp/venv/bin/sasd-inventory"

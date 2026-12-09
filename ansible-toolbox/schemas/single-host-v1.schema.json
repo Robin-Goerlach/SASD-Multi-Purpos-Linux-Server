@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SASD single-host diagnostic result, schema 1 (0.27+)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool_id",
+    "host",
+    "changed",
+    "status",
+    "exit_code",
+    "data",
+    "request_id",
+    "started_at_utc",
+    "finished_at_utc",
+    "elapsed_ms",
+    "execution_mode",
+    "probe_invoked"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "tool_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host": {
+      "type": "string"
+    },
+    "changed": {
+      "const": false
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "planned",
+        "error",
+        "failed",
+        "unreachable",
+        "skipped",
+        "not_supported",
+        "verification_failed"
+      ]
+    },
+    "exit_code": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "data": {
+      "type": "object"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "started_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "elapsed_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "backend_rc": {
+      "type": "integer"
+    },
+    "execution_mode": {
+      "enum": [
+        "execute",
+        "preview"
+      ]
+    },
+    "probe_invoked": {
+      "type": "boolean"
+    },
+    "inventory": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution_mode": {
+            "const": "preview"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "probe_invoked": {
+            "const": false
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "error",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution_mode": {
+            "const": "preview"
+          },
+          "exit_code": {
+            "const": 0
+          },
+          "data": {
+            "required": [
+              "local_validation_passed",
+              "verification_passed",
+              "target_readiness"
+            ],
+            "properties": {
+              "local_validation_passed": {
+                "const": true
+              },
+              "verification_passed": {
+                "type": "null"
+              },
+              "target_readiness": {
+                "const": "not_checked"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution_mode": {
+            "const": "execute"
+          },
+          "probe_invoked": {
+            "const": true
+          },
+          "exit_code": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "exit_code": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "planned"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

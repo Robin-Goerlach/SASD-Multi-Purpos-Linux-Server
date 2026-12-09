@@ -42,11 +42,10 @@ verification interfaces continue to use the single-target core.
 Local capture bounds do not cap Ansible's internal module output or target
 memory, temporary files, native logging, remote command output, or internal
 child capture in specialized target helpers. End-to-end bounds need separate
-review and tests. No blanket privilege grants. No new remote dry-run mode:
-a preview must validate operation-specific parameters without contacting the
-target, and must never be treated as verified success. Design and test that
-contract before adding it. Existing local inventory preview/apply contracts
-are unchanged. Maintenance playbooks need independent approval, prechecks,
+review and tests. No blanket privilege grants. Since 0.27.0 the common CLI
+supports a purely local --dry-run, see RESULT-CONTRACT.md. It is not a remote
+check mode or verified success. Existing local inventory preview/apply
+contracts are unchanged. Maintenance playbooks need independent approval, prechecks,
 check-mode review and postchecks.
 
 CI uses local fixtures for dual-stream bounds, timeouts, lingering descendants,

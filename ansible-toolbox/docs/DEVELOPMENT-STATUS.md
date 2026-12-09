@@ -1,4 +1,4 @@
-# Development status — 0.26.0
+# Development status — 0.27.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.25.0: all six CI runs succeeded. 0.26.0 hardens the shared controller executor and result contract.
+0.26.0: all six CI runs succeeded. 0.27.0 adds local previews and lab acceptance preparation.
 25 primary administration CLIs including inventory and sasdctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -25,8 +25,9 @@ hitlist documents were supplied separately, not found in this branch.
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
-immediate ad-hoc scope: consistent output/dry-run contracts, shared
-executor hardening and installation/SSH lab. RAID/LVM and resource/cgroup
+immediate ad-hoc scope: real installation/SSH lab, specialized helper and
+end-to-end resource/privacy review. Local dry-run and common result schema
+are implemented; the planned diagnostic feature scope is frozen. RAID/LVM and resource/cgroup
 coverage are now explicit user priorities. Btrfs and further specialty
 providers remain optional; no filesystem conversion or cgroup configuration. Then freeze
 ad-hoc expansion and move to controlled playbooks, not another indefinitely
@@ -57,7 +58,7 @@ scenario IDs (122 A–D, 41 E–F), not 163 mandatory playbooks.
   functional checks; no scheduler or monitoring decision engine.
 - Catalog command IDs, required arguments, prerequisites, permission
   assumptions, execution perspective, side effects and result contract.
-- Controller pipe limits, callback privacy and common result metadata implemented in 0.26.0; remaining end-to-end output bounds, specialized helper review, target trust and dry-run semantics are release gates.
+- Controller pipe limits, callback privacy and common result metadata implemented in 0.26.0; remaining end-to-end output bounds, specialized helper review, target trust are release gates. Local dry-run introduced in 0.27.0; provider-specific runtime constraints remain.
 - Execute real SSH tests on disposable Debian 12 first, then Debian 13,
   Rocky and openSUSE; ARM/Pi-specific checks on actual supported hardware.
   No production access or deployment during development.
@@ -80,8 +81,9 @@ remain substantial.
 | 0.23 | cgroup v2 and one-second host sampling (implemented; CI passed); no limits changes |
 | 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI passed) |
 | 0.25 | local CLI-derived catalog and discovery (implemented; CI passed) |
-| 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI pending) |
-| next | remaining hardening/dry-run contract, documentation and lab acceptance |
+| 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI passed) |
+| 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI pending) |
+| next | registered playbook design and runner, original H hitlist mapping; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

@@ -435,6 +435,16 @@ SECURITY_OPERATIONS = {
 }
 
 
+from .hardware_probes import HARDWARE_COMMANDS, HARDWARE_PROBE
+
+HARDWARE_OPERATIONS = {
+    "hardware." + command: bounded_command("python3", "-I", "-c", HARDWARE_PROBE, command)
+    for command in HARDWARE_COMMANDS
+}
+# Reuse the existing filtered Ansible fact collection.
+HARDWARE_OPERATIONS["hardware.virtualization"] = OPERATIONS["facts"]
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None):
     if operation.startswith("certificate."):
@@ -469,7 +479,7 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
-            **SECURITY_OPERATIONS}[operation]
+            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
@@ -550,6 +560,7 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 
 

@@ -64,3 +64,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Security tools](docs/SECCTL.md) add secctl for local account/group hints, SSH metadata, login observations, known security units, current hardening settings and reused firewall/package queries. No remediation or integrity baseline updates.
 
+
+[Hardware tools](docs/HWCTL.md) add hwctl for Linux sysfs observations and optional Raspberry Pi firmware flags. No hardware control or new runtime library.
+

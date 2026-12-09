@@ -45,3 +45,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [CPU, memory and process tools](docs/SYSTEM-TOOLS.md) add cpuctl, memctl and procctl using the shared read-only executor.
 
+
+[Service tools](docs/SVCCTL.md) add svcctl for systemd state, failed units, timers, sockets, resources and state-only verification. Service changes remain separate.
+

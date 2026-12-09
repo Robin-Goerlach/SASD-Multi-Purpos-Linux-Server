@@ -184,7 +184,49 @@ SMART_DEVICE = re.compile(r"/dev/(?:sd[a-z]{1,6}|nvme[0-9]{1,5}(?:n[0-9]{1,5})?)
 NVME_DEVICE = re.compile(r"/dev/nvme[0-9]{1,5}(?:n[0-9]{1,5})?\Z")
 
 
-def operation_spec(operation, device=None):
+# Fixed, read-only systemd operations. No arbitrary property names or unit patterns.
+SERVICE_OPERATIONS = {
+    "service.list": bounded_command("systemctl", "--no-pager", "--full", "--plain",
+                                    "list-units", "--type=service", "--all"),
+    "service.failed": bounded_command("systemctl", "--no-pager", "--full", "--plain",
+                                      "list-units", "--state=failed"),
+    "service.enabled": bounded_command("systemctl", "--no-pager", "--full",
+                                       "list-unit-files", "--type=service",
+                                       "--state=enabled,enabled-runtime"),
+    "service.timers": bounded_command("systemctl", "--no-pager", "--full", "list-timers", "--all"),
+    "service.sockets": bounded_command("systemctl", "--no-pager", "--full", "list-sockets", "--all"),
+}
+SERVICE_STATE_PROPERTIES = ("Id", "LoadState", "ActiveState", "SubState")
+SERVICE_PROPERTIES = {
+    "service.status": (*SERVICE_STATE_PROPERTIES, "UnitFileState", "Result",
+                       "MainPID", "ExecMainCode", "ExecMainStatus"),
+    "service.verify": SERVICE_STATE_PROPERTIES,
+    "service.resources": (*SERVICE_STATE_PROPERTIES, "MemoryAccounting",
+                          "MemoryCurrent", "MemoryPeak", "CPUAccounting", "CPUUsageNSec",
+                          "TasksAccounting", "TasksCurrent", "TasksMax",
+                          "IOAccounting", "IOReadBytes", "IOWriteBytes"),
+    "service.restart-count": (*SERVICE_STATE_PROPERTIES, "NRestarts"),
+}
+SERVICE_UNIT_OPERATIONS = frozenset((*SERVICE_PROPERTIES, "service.dependencies"))
+SERVICE_UNIT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:@[A-Za-z0-9][A-Za-z0-9_.:-]*)?\.service\Z")
+
+
+def service_operation_spec(operation, unit):
+    require(isinstance(unit, str) and len(unit) <= 255 and SERVICE_UNIT.fullmatch(unit),
+            "An exact .service unit name is required; no paths, patterns or options.")
+    if operation == "service.dependencies":
+        return bounded_command("systemctl", "--no-pager", "--plain",
+                               "list-dependencies", "--all", "--", unit)
+    properties = SERVICE_PROPERTIES[operation]
+    return bounded_command("systemctl", "--no-pager", "--all",
+                           "show", "--property=" + ",".join(properties), "--", unit)
+
+
+def operation_spec(operation, device=None, *, unit=None):
+    if operation in SERVICE_UNIT_OPERATIONS:
+        require(device is None, "Device argument is not supported for service operations.")
+        return service_operation_spec(operation, unit)
+    require(unit is None, "Unit argument is not supported for this operation.")
     if operation in {"disk.health", "disk.nvme"}:
         pattern = NVME_DEVICE if operation == "disk.nvme" else SMART_DEVICE
         require(isinstance(device, str) and pattern.fullmatch(device),
@@ -193,11 +235,11 @@ def operation_spec(operation, device=None):
             return bounded_command("smartctl", "-j", "-H", device)
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
-    return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS}[operation]
+    return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS, **SERVICE_OPERATIONS}[operation]
 
 
-def ansible_probe(target, operation, timeout, device=None):
-    module, arguments = operation_spec(operation, device)
+def ansible_probe(target, operation, timeout, device=None, *, unit=None):
+    module, arguments = operation_spec(operation, device, unit=unit)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -271,6 +313,7 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 
 

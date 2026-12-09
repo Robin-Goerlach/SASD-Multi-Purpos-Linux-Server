@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sasd-administration-toolbox"
-version = "0.7.0"
+version = "0.8.0"
 description = "Local inventory and single-host Ansible administration"
 requires-python = ">=3.9"
 dependencies = ["PyYAML>=6,<7"]
@@ -22,9 +22,12 @@ memctl = "sasd_admin.systemctl_tools:memory_main"
 sasd-memctl = "sasd_admin.systemctl_tools:memory_main"
 procctl = "sasd_admin.systemctl_tools:process_main"
 sasd-procctl = "sasd_admin.systemctl_tools:process_main"
+svcctl = "sasd_admin.svcctl:main"
+sasd-svcctl = "sasd_admin.svcctl:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
 
 
 

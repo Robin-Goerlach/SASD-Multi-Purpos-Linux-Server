@@ -79,3 +79,5 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
+
+[Container tools](docs/CONTAINERCTL.md) add containerctl for optional Docker/Podman observations via Ansible ad-hoc. No container changes or new runtime library.

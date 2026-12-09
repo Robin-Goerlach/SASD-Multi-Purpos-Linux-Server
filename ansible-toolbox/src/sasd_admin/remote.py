@@ -477,8 +477,33 @@ def vm_operation_spec(operation, vm_name=None):
     return bounded_command("virsh", "--readonly", "--connect", VM_URI, *arguments)
 
 
+from .container_probes import CONTAINER_PROBE, ENGINES, DETAILS, COMMANDS
+
+
+def container_operation_spec(operation, engine=None, container_id=None):
+    command = operation.removeprefix("container.")
+    require(command in COMMANDS, "Unknown container operation.")
+    if command == "provider":
+        require(engine is None and container_id is None, "Provider discovery takes no engine or ID.")
+    else:
+        require(engine in ENGINES, "Explicit docker or podman engine required.")
+        if command in DETAILS:
+            require(isinstance(container_id, str) and re.fullmatch(r"[a-f0-9]{64}", container_id),
+                    "Select a full 64-character lowercase container ID.")
+        else:
+            require(container_id is None, "Container ID not supported for this operation.")
+    return bounded_command("python3", "-I", "-c", CONTAINER_PROBE, engine or "none",
+                           command, container_id or "-")
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
-                   manager=None, package_name=None, certificate_path=None, vm_name=None):
+                   manager=None, package_name=None, certificate_path=None, vm_name=None,
+                   engine=None, container_id=None):
+    if operation.startswith("container."):
+        require(all(value is None for value in (device, unit, query_name, boot_index,
+                manager, package_name, certificate_path, vm_name)), "Unrelated container arguments.")
+        return container_operation_spec(operation, engine, container_id)
+    require(engine is None and container_id is None, "Container arguments not supported.")
     if operation.startswith("vm."):
         require(all(value is None for value in (device, unit, query_name, boot_index,
                 manager, package_name, certificate_path)), "Unrelated VM query arguments.")
@@ -520,10 +545,12 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
-                  boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None):
+                  boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
+                  engine=None, container_id=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
-                                       certificate_path=certificate_path, vm_name=vm_name)
+                                       certificate_path=certificate_path, vm_name=vm_name,
+                                       engine=engine, container_id=container_id)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -597,8 +624,3 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
-
-
-
-
-

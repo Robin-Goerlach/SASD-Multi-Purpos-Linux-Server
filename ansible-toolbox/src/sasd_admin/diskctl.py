@@ -9,11 +9,11 @@ DESCRIPTIONS = {
     "usage": "Local filesystem capacity in bytes (GNU df)",
     "inodes": "Local filesystem inode usage (GNU df)",
     "devices": "List block devices in structured form (lsblk)",
-    "mounts": "List mounted filesystems in structured form (findmnt)",
+    "mounts": "List mounted targets, filesystem types and per-mount VFS flags",
     "top": "Scan first-level root directory usage, staying on root filesystem",
     "tmp-usage": "Capacity of filesystems containing /, /tmp and /var/tmp",
     "open-deleted": "Report visible deleted open files (lsof, limited by privileges)",
-    "readonly": "List mounts whose options explicitly include ro",
+    "readonly": "List mounts whose per-mount VFS flags explicitly include ro",
     "health": "Read SMART health status of an explicitly selected disk",
     "nvme": "Read NVMe SMART log of an explicitly selected device",
 }
@@ -44,19 +44,29 @@ def transform(command, result):
         records = native[key]
         if not isinstance(records, list) or not all(isinstance(item, dict) for item in records):
             raise ValueError("Invalid collection")
-        if command == "readonly":
+        if command in {"mounts", "readonly"}:
+            normalized = []
             for item in records:
-                if not isinstance(item.get("options"), str):
-                    raise ValueError("Missing mount options")
-            records = [item for item in records if "ro" in item["options"].split(",")]
+                if set(item) != {"target", "fstype", "vfs-options"} or not all(
+                        isinstance(item[key], str) for key in item):
+                    raise ValueError("Unexpected mount fields")
+                flags = item["vfs-options"]
+                if not flags or not all(flag and flag.isascii() and flag.isprintable()
+                                        for flag in flags.split(",")):
+                    raise ValueError("Missing or invalid VFS flags")
+                normalized.append({"target": item["target"], "fstype": item["fstype"],
+                                   "options": flags})
+            records = normalized
+            if command == "readonly":
+                records = [item for item in records if "ro" in item["options"].split(",")]
     except (ValueError, KeyError, TypeError, RecursionError) as exc:
         raise RemoteError("Invalid native disk JSON; cannot interpret result.") from exc
     data[key] = records
-    # Retain original stdout for devices/mounts; readonly output must not
-    # present the unfiltered mount list as if it were the selected subset.
-    if command == "readonly":
+    # For mount reports only emit the selected normalized fields.
+    if command in {"mounts", "readonly"}:
         data.pop("stdout", None)
-        result["note"] = "Read-only mounts can be intentional; this is not a health verdict."
+        result["note"] = ("Per-mount VFS flags only; source and filesystem-specific options omitted. "
+                          "Absence of ro does not prove a writable filesystem.")
 
 
 def health_result(command, result, data):
@@ -122,5 +132,3 @@ def main(argv=None, *, describe=False):
 
 if __name__ == "__main__":
     sys.exit(main())
-
-

@@ -1,6 +1,9 @@
 """Shared CLI parsing and result handling for single-target read-only tools."""
 import argparse
 import json
+import time
+import uuid
+from datetime import datetime, timezone
 
 from . import __version__
 from .inventory import InventoryError, options_parser, resolve_path
@@ -32,8 +35,11 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
     args = parser.parse_args(rest)
     if not 1 <= args.timeout <= 120:
         parser.error("--timeout must be between 1 and 120 seconds")
+    started = time.monotonic()
     result = {"schema_version": 1, "tool_id": namespace + "." + args.command,
-              "host": args.host, "changed": False}
+              "host": args.host, "changed": False, "data": {},
+              "request_id": str(uuid.uuid4()),
+              "started_at_utc": datetime.now(timezone.utc).isoformat()}
     try:
         path = resolve_path(options)
         result["inventory"] = str(path)
@@ -44,11 +50,15 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
         if transform is not None:
             transform(args.command, result)
     except InventoryError as exc:
-        result.update(status="error", exit_code=3, error=str(exc))
+        result.update(status="error", exit_code=3, error=str(exc), data={})
     except RemoteError as exc:
-        result.update(status="error", exit_code=exc.code, error=str(exc))
-    except OSError as exc:
-        result.update(status="error", exit_code=5, error=str(exc))
+        result.update(status="error", exit_code=exc.code, error=str(exc), data={})
+    except OSError:
+        result.update(status="error", exit_code=5, error="Local prerequisite or I/O error.", data={})
+    # Never retain partially transformed data after a parser exception.
+    # Completed negative observations may still have documented evidence.
+    result["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+    result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
     print(json.dumps(result, indent=None if options.format == "json" else 2,
-                     ensure_ascii=True))
+                     ensure_ascii=True, allow_nan=False))
     return result["exit_code"]

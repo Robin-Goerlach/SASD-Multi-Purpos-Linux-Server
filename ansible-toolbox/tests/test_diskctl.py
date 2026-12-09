@@ -51,11 +51,11 @@ class DiskTests(unittest.TestCase):
             self.assertEqual(result["status"], "error")
 
     def test_readonly_exact_option_and_empty(self):
-        mounts = [{"target": "/boot", "options": "ro,nosuid"},
-                  {"target": "/", "options": "rw,errors=remount-ro"},
-                  {"target": "/data", "options": "rw,rootcontext=ro"}]
+        mounts = [{"target": "/boot", "fstype": "ext4", "vfs-options": "ro,nosuid"},
+                  {"target": "/", "fstype": "ext4", "vfs-options": "rw,relatime"},
+                  {"target": "/data", "fstype": "xfs", "vfs-options": "rw,noexec"}]
         result, _ = self.call("readonly", self.outcome(json.dumps({"filesystems": mounts})))
-        self.assertEqual(result["data"]["filesystems"], [mounts[0]])
+        self.assertEqual(result["data"]["filesystems"], [{"target": "/boot", "fstype": "ext4", "options": "ro,nosuid"}])
         self.assertNotIn("stdout", result["data"])
         result, _ = self.call("readonly", self.outcome(json.dumps({"filesystems": mounts[1:]})))
         self.assertEqual(result["data"]["filesystems"], [])
@@ -64,6 +64,10 @@ class DiskTests(unittest.TestCase):
         for bad in ("garbage", '{"filesystems": null}', '{"filesystems": [{}]}'):
             result, _ = self.call("readonly", self.outcome(bad), expected=7)
             self.assertEqual(result["status"], "error")
+            self.assertEqual(result["data"], {})
+        secret = {"filesystems":[{"target":"/", "fstype":"cifs", "vfs-options":"rw", "options":"password=PRIVATE"}]}
+        result, _ = self.call("mounts", self.outcome(json.dumps(secret)), expected=7)
+        self.assertNotIn("PRIVATE", json.dumps(result))
 
     def test_device_json_and_command_failure(self):
         result, _ = self.call("devices", self.outcome('{"blockdevices":[{"name":"vda","size":100}]}'))
@@ -107,9 +111,11 @@ class DiskTests(unittest.TestCase):
                     outcome = self.outcome(data["data"]["stdout"])
                     diskctl.transform(operation, outcome)
                     self.assertEqual(outcome["exit_code"], 0)
-                    self.assertTrue(outcome["data"]["stdout"])
+                    if operation == "mounts":
+                        self.assertTrue(outcome["data"]["filesystems"])
+                        self.assertNotIn("stdout", outcome["data"])
+                    else:
+                        self.assertTrue(outcome["data"]["stdout"])
 
 if __name__ == "__main__":
     unittest.main()
-
-

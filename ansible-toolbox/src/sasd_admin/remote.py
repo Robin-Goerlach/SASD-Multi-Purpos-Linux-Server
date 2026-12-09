@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import selectors
 import shutil
 import signal
 import stat
@@ -21,7 +22,9 @@ SSH_OPTIONS = ("-F", "/dev/null", "-o", "BatchMode=yes", "-o",
                "ClearAllForwardings=yes", "-o", "ControlMaster=no", "-o",
                "ControlPath=none", "-o", "PasswordAuthentication=no", "-o",
                "KbdInteractiveAuthentication=no", "-o", "PreferredAuthentications=publickey", "-o", "IdentitiesOnly=no",
-               "-o", "ConnectTimeout=5", "-o", "UpdateHostKeys=no")
+               "-o", "ConnectTimeout=5", "-o", "UpdateHostKeys=no",
+               "-o", "ConnectionAttempts=1", "-o", "RequestTTY=no",
+               "-o", "ForwardX11=no")
 
 class RemoteError(Exception):
     """Controller or transport failure with a stable CLI exit code."""
@@ -63,31 +66,71 @@ def executable(name):
     return str(Path(value).absolute())
 
 def run_process(argv, timeout, cwd=None, env=None):
-    """Bound controller wall time and returned output; no local shell."""
+    """Stream bounded controller output under one monotonic deadline.
+
+    Linux/POSIX only. No shell, no unbounded output spool. On failure kill
+    the local process group, not arbitrary remote processes.
+    """
     started = time.monotonic()
-    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
-        with subprocess.Popen(argv, cwd=cwd, env=env or clean_env(),
-                              stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
-                              start_new_session=True) as process:
-            try:
-                process.wait(timeout=timeout)
-            except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
-                if isinstance(exc, KeyboardInterrupt):
-                    raise
-                raise RemoteError("Controller deadline exceeded; remote termination is not guaranteed.", 6) from exc
-        def read(stream):
-            stream.seek(0)
-            content = stream.read(MAX_RESULT + 1)
-            if len(content) > MAX_RESULT:
-                raise RemoteError("Controller output exceeded the result limit.")
-            return content.decode("utf-8", errors="replace")
-        return {"rc": process.returncode, "stdout": read(output), "stderr": read(errors),
-                "duration_ms": round((time.monotonic() - started) * 1000)}
+    deadline = started + timeout
+    process = subprocess.Popen(argv, cwd=cwd, env=clean_env() if env is None else env,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, start_new_session=True)
+    buffers = {"stdout": bytearray(), "stderr": bytearray()}
+
+    def remaining():
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise RemoteError("Controller deadline exceeded; remote termination is not guaranteed.", 6)
+        return seconds
+
+    try:
+        with selectors.DefaultSelector() as selector:
+            for name in buffers:
+                stream = getattr(process, name)
+                os.set_blocking(stream.fileno(), False)
+                selector.register(stream, selectors.EVENT_READ, name)
+            while selector.get_map():
+                events = selector.select(remaining())
+                for key, _ in events:
+                    remaining()
+                    buffer = buffers[key.data]
+                    try:
+                        chunk = os.read(key.fd, min(65536, MAX_RESULT - len(buffer) + 1))
+                    except BlockingIOError:
+                        continue
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                        continue
+                    if len(chunk) > MAX_RESULT - len(buffer):
+                        raise RemoteError("Controller output exceeded the result limit; partial output withheld.", 7)
+                    buffer.extend(chunk)
+        try:
+            process.wait(timeout=remaining())
+        except subprocess.TimeoutExpired as exc:
+            raise RemoteError("Controller deadline exceeded; remote termination is not guaranteed.", 6) from exc
+    except BaseException:
+        # Descendants may still hold pipes after the process leader exited.
+        # Kill the original local process group even if poll() is non-None.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=0.5)
+        except subprocess.TimeoutExpired:
+            # An uninterruptible kernel wait cannot be bounded by SIGKILL.
+            # Do not block the caller indefinitely waiting for it.
+            pass
+        raise
+    finally:
+        process.stdout.close()
+        process.stderr.close()
+    return {"rc": process.returncode,
+            "stdout": buffers["stdout"].decode("utf-8", errors="replace"),
+            "stderr": buffers["stderr"].decode("utf-8", errors="replace"),
+            "duration_ms": round((time.monotonic() - started) * 1000)}
+
 
 def prepare_ansible(directory, target):
     """Generate an isolated inventory snapshot; never load site plugins/vars."""
@@ -95,6 +138,7 @@ def prepare_ansible(directory, target):
     inventory.write_text(json.dumps({"all": {"hosts": {"sasd_target": {
         "ansible_host": target["address"], "ansible_user": target["user"],
         "ansible_port": target["port"]}}}}), encoding="utf-8")
+    inventory.chmod(0o600)
     config = directory / "ansible.cfg"
     callback = Path(__file__).with_name("callbacks")
     # Path supplied by installed toolbox, not by an inventory or CLI argument.
@@ -108,8 +152,10 @@ def prepare_ansible(directory, target):
                       "[ssh_connection]\n"
                       f"ssh_args = {' '.join(SSH_OPTIONS)}\n",
                       encoding="utf-8")
+    config.chmod(0o600)
     env = clean_env()
-    env.update({"ANSIBLE_CONFIG": str(config), "ANSIBLE_NOCOLOR": "1",
+    env.update({"ANSIBLE_CONFIG": str(config),
+                "ANSIBLE_LOCAL_TEMP": str(directory / "ansible-local"), "ANSIBLE_NOCOLOR": "1",
                 "ANSIBLE_HOST_KEY_CHECKING": "True",
                 "ANSIBLE_LOAD_CALLBACK_PLUGINS": "1",
                 "SASD_RESULT_FILE": str(directory / "result.json")})
@@ -146,7 +192,7 @@ DISK_OPERATIONS = {
     "disk.devices": bounded_command("lsblk", "--json", "--list", "--bytes",
                                     "--output", "NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT,RO"),
     "disk.mounts": bounded_command("findmnt", "--json", "--list",
-                                   "--output", "TARGET,SOURCE,FSTYPE,OPTIONS"),
+                                   "--output", "TARGET,FSTYPE,VFS-OPTIONS"),
     "disk.top": bounded_command("du", "-x", "-B1", "-d1", "--", "/"),
     "disk.tmp-usage": bounded_command("df", "-P", "-B1", "--", "/", "/tmp", "/var/tmp"),
     "disk.open-deleted": bounded_command("lsof", "-nP", "+L1"),
@@ -723,9 +769,9 @@ def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_n
         try:
             raw, _ = read_regular(result_path)
             result = json.loads(raw)
-        except (ValueError, InventoryError, OSError) as exc:
+        except (ValueError, InventoryError, OSError, RecursionError) as exc:
             raise RemoteError("Invalid structured Ansible result.") from exc
-        if not isinstance(result, dict) or result.get("host") != "sasd_target":
+        if not isinstance(result, dict) or set(result) != {"host", "status", "data"} or result.get("host") != "sasd_target":
             raise RemoteError("Unexpected Ansible result target.")
         status = result.get("status")
         data = result.get("data")
@@ -733,6 +779,14 @@ def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_n
             raise RemoteError("Unexpected Ansible result format.")
         code = 4 if status == "unreachable" else 7
         if status == "ok" and outcome["rc"] == 0:
+            if module == "ansible.builtin.command" and (type(data.get("rc")) is not int or data["rc"] != 0):
+                raise RemoteError("Successful command result lacks a consistent native exit code.")
+            if module == "ansible.builtin.ping" and data.get("ping") != "pong":
+                raise RemoteError("Successful ping result lacks pong evidence.")
+            if module == "ansible.builtin.setup" and not isinstance(data.get("ansible_facts"), dict):
+                raise RemoteError("Successful facts result lacks structured evidence.")
+            if any(data.get(flag) for flag in ("failed", "unreachable", "skipped")):
+                raise RemoteError("Contradictory successful Ansible result.")
             code = 0
         # The command module reports changed=True by default; these are fixed
         # read-only probes, not configuration changes.

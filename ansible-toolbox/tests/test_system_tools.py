@@ -54,6 +54,10 @@ class SystemTests(unittest.TestCase):
         diskctl.transform("nvme", result)
         self.assertEqual(result["data"]["health"], "warning")
         self.assertEqual(result["exit_code"], 0)
+        result = {"exit_code": 0, "data": {"rc": 0, "stdout": "{}"}}
+        diskctl.transform("nvme", result)
+        self.assertEqual(result["exit_code"], 7)
+        self.assertEqual(result["data"]["health"], "unknown")
 
     def test_cli_device_and_position(self):
         fake = {"status": "ok", "exit_code": 0,
@@ -93,12 +97,13 @@ class SystemTests(unittest.TestCase):
             (system.cpu_main, "load", "cpu.load", "0.1 0.2 0.3 1/3 99"),
             (system.memory_main, "usage", "memory.usage", "native free output"),
             (system.process_main, "count", "process.count", "1\n2")]:
-            with patch.object(system, "ansible_probe", return_value={
+            with patch.object(system, "ansible_probe", side_effect=lambda *unused: {
                     "status": "ok", "exit_code": 0, "data": {"stdout": stdout}}) as probe:
                 for args in (["-i", str(self.path), command, "lab01"],
                              [command, "lab01", "-i", str(self.path)]):
                     with contextlib.redirect_stdout(io.StringIO()) as out:
-                        self.assertEqual(fn([*args, "--format", "json"]), 0)
+                        rc = fn([*args, "--format", "json"])
+                        self.assertEqual(rc, 0, out.getvalue())
                     self.assertEqual(json.loads(out.getvalue())["tool_id"], operation)
                 self.assertEqual(probe.call_args.args[1], operation)
 

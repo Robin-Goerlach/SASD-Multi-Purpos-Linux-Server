@@ -103,6 +103,9 @@ def health_result(command, result, data):
         warning = native.get("critical_warning")
         data["health"] = ("unknown" if result["exit_code"] != 0 or type(warning) is not int
                           else "warning" if warning else "no_critical_warning_reported")
+        if result["exit_code"] == 0 and (type(warning) is not int or not 0 <= warning <= 255):
+            result.update(status="failed", exit_code=7, error="Missing or invalid NVMe critical warning field.")
+            data["health"] = "unknown"
         result["note"] = "NVMe log only; no self-test, no guarantee of device health."
 
 

@@ -25,7 +25,7 @@ follow the common contract. No automatic retries.
 | unit | last 100 visible entries, current boot, exact --unit NAME.service |
 | kernel | last 100 visible kernel entries, current boot |
 | boot | last 100 visible entries, --boot-index -20..0 (default 0) |
-| boots | up to 20 recent visible boot records |
+| boots | native listing of retained visible boot records |
 | rotation-status | systemd logrotate.timer listing, not actual log rotation success |
 | journal-status | selected journald service manager state |
 | forwarding-status | known loaded local logging-related unit states, not transport/receipt |

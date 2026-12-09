@@ -13,7 +13,7 @@ DESCRIPTIONS = {
     "unit": "Last 100 visible entries for one exact service in current boot",
     "kernel": "Last 100 visible kernel entries from current boot",
     "boot": "Last 100 visible entries for one selected boot",
-    "boots": "List up to 20 recent visible boots",
+    "boots": "List visible retained boots",
     "rotation-status": "Logrotate systemd timer listing, not rotation success",
     "journal-status": "Systemd journal service state",
     "forwarding-status": "Known local logging-related unit states, not delivery verification",

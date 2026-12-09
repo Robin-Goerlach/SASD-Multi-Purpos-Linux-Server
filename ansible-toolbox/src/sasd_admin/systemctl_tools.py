@@ -8,6 +8,7 @@ CPU = {
     "info": "CPU topology (lscpu JSON)",
     "load": "Load averages and runnable tasks",
     "usage": "vmstat two samples; second is the interval measurement",
+    "sample": "One-second structured CPU, context switch, interrupt and swap rates",
     "pressure": "Linux CPU pressure stall information",
     "io-pressure": "Linux I/O pressure stall information",
     "io-statistics": "Extended I/O statistics; optional sysstat",
@@ -37,6 +38,15 @@ def transform(namespace, command, result):
     if result["exit_code"] != 0:
         if data.get("rc") == 124:
             result.update(status="error", exit_code=6, error="Remote command timed out.")
+        return
+    if namespace == "cpu" and command == "sample":
+        from .cgroupctl import host_sample
+        # Clear raw data even if parsing raises.
+        result["data"] = {}
+        result["data"] = host_sample(data.get("stdout"))
+        if not result["data"]["cpu_sample_valid"]:
+            result.update(status="failed", exit_code=7, error="CPU counter interval invalid.")
+        result["note"] = "One visible procfs interval; swap rates are pages/s, iowait is approximate."
         return
     stdout = data.get("stdout")
     if not isinstance(stdout, str):
@@ -102,4 +112,3 @@ def memory_main(argv=None):
 
 def process_main(argv=None):
     return main_for("procctl", "process", PROCESS, argv)
-

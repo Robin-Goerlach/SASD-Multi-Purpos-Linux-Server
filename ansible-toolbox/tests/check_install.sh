@@ -34,6 +34,8 @@ mkdir "$HOME"
 "$tmp/venv/bin/dbctl" --version
 "$tmp/venv/bin/raidctl" --version
 "$tmp/venv/bin/lvmctl" --version
+"$tmp/venv/bin/cgroupctl" --version
+"$tmp/venv/bin/sasd-cgroupctl" --help >/dev/null
 "$tmp/venv/bin/sasd-lvmctl" --help >/dev/null
 "$tmp/venv/bin/sasd-raidctl" --help >/dev/null
 "$tmp/venv/bin/sasd-dbctl" --help >/dev/null
@@ -101,4 +103,6 @@ test ! -e "$tmp/venv/bin/raidctl"
 test ! -e "$tmp/venv/bin/sasd-raidctl"
 test ! -e "$tmp/venv/bin/lvmctl"
 test ! -e "$tmp/venv/bin/sasd-lvmctl"
+test ! -e "$tmp/venv/bin/cgroupctl"
+test ! -e "$tmp/venv/bin/sasd-cgroupctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"

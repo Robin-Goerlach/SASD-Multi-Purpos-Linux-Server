@@ -604,10 +604,36 @@ LVM_OPERATIONS = {
 }
 
 
+from .cgroup_probes import CG_COMMANDS, CG_PROBE, HOST_SAMPLE
+
+
+def valid_cgroup(path):
+    return isinstance(path, str) and (path == "/" or (
+        len(path) <= 512 and path.startswith("/") and all(
+            re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@:-]{0,127}", part)
+            for part in path[1:].split("/"))))
+
+
+def cgroup_operation_spec(operation, group):
+    command = operation.removeprefix("cgroup.")
+    require(command in CG_COMMANDS and valid_cgroup(group),
+            "Exact cgroup path required, relative to the visible cgroup v2 root.")
+    return bounded_command("python3", "-I", "-c", CG_PROBE, command, group)
+
+
+SYSTEM_OPERATIONS["cpu.sample"] = bounded_command("python3", "-I", "-c", HOST_SAMPLE)
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
                    engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
-                   db_engine=None, db_port=None):
+                   db_engine=None, db_port=None, cgroup=None):
+    if operation.startswith("cgroup."):
+        require(all(value is None for value in (device, unit, query_name, boot_index,
+                manager, package_name, certificate_path, vm_name, engine, container_id,
+                dns_server, record_type, web_binary, db_engine, db_port)), "Unrelated cgroup arguments.")
+        return cgroup_operation_spec(operation, cgroup)
+    require(cgroup is None, "Cgroup argument not supported.")
     if operation.startswith("db."):
         require(all(value is None for value in (device, query_name, boot_index, manager,
                 package_name, certificate_path, vm_name, engine, container_id, dns_server,
@@ -673,13 +699,13 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
-                  db_engine=None, db_port=None):
+                  db_engine=None, db_port=None, cgroup=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
                                        certificate_path=certificate_path, vm_name=vm_name,
                                        engine=engine, container_id=container_id,
                                        dns_server=dns_server, record_type=record_type, web_binary=web_binary,
-                                       db_engine=db_engine, db_port=db_port)
+                                       db_engine=db_engine, db_port=db_port, cgroup=cgroup)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:

@@ -1,4 +1,4 @@
-# Development status — 0.22.0
+# Development status — 0.23.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,8 +6,8 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.21.0: all six CI runs succeeded. 0.22.0 adds eight LVM operations.
-22 primary administration CLIs including inventory; 181 individual
+0.22.0: all six CI runs succeeded. 0.23.0 adds eleven cgroup operations and one host sample.
+23 primary administration CLIs including inventory; 193 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
 (24 diagnose, 2 maintain), all originally implemented-unverified. No
@@ -26,7 +26,6 @@ hitlist documents were supplied separately, not found in this branch.
 
 No package is formally accepted solely because CI passes. Remaining
 immediate ad-hoc scope: independent functional verification (including explicit HTTP endpoint),
-cgroup v2 and low-overhead resource diagnostics,
 tool discovery/catalog and consistent output/dry-run contracts, shared
 executor hardening and installation/SSH lab. RAID/LVM and resource/cgroup
 coverage are now explicit user priorities. Btrfs and further specialty
@@ -80,8 +79,8 @@ remain substantial.
 | --- | --- |
 | 0.20 | database provider, service, local TCP, native readiness, logs (implemented; CI passed) |
 | 0.21 | RAID: /proc/mdstat and selected sysfs array state, members and rebuild counters (implemented; CI passed); no assembly or repair |
-| 0.22 | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed reporting commands, no activation or resize (implemented; CI pending at commit) |
-| next | cgroup v2: selected service/group CPU, memory, I/O, PID and pressure observations, plus lightweight host sampling; no limits changes |
+| 0.22 | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed reporting commands, no activation or resize (implemented; CI passed) |
+| 0.23 | cgroup v2 and one-second host sampling (implemented; CI pending at commit); no limits changes |
 | next | independent HTTP/DNS/service verification, then tool catalog, executor hardening, documentation and lab acceptance |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 

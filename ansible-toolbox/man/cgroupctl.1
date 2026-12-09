@@ -1,0 +1,22 @@
+.TH CGROUPCTL 1 "December 2026" "SASD 0.23.0" "User Commands"
+.SH NAME
+cgroupctl \- read-only cgroup v2 diagnostics through Ansible
+.SH SYNOPSIS
+.B cgroupctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+info, list, tree, cpu, memory, io, pids, limits, pressure, events, oom.
+.SH OPTIONS
+.B \-\-group PATH
+exact visible cgroup path, default root (/).
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No resource limit changes, task moves, controller activation or escalation.
+Local limits are not effective ancestor limits.
+.SH SEE ALSO
+.BR cpuctl (1), svcctl (1), inventory (1)

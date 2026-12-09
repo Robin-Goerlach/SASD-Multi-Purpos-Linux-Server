@@ -133,8 +133,30 @@ OPERATIONS = {
         "argv": ["/usr/bin/timeout", "--kill-after=2s", "10s", "uname", "-r"]}),
 }
 
+def bounded_command(*argv, seconds=20):
+    """Build a fixed read-only command spec with a remote time limit."""
+    return ("ansible.builtin.command", {
+        "argv": ["/usr/bin/timeout", "--kill-after=2s", f"{seconds}s",
+                 "/usr/bin/env", "LC_ALL=C", *argv]})
+
+
+DISK_OPERATIONS = {
+    "disk.usage": bounded_command("df", "--local", "-P", "-B1"),
+    "disk.inodes": bounded_command("df", "--local", "-Pi"),
+    "disk.devices": bounded_command("lsblk", "--json", "--list", "--bytes",
+                                    "--output", "NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT,RO"),
+    "disk.mounts": bounded_command("findmnt", "--json", "--list",
+                                   "--output", "TARGET,SOURCE,FSTYPE,OPTIONS"),
+    "disk.top": bounded_command("du", "-x", "-B1", "-d1", "--", "/"),
+    "disk.tmp-usage": bounded_command("df", "-P", "-B1", "--", "/", "/tmp", "/var/tmp"),
+    "disk.open-deleted": bounded_command("lsof", "-nP", "+L1"),
+}
+# Read-only mounts use the same underlying probe and a local result filter.
+DISK_OPERATIONS["disk.readonly"] = DISK_OPERATIONS["disk.mounts"]
+
+
 def ansible_probe(target, operation, timeout):
-    module, arguments = OPERATIONS[operation]
+    module, arguments = {**OPERATIONS, **DISK_OPERATIONS}[operation]
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -208,4 +230,5 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 

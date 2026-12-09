@@ -1,0 +1,38 @@
+.TH DISKCTL 1 "December 2026" "SASD 0.6.0" "User Commands"
+.SH NAME
+diskctl \- single-host read-only filesystem and storage diagnostics
+.SH SYNOPSIS
+.B diskctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B usage, inodes
+Local filesystem capacity in bytes or inode usage.
+.TP
+.B devices, mounts
+List block devices or mounted filesystems with native JSON.
+.TP
+.B readonly
+List mounts whose options contain the exact ro token.
+.TP
+.B top
+First-level root-directory disk usage; can generate I/O and miss unreadable paths.
+.TP
+.B tmp-usage
+Capacity of filesystems containing /, /tmp and /var/tmp, not directory size.
+.TP
+.B open-deleted
+Visible deleted open files; lsof exit 1 is ambiguous.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH SECURITY
+One active inventory host; non-root account; no automatic cleanup or escalation.
+Diagnostic results can contain sensitive paths and system information.
+.SH SEE ALSO
+.BR hostctl (1), inventory (1), df (1), du (1), lsblk (8), findmnt (8), lsof (8)
+

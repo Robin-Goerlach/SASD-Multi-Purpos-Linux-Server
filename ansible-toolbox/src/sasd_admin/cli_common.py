@@ -1,0 +1,48 @@
+"""Shared CLI parsing and result handling for single-target read-only tools."""
+import argparse
+import json
+
+from . import __version__
+from .inventory import InventoryError, options_parser, resolve_path
+from .remote import RemoteError, select_target
+
+
+def run_cli(program, namespace, descriptions, probe, argv=None, transform=None):
+    """Expose only registered operations; preserve the inventory CLI contract."""
+    common = options_parser()
+    options, rest = common.parse_known_args(argv)
+    if options.inventory is not None:
+        options.scope = "explicit"
+    parser = argparse.ArgumentParser(prog=program, parents=[common],
+                                     allow_abbrev=False,
+                                     description="SASD single-host read-only diagnostics")
+    parser.add_argument("-V", "--version", action="version", version=__version__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, description in descriptions.items():
+        sub = commands.add_parser(name, allow_abbrev=False, help=description,
+                                  description=description)
+        sub.add_argument("host")
+        sub.add_argument("--timeout", type=int, default=30, metavar="SECONDS")
+    args = parser.parse_args(rest)
+    if not 1 <= args.timeout <= 120:
+        parser.error("--timeout must be between 1 and 120 seconds")
+    result = {"schema_version": 1, "tool_id": namespace + "." + args.command,
+              "host": args.host, "changed": False}
+    try:
+        path = resolve_path(options)
+        result["inventory"] = str(path)
+        target = select_target(path, args.host)
+        outcome = probe(target, args.command, args.timeout)
+        result.update(outcome)
+        if transform is not None:
+            transform(args.command, result)
+    except InventoryError as exc:
+        result.update(status="error", exit_code=3, error=str(exc))
+    except RemoteError as exc:
+        result.update(status="error", exit_code=exc.code, error=str(exc))
+    except OSError as exc:
+        result.update(status="error", exit_code=5, error=str(exc))
+    print(json.dumps(result, indent=None if options.format == "json" else 2,
+                     ensure_ascii=True))
+    return result["exit_code"]
+

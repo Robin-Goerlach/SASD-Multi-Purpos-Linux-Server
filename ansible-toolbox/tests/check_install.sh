@@ -11,6 +11,8 @@ export HOME="$tmp/home"
 mkdir "$HOME"
 "$tmp/venv/bin/inventory" --version
 "$tmp/venv/bin/hostctl" --version
+"$tmp/venv/bin/diskctl" --version
+"$tmp/venv/bin/sasd-diskctl" --help >/dev/null
 "$tmp/venv/bin/sasd-hostctl" --help >/dev/null
 "$tmp/venv/bin/inventory" init
 "$tmp/venv/bin/inventory" add lab01
@@ -20,5 +22,8 @@ test ! -e "$tmp/venv/bin/inventory"
 test ! -e "$tmp/venv/bin/sasd-inventory"
 test ! -e "$tmp/venv/bin/hostctl"
 test ! -e "$tmp/venv/bin/sasd-hostctl"
+test ! -e "$tmp/venv/bin/diskctl"
+test ! -e "$tmp/venv/bin/sasd-diskctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+
 

@@ -106,10 +106,19 @@ class RemoteTests(unittest.TestCase):
                                          "-c", "local", "-m", "ansible.builtin.setup",
                                          "-a", json.dumps(remote.OPERATIONS["facts"][1])],
                                         30, cwd=directory, env=env)
-            self.assertEqual(result["rc"], 0, result)
             data = json.loads((directory / "result.json").read_text())
+            self.assertEqual(result["rc"], 0, (result, data))
             self.assertEqual(data["status"], "ok")
             self.assertIn("ansible_distribution", data["data"]["ansible_facts"])
+            (directory / "result.json").unlink()
+            result = remote.run_process([ansible, "sasd_target", "-i", str(inventory),
+                                         "-c", "local", "-m", "ansible.builtin.command",
+                                         "-a", json.dumps(remote.OPERATIONS["kernel"][1])],
+                                        30, cwd=directory, env=env)
+            data = json.loads((directory / "result.json").read_text())
+            self.assertEqual(result["rc"], 0, (result, data))
+            self.assertEqual(data["status"], "ok")
+            self.assertTrue(data["data"]["stdout"])
 
 if __name__ == "__main__":
     unittest.main()

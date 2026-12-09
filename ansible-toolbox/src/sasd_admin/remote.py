@@ -20,7 +20,7 @@ SSH_OPTIONS = ("-F", "/dev/null", "-o", "BatchMode=yes", "-o",
                "StrictHostKeyChecking=yes", "-o", "ForwardAgent=no", "-o",
                "ClearAllForwardings=yes", "-o", "ControlMaster=no", "-o",
                "ControlPath=none", "-o", "PasswordAuthentication=no", "-o",
-               "KbdInteractiveAuthentication=no", "-o", "IdentitiesOnly=no",
+               "KbdInteractiveAuthentication=no", "-o", "PreferredAuthentications=publickey", "-o", "IdentitiesOnly=no",
                "-o", "ConnectTimeout=5", "-o", "UpdateHostKeys=no")
 
 class RemoteError(Exception):
@@ -125,7 +125,7 @@ OPERATIONS = {
     "ping": ("ansible.builtin.ping", {}),
     "facts": ("ansible.builtin.setup", {
         "gather_subset": ["!all", "!min", "distribution", "platform", "python",
-                          "processor", "memory", "virtual"],
+                          "hardware", "virtual"],
         "filter": FACT_FILTER}),
     "uptime": ("ansible.builtin.command", {
         "argv": ["/usr/bin/timeout", "--kill-after=2s", "10s", "uptime"]}),

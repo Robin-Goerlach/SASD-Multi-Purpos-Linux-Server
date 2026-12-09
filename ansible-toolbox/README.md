@@ -81,3 +81,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 
 
 [Container tools](docs/CONTAINERCTL.md) add containerctl for optional Docker/Podman observations via Ansible ad-hoc. No container changes or new runtime library.
+
+[DNS and DHCP tools](docs/DNS-DHCP-TOOLS.md) add dnsctl and dhcpctl for explicit DNS queries, Pi-hole service state and the existing SASD dnsmasq lease/pool observations. No changes or new Python dependencies.

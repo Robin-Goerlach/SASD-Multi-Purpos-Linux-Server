@@ -1,0 +1,20 @@
+.TH DHCPCTL 1 "December 2026" "SASD 0.18.0" "User Commands"
+.SH NAME
+dhcpctl \- single-host read-only Ansible network service diagnostics
+.SH SYNOPSIS
+.B dhcpctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+status, leases, pool, expired, conflicts, errors, interfaces
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH LIMITATIONS
+SASD dnsmasq IPv4 provider only. Recorded occupancy is not actual availability. No live conflict detection.
+No automatic changes or elevation.
+.SH SEE ALSO
+.BR inventory (1), svcctl (1), dig (1), dnsmasq (8)

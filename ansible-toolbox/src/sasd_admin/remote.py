@@ -496,9 +496,57 @@ def container_operation_spec(operation, engine=None, container_id=None):
                            command, container_id or "-")
 
 
+from .dhcp_probes import DHCP_PROBE
+
+DNS_TYPES = ("A", "AAAA", "PTR", "CNAME", "MX", "NS", "SOA", "TXT", "SRV", "CAA", "DS", "DNSKEY")
+DNS_DIRECT = ("server", "records", "reverse", "dnssec", "latency")
+DHCP_FILE_COMMANDS = ("leases", "pool", "expired", "conflicts", "interfaces")
+
+
+def dns_operation_spec(operation, query_name, dns_server, record_type):
+    command = operation.removeprefix("dns.")
+    require(command in DNS_DIRECT, "Unknown direct DNS query.")
+    require(isinstance(dns_server, str) and "%" not in dns_server, "Explicit DNS server IP required.")
+    try:
+        server = str(ipaddress.ip_address(dns_server))
+    except ValueError as exc:
+        raise InventoryError("DNS server must be a literal IPv4 or IPv6 address.") from exc
+    if command == "reverse":
+        require(isinstance(query_name, str) and "%" not in query_name, "Reverse lookup requires a literal IP.")
+        try:
+            name = ipaddress.ip_address(query_name).reverse_pointer + "."
+        except ValueError as exc:
+            raise InventoryError("Reverse lookup requires a literal IP.") from exc
+        require(record_type is None, "Reverse lookup has fixed PTR type.")
+        kind = "PTR"
+    else:
+        network_name_spec(query_name)
+        name = query_name.rstrip(".") + "."
+        kind = record_type if record_type is not None else "A"
+        require(kind in DNS_TYPES, "Unsupported DNS record type.")
+    flags = ["+noall", "+comments", "+answer", "+stats", "+nosearch",
+             "+nomultiline", "+time=3", "+tries=1"]
+    if command == "dnssec":
+        flags.append("+dnssec")
+    return bounded_command("dig", "-r", "@" + server, "-q", name, "-t", kind, *flags)
+
+
+DHCP_OPERATIONS = {
+    "dhcp." + command: bounded_command("python3", "-I", "-c", DHCP_PROBE, command)
+    for command in DHCP_FILE_COMMANDS
+}
+DHCP_OPERATIONS["dhcp.errors"] = journal_messages("--boot=0", "--unit=sasd-dhcp.service",
+                                                  "--priority=0..4")
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
-                   engine=None, container_id=None):
+                   engine=None, container_id=None, dns_server=None, record_type=None):
+    if operation.startswith("dns."):
+        require(all(value is None for value in (device, unit, boot_index, manager,
+                package_name, certificate_path, vm_name, engine, container_id)), "Unrelated DNS arguments.")
+        return dns_operation_spec(operation, query_name, dns_server, record_type)
+    require(dns_server is None and record_type is None, "Direct DNS arguments not supported.")
     if operation.startswith("container."):
         require(all(value is None for value in (device, unit, query_name, boot_index,
                 manager, package_name, certificate_path, vm_name)), "Unrelated container arguments.")
@@ -541,16 +589,17 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
-            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS}[operation]
+            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
-                  engine=None, container_id=None):
+                  engine=None, container_id=None, dns_server=None, record_type=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
                                        certificate_path=certificate_path, vm_name=vm_name,
-                                       engine=engine, container_id=container_id)
+                                       engine=engine, container_id=container_id,
+                                       dns_server=dns_server, record_type=record_type)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:

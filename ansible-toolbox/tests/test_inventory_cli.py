@@ -261,6 +261,48 @@ class InventoryCLI(unittest.TestCase):
         self.assertEqual(self.run_cli("list", "--all"), "node01")
 
 
+
+    def test_damaged_and_missing_recovery(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("backup")
+        broken = b"# Managed by SASD inventory v2\ninvalid: [\n"
+        self.path.write_bytes(broken)
+        self.run_cli("restore", "--apply", expected=3)
+        self.assertEqual(self.path.read_bytes(), broken)
+        preview = json.loads(self.run_cli("restore", "--recover", "--format", "json"))["data"]
+        self.assertTrue(preview["recovery_required"])
+        self.assertFalse(preview["changed"])
+        self.assertEqual(self.path.read_bytes(), broken)
+        result = json.loads(self.run_cli("restore", "--recover", "--apply", "--format", "json"))["data"]
+        self.assertEqual(Path(result["preserved"]).read_bytes(), broken)
+        self.assertEqual(self.run_cli("list"), "node01")
+        self.path.unlink()
+        self.run_cli("restore", "--apply", expected=3)
+        self.run_cli("restore", "--recover", "--apply")
+        self.assertEqual(self.run_cli("list"), "node01")
+
+    def test_unsafe_snapshot_and_parent(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("backup")
+        snapshot = self.path.with_name(".hosts.yml.snapshot")
+        old = self.path.read_bytes()
+        snapshot.chmod(0o644)
+        self.run_cli("restore", "--recover", "--apply", expected=3)
+        self.assertEqual(self.path.read_bytes(), old)
+        snapshot.chmod(0o600)
+        snapshot.write_bytes(b"not valid inventory")
+        self.run_cli("restore", "--recover", "--apply", expected=3)
+        self.assertEqual(self.path.read_bytes(), old)
+        self.directory.chmod(0o777)
+        try:
+            self.run_cli("add", "node02", expected=3)
+            self.assertEqual(self.path.read_bytes(), old)
+        finally:
+            self.directory.chmod(0o700)
+
+
 if __name__ == "__main__":
     unittest.main()
 

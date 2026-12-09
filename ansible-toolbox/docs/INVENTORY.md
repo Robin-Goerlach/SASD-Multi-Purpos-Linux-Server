@@ -1,4 +1,4 @@
-# inventory 0.3.0 – import, profiles and doctor
+# inventory 0.4.0 – recovery and deployment hardening
 
 Local-only inventory tool; no SSH connection, no monitoring system, no third-party
 inventory backend. The only runtime dependency besides Python on Linux is PyYAML
@@ -164,3 +164,43 @@ the alias sasd-inventory is also provided.
 
 The venv path can be added to PATH intentionally. No system-wide install or
 sudo is required. Existing CI uses temporary directories; no real inventories.
+
+
+## Explicit disaster recovery (0.4.0)
+
+    inventory restore -g --recover
+    inventory restore -g --recover --apply
+
+The first command is read-only. Recovery can restore a missing or invalid
+inventory from the private owner-controlled snapshot. Damaged existing bytes
+are preserved in a private .damaged-<sha256> file; the .previous backup is not
+overwritten in this case. Recovery does not override a symlink, nonregular
+file, unsafe ownership or unsafe permissions. A malformed snapshot is refused.
+A valid but unwanted inventory is restored normally with --apply. The
+snapshot is local, so independent off-host backup is still necessary.
+
+## Global ownership and installation
+
+The current write model deliberately uses one accountable owner. The inventory
+directory must be a real directory owned by the current effective user and not
+writable by group or others; lock files are private and owner-controlled.
+An authorized group can be granted read/traverse permission by the site
+administrator (e.g. root-owned directory mode 0750 and file mode 0640).
+Do not grant shared write access or blanket sudo to Python, pip, inventory,
+or Ansible. Group readers cannot change the inventory and do not have access
+to private snapshots. Use a reviewed, separately authorized owner workflow
+for changes. Ancestor trust, ACLs, ownership of the installed executable and
+the real effective user remain deployment responsibilities. Local profiles
+are per-user. Do not execute a user-writable checkout as root.
+
+For user-local installation, use the isolated venv procedure above. Remove
+only the dedicated venv and manually installed manpage to uninstall; inventory,
+profiles and backup data must remain. Check both command names for collisions.
+CI tests the actual installed console scripts and uninstallation in a
+temporary venv, without touching host inventories. Distribution and real
+global permissions acceptance remain separate from CI.
+
+Bash and Zsh completion examples in completions/ are optional and static:
+they complete commands/options only, never read host lists or execute Ansible.
+Load them explicitly in a trusted user shell. These are basic completions,
+not exhaustive context-sensitive parsers.

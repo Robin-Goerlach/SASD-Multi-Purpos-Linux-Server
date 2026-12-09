@@ -1,4 +1,4 @@
-.TH INVENTORY 1 "December 2026" "SASD 0.3.0" "User Commands"
+.TH INVENTORY 1 "December 2026" "SASD 0.4.0" "User Commands"
 .SH NAME
 inventory \- manage a restricted static Ansible inventory
 .SH SYNOPSIS
@@ -38,6 +38,7 @@ list, show, add, remove, assign or unassign groups and members.
 .TP
 .B backup, restore
 Create a private local snapshot; restore previews unless --apply is given.
+Use --recover explicitly for a missing or damaged inventory; damaged bytes are preserved.
 .TP
 .B import \-\-file PATH
 Preview supported static YAML import into a new or empty managed inventory.

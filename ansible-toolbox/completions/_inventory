@@ -1,0 +1,3 @@
+#compdef inventory sasd-inventory
+# Optional static completion; no inventory reads.
+_arguments '*:command or option:(init list show search add edit remove disable enable group profile backup restore import export compare permissions summary validate path capabilities doctor --global --home --local --inventory --profile --ansible --provider --format --all --apply --recover --replace --file --against --type --address --user --port --path --help --version -g -H -l -i -h -V)'

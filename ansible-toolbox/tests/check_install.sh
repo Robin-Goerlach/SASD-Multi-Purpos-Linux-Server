@@ -1,0 +1,19 @@
+#!/bin/sh
+# Use a dedicated temporary environment; never modify real inventories.
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+python3 -m venv --system-site-packages "$tmp/venv"
+"$tmp/venv/bin/python" -m pip install --no-build-isolation --no-deps .
+export XDG_CONFIG_HOME="$tmp/config"
+export HOME="$tmp/home"
+mkdir "$HOME"
+"$tmp/venv/bin/inventory" --version
+"$tmp/venv/bin/inventory" init
+"$tmp/venv/bin/inventory" add lab01
+test "$("$tmp/venv/bin/sasd-inventory" list)" = lab01
+"$tmp/venv/bin/python" -m pip uninstall -y sasd-administration-toolbox
+test ! -e "$tmp/venv/bin/inventory"
+test ! -e "$tmp/venv/bin/sasd-inventory"
+test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"

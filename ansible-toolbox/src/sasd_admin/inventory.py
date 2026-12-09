@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import stat
 import shutil
+import hashlib
 import sys
 import tempfile
 
@@ -250,11 +251,18 @@ class AnsibleProvider:
 
     @contextlib.contextmanager
     def lock(self):
+        parent = self.path.parent.lstat()
+        require(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.geteuid()
+                and not (parent.st_mode & 0o022),
+                "Mutation requires an owner-controlled inventory directory.")
         lock_path = self.path.with_name("." + self.path.name + ".lock")
         fd = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW |
                      os.O_NONBLOCK, 0o600)
         try:
-            require(stat.S_ISREG(os.fstat(fd).st_mode), "Invalid lock file.")
+            info = os.fstat(fd)
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+                    and not (info.st_mode & 0o077) and info.st_nlink == 1,
+                    "Invalid or non-private lock file.")
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             yield
         except BlockingIOError as exc:
@@ -306,32 +314,79 @@ class AnsibleProvider:
             atomic_write(self.snapshot_path, raw)
         return {"snapshot": str(self.snapshot_path), "changed": True}
 
-    def restore(self, apply):
-        with self.lock():
-            raw, info = self.writable()
-            saved, _ = read_regular(self.snapshot_path)
+    def restore(self, apply, recover=False):
+        """Recover only from an independently validated, private local snapshot."""
+        def inspect():
+            saved, snapshot_info = read_regular(self.snapshot_path)
+            require(snapshot_info.st_uid == os.geteuid()
+                    and not (snapshot_info.st_mode & 0o077),
+                    "Snapshot must be private and owner-controlled.")
             require(managed(saved), "Snapshot is not a managed inventory.")
             root, inactive = parse_document(saved)
             updated = serialize(root, inactive)
+            raw, info = None, None
+            damaged = False
+            if os.path.lexists(self.path):
+                raw, info = read_regular(self.path)
+                require(info.st_uid == os.geteuid() and not (info.st_mode & 0o022),
+                        "Inventory must be owner-controlled.")
+                try:
+                    require(managed(raw), "Current file is unmanaged.")
+                    parse_document(raw)
+                except InventoryError:
+                    require(recover, "Current inventory invalid; explicit --recover required.")
+                    damaged = True
+            else:
+                require(recover, "Inventory missing; explicit --recover required.")
+            return updated, raw, info, damaged, root, inactive
+
+        def perform():
+            updated, raw, info, damaged, root, inactive = inspect()
             changed = raw != updated
+            preserved = None
             if apply and changed:
-                atomic_write(self.backup_path, raw)
-                atomic_write(self.path, updated, stat.S_IMODE(info.st_mode),
-                             (info.st_uid, info.st_gid))
-        return {"snapshot": str(self.snapshot_path), "applied": apply,
-                "changed": apply and changed, "would_change": changed,
-                "hosts": len(root["hosts"]), "inactive": len(inactive)}
+                if raw is not None:
+                    if damaged:
+                        digest = hashlib.sha256(raw).hexdigest()
+                        preserved = self.path.with_name("." + self.path.name + ".damaged-" + digest)
+                        if os.path.lexists(preserved):
+                            previous, metadata = read_regular(preserved)
+                            require(previous == raw and metadata.st_uid == os.geteuid()
+                                    and not (metadata.st_mode & 0o077),
+                                    "Existing damaged-file archive is not safe.")
+                        else:
+                            atomic_write(preserved, raw)
+                    else:
+                        atomic_write(self.backup_path, raw)
+                        preserved = self.backup_path
+                mode = stat.S_IMODE(info.st_mode) if info is not None else 0o600
+                owner = (info.st_uid, info.st_gid) if info is not None else None
+                atomic_write(self.path, updated, mode, owner)
+            return {"snapshot": str(self.snapshot_path), "applied": apply,
+                    "changed": apply and changed, "would_change": changed,
+                    "recovery_required": damaged or raw is None,
+                    "preserved": str(preserved) if preserved else None,
+                    "hosts": len(root["hosts"]), "inactive": len(inactive)}
+        if apply:
+            with self.lock():
+                return perform()
+        return perform()
 
     def permissions(self):
         _, info = read_regular(self.path)
         mode = stat.S_IMODE(info.st_mode)
-        parent = self.path.parent.stat()
+        parent = self.path.parent.lstat()
         return {"owner_uid": info.st_uid, "group_gid": info.st_gid,
                 "mode": oct(mode), "parent_mode": oct(stat.S_IMODE(parent.st_mode)),
                 "owner_is_current_user": info.st_uid == os.geteuid(),
                 "group_or_world_writable": bool(mode & 0o022),
                 "world_readable": bool(mode & 0o004),
                 "parent_group_or_world_writable": bool(parent.st_mode & 0o022),
+                "parent_owner_is_current_user": parent.st_uid == os.geteuid(),
+                "parent_is_directory": stat.S_ISDIR(parent.st_mode),
+                "owner_write_supported": (info.st_uid == os.geteuid() and
+                    parent.st_uid == os.geteuid() and stat.S_ISDIR(parent.st_mode)
+                    and not (mode & 0o022) and not (parent.st_mode & 0o022)),
                 "note": "Informational POSIX mode check; not an ACL or path trust audit."}
 
     def import_file(self, source, apply):
@@ -378,7 +433,7 @@ class AnsibleProvider:
         return {"static_yaml": True, "dynamic": False, "remote": False,
                 "managed_write": True, "flat_groups": True,
                 "inactive_hosts": True, "snapshot_restore": True,
-                "static_import": True, "named_profiles": True}
+                "static_import": True, "named_profiles": True, "damaged_recovery": True}
 
 def config_home():
     home = Path.home()
@@ -454,7 +509,8 @@ def doctor(provider):
         checks["inactive_hosts"] = len(inactive)
         checks["permissions"] = permissions
         checks["inventory_ready"] = not (permissions["group_or_world_writable"]
-                                         or permissions["parent_group_or_world_writable"])
+                                         or permissions["parent_group_or_world_writable"]
+                                         or not permissions["parent_is_directory"])
     except (InventoryError, OSError) as exc:
         checks["inventory_valid"] = False
         checks["inventory_ready"] = False
@@ -507,6 +563,7 @@ def command_parser(common):
     backup.add_argument("--replace", action="store_true")
     restore = commands.add_parser("restore", allow_abbrev=False)
     restore.add_argument("--apply", action="store_true")
+    restore.add_argument("--recover", action="store_true", help="Allow recovery of missing or damaged owner-controlled inventory")
     importer = commands.add_parser("import", allow_abbrev=False)
     importer.add_argument("--file", required=True, metavar="PATH")
     importer.add_argument("--apply", action="store_true")
@@ -569,7 +626,7 @@ def execute(args, provider):
     if command == "backup":
         return provider.backup(args.replace)
     if command == "restore":
-        return provider.restore(args.apply)
+        return provider.restore(args.apply, args.recover)
     if command in {"disable", "enable"}:
         name = valid_name(args.name)
         require(args.apply, f"{command} requires --apply.")

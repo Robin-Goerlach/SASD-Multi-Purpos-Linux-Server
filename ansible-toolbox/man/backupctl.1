@@ -1,0 +1,32 @@
+.TH BACKUPCTL 1 "December 2026" "SASD 0.13.0" "User Commands"
+.SH NAME
+backupctl \- inspect recorded backup and restore evidence
+.SH SYNOPSIS
+.B backupctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B status, age, history, errors, capacity, repositories
+Read recorded backup metadata.
+.TP
+.B verify, restore-status
+Inspect recorded integrity or restore-test evidence, not live verification.
+.TP
+.B verify-age
+Assert latest recorded attempt success and freshness. Requires --max-hours.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-job ID
+select an exact recorded job.
+.B \-\-format json
+emit structured results.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+Reads only the separately published root-owned evidence file. No repository
+credentials, live backup, restoration, deletion or privilege escalation.
+Recorded evidence is not proof of current recoverability.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1)
+

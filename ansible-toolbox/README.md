@@ -58,3 +58,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Certificate tools](docs/CERTCTL.md) add certctl for public certificate metadata, expiry and verified TLS handshakes. Deployment/renewal remains separate.
 
+
+[Backup tools](docs/BACKUPCTL.md) add backupctl and local evidence validation/Restic report conversion. No repository access or live restore; requires a separately published status report.
+

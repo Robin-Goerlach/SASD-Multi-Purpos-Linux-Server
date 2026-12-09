@@ -22,6 +22,9 @@ mkdir "$HOME"
 "$tmp/venv/bin/logctl" --version
 "$tmp/venv/bin/pkgctl" --version
 "$tmp/venv/bin/certctl" --version
+"$tmp/venv/bin/backupctl" --version
+"$tmp/venv/bin/sasd-backupctl" --help >/dev/null
+"$tmp/venv/bin/sasd-backup-evidence" validate --file examples/backup-evidence.example.json >/dev/null
 "$tmp/venv/bin/sasd-certctl" --help >/dev/null
 "$tmp/venv/bin/sasd-pkgctl" --help >/dev/null
 "$tmp/venv/bin/sasd-logctl" --help >/dev/null
@@ -55,5 +58,9 @@ test ! -e "$tmp/venv/bin/pkgctl"
 test ! -e "$tmp/venv/bin/sasd-pkgctl"
 test ! -e "$tmp/venv/bin/certctl"
 test ! -e "$tmp/venv/bin/sasd-certctl"
+test ! -e "$tmp/venv/bin/backupctl"
+test ! -e "$tmp/venv/bin/sasd-backupctl"
+test ! -e "$tmp/venv/bin/sasd-backup-evidence"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+
 

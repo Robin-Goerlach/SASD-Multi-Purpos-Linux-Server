@@ -384,6 +384,36 @@ def certificate_operation_spec(operation, certificate_path):
                            "-fingerprint", "-sha256")
 
 
+# Fixed, bounded read of the deliberately separate, sanitized evidence file.
+# No caller paths, backup configuration, password files or provider access.
+BACKUP_EVIDENCE_READER = """
+import os, stat, sys
+from pathlib import Path
+path = Path("/var/lib/sasd-backup-evidence/status.json")
+limit = 262144
+try:
+    parent = path.parent.lstat()
+    if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
+        raise ValueError()
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or
+                info.st_mode & 0o027 or info.st_nlink != 1):
+            raise ValueError()
+        data = stream.read(limit + 1)
+        if not data or len(data) > limit:
+            raise ValueError()
+    sys.stdout.buffer.write(data)
+except (OSError, ValueError):
+    print("Backup evidence absent, inaccessible or unsafe.", file=sys.stderr)
+    sys.exit(1)
+"""
+BACKUP_OPERATIONS = {
+    "backup.evidence": bounded_command("python3", "-I", "-c", BACKUP_EVIDENCE_READER),
+}
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None):
     if operation.startswith("certificate."):
@@ -417,7 +447,7 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
-            **SERVICE_OPERATIONS, **NETWORK_OPERATIONS}[operation]
+            **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
@@ -498,4 +528,5 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 

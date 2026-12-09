@@ -93,3 +93,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [LVM tools](docs/LVMCTL.md) add lvmctl for PV/VG/LV metadata, capacity and explicit live utilization reports. No volume changes.
 
 [Cgroup and resource tools](docs/CGROUPCTL.md) add cgroupctl and cpuctl sample for visible cgroup v2 and short host resource observations. No resource configuration or permanent agent.
+
+[Verification tools](docs/VERIFYCTL.md) add verifyctl for explicit single-host postconditions with independent controller-side HTTP/TLS/TCP checks and reused Ansible diagnostics. No repair or orchestration.

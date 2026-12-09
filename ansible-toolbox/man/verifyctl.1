@@ -1,0 +1,41 @@
+.TH VERIFYCTL 1 "December 2026" "SASD 0.24.0" "User Commands"
+.SH NAME
+verifyctl \- explicit single-host verification conditions
+.SH SYNOPSIS
+.B verifyctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B tcp
+Require --port.
+.TP
+.B http, https
+Require --port, --path and --expect-status; optional --name.
+Controller perspective, HTTPS requires verified TLS.
+.TP
+.B dns
+Require --server, --name, --type A|AAAA, and repeatable --expect-address.
+.TP
+.B service
+Require --unit.
+.TP
+.B database
+Require --engine mariadb|postgresql and --port.
+.TP
+.B filesystem
+Require --mount and --min-available-bytes.
+.TP
+.B certificate
+Require --file and --minimum-days.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+Only specified condition is verified. Require exit 0 and
+data.verification_passed true. No repair, escalation, redirects or credentials.
+.SH SEE ALSO
+.BR certctl (1), svcctl (1), dnsctl (1), dbctl (1), diskctl (1)

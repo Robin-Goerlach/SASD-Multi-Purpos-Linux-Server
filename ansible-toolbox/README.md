@@ -55,3 +55,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 [Log tools](docs/LOGCTL.md) add logctl for bounded journal queries, visible disk usage, local logging service status and explicit consistency checks. No log modification or automatic delivery claims.
 
 [Package tools](docs/PKGCTL.md) add pkgctl with distribution-specific APT/DNF/Zypper diagnostics, existing metadata only and no automatic package changes.
+
+[Certificate tools](docs/CERTCTL.md) add certctl for public certificate metadata, expiry and verified TLS handshakes. Deployment/renewal remains separate.
+

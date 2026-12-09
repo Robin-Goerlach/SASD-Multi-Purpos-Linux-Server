@@ -368,8 +368,29 @@ def package_operation_spec(operation, manager=None, package_name=None):
     return PACKAGE_QUERIES[manager][command]
 
 
+# Explicit certificate-only locations; never arbitrary input files or URLs.
+CERT_FILE = re.compile(
+    r"(?:/etc/(?:ssl/certs|pki/tls/certs)/[A-Za-z0-9][A-Za-z0-9_.-]{0,199}\.(?:pem|crt)"
+    r"|/etc/letsencrypt/live/[A-Za-z0-9][A-Za-z0-9_.-]{0,199}/cert\.pem)\Z")
+
+
+def certificate_operation_spec(operation, certificate_path):
+    require(operation == "certificate.inspect", "Unknown certificate query.")
+    require(isinstance(certificate_path, str) and CERT_FILE.fullmatch(certificate_path)
+            and ".." not in certificate_path and not certificate_path.endswith("/privkey.pem"),
+            "Select a certificate in a supported certificate directory, not a key or arbitrary path.")
+    return bounded_command("openssl", "x509", "-in", certificate_path, "-noout",
+                           "-dates", "-subject", "-issuer", "-nameopt", "RFC2253",
+                           "-fingerprint", "-sha256")
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
-                   manager=None, package_name=None):
+                   manager=None, package_name=None, certificate_path=None):
+    if operation.startswith("certificate."):
+        require(all(value is None for value in (device, unit, query_name, boot_index,
+                                                manager, package_name)), "Unrelated certificate arguments.")
+        return certificate_operation_spec(operation, certificate_path)
+    require(certificate_path is None, "Certificate path not supported by this operation.")
     if operation.startswith("package."):
         require(device is None and unit is None and query_name is None and boot_index is None,
                 "Unrelated arguments not allowed for package query.")
@@ -400,9 +421,10 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
-                  boot_index=None, manager=None, package_name=None):
+                  boot_index=None, manager=None, package_name=None, certificate_path=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
-                                       boot_index=boot_index, manager=manager, package_name=package_name)
+                                       boot_index=boot_index, manager=manager, package_name=package_name,
+                                       certificate_path=certificate_path)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -476,3 +498,4 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+

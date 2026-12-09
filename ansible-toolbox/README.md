@@ -89,3 +89,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Database tools](docs/DBCTL.md) add dbctl for MariaDB/PostgreSQL service and loopback readiness observations without database credentials.
 
 [RAID tools](docs/RAIDCTL.md) add raidctl for read-only Linux MD array state, members, degradation, sync and capacity observations. No device manipulation.
+
+[LVM tools](docs/LVMCTL.md) add lvmctl for PV/VG/LV metadata, capacity and explicit live utilization reports. No volume changes.

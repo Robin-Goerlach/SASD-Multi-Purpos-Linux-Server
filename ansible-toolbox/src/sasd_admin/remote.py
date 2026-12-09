@@ -586,6 +586,24 @@ from .raid_probes import RAID_PROBE
 RAID_OPERATIONS = {"raid.observe": bounded_command("python3", "-I", "-c", RAID_PROBE)}
 
 
+# Fixed LVM report commands. Metadata-only queries avoid device-mapper
+# communication. The separate live report uses normal lvs.
+LVM_FIELDS = {
+    "pv": ("pv_name", "vg_name", "pv_size", "pv_free", "pv_attr"),
+    "vg": ("vg_name", "vg_size", "vg_free", "pv_count", "lv_count", "vg_attr"),
+    "lv": ("vg_name", "lv_name", "lv_size", "lv_attr", "origin", "pool_lv"),
+}
+LVM_FIELDS["usage"] = LVM_FIELDS["lv"] + ("data_percent", "metadata_percent")
+LVM_OPERATIONS = {
+    "lvm." + kind: bounded_command(
+        {"pv": "pvs", "vg": "vgs", "lv": "lvs", "usage": "lvs"}[kind],
+        *(("--readonly",) if kind != "usage" else ()),
+        "--reportformat", "json", "--units", "b", "--nosuffix",
+        "--options", ",".join(fields))
+    for kind, fields in LVM_FIELDS.items()
+}
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
                    engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
@@ -649,7 +667,7 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
-            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS, **RAID_OPERATIONS}[operation]
+            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS, **RAID_OPERATIONS, **LVM_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,

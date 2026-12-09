@@ -97,3 +97,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Verification tools](docs/VERIFYCTL.md) add verifyctl for explicit single-host postconditions with independent controller-side HTTP/TLS/TCP checks and reused Ansible diagnostics. No repair or orchestration.
 
 [Local tool catalog](docs/SASDCTL.md) adds sasdctl for machine-readable discovery of the actual CLI declarations. No operation dispatch, inventory access or remote connectivity in catalog queries. The scenario/playbook catalog remains separate.
+
+[Shared execution hardening](docs/EXECUTOR-HARDENING.md) documents 0.26.0 controller capture bounds, callback privacy and remaining release gates.

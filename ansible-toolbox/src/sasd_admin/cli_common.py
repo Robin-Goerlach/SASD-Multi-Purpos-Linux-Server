@@ -59,6 +59,14 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
     # Completed negative observations may still have documented evidence.
     result["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
     result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
-    print(json.dumps(result, indent=None if options.format == "json" else 2,
-                     ensure_ascii=True, allow_nan=False))
+    try:
+        encoded = json.dumps(result, indent=None if options.format == "json" else 2,
+                             ensure_ascii=True, allow_nan=False)
+    except (ValueError, TypeError, RecursionError):
+        # Even an invalid derived value must produce a machine-readable failure.
+        result = {key: result[key] for key in ("schema_version", "tool_id", "host", "changed",
+                  "request_id", "started_at_utc", "finished_at_utc", "elapsed_ms")}
+        result.update(status="error", exit_code=7, error="Result is not valid JSON.", data={})
+        encoded = json.dumps(result, ensure_ascii=True)
+    print(encoded)
     return result["exit_code"]

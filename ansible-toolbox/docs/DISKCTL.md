@@ -26,15 +26,17 @@ or optional lsof. Nothing is installed automatically. Target commands have a
 | usage | df local filesystems, POSIX layout, byte units; excludes remote filesystem types as identified by df |
 | inodes | df local inode usage; some filesystems lack conventional inode accounting |
 | devices | lsblk JSON, flat device list, byte size; not a SMART health test |
-| mounts | findmnt JSON, flat mount list, including options |
-| readonly | same findmnt probe; filter exact ro option locally, not errors=remount-ro |
+| mounts | findmnt JSON, mounted targets, filesystem types and per-mount VFS flags only |
+| readonly | same probe; filter exact per-mount ro flag; absence does not prove writable filesystem |
 | top | du -x -B1 -d1 /, unsorted directory totals, can generate significant I/O and miss unreadable paths; -x does not exclude same-device bind mounts |
 | tmp-usage | df for the filesystems containing /, /tmp, /var/tmp; not actual directory sizes; may show same filesystem repeatedly |
 | open-deleted | lsof -nP +L1; restricted by account visibility, rc 1 ambiguous (no visible matches or error), not proof of absence |
 
 df and du are retained as native stdout, not parsed by splitting whitespace
-(which can corrupt mount/file names). devices/mounts return additional parsed
-JSON collections, readonly returns only filtered records. Command return
+(which can corrupt mount/file names). devices returns a parsed collection;
+mounts and readonly return normalized records without raw stdout. Since
+0.26.0 the options field contains only VFS flags; source and filesystem-
+specific options are no longer collected. This is a pre-1.0 output change. Command return
 codes and stderr remain available. Remote timeout rc 124 maps to toolbox 6.
 Partial results remain failures; no automatic retry or cleanup. Successful
 execution is not a statement that capacity or mount state is healthy.
@@ -72,4 +74,3 @@ resource limits under adverse conditions are still required.
 The first command runs `smartctl -j -H`; the second reads the NVMe SMART log with `nvme smart-log --output-format=json`. Only explicit conventional whole-disk/NVMe names are accepted; no partitions, device-mapper paths, arbitrary device flags or scans. Device identity must be checked separately. No self-tests, writes, configuration or package installation. The existing remote account must already have the required device access; do not grant broad sudo or device-group access merely to make probes succeed. A read may wake a sleeping drive. SMART native exit bits and JSON are retained; nonzero is not silently converted to success. NVMe command success is not a health guarantee; the critical warning field is reported separately. JSON may contain serial numbers; keep results private. Physical hardware and actual permissions are not tested by CI; tests simulate SMART/NVMe status and exercise validation.
 
 References: https://manpages.debian.org/bookworm/smartmontools/smartctl.8.en.html and https://manpages.opensuse.org/Leap-15.6/nvme-cli/nvme-smart-log.1.en.html
-

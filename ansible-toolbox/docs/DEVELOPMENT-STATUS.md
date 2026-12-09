@@ -1,4 +1,4 @@
-# Development status — 0.25.0
+# Development status — 0.26.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.24.0: all six CI runs succeeded. 0.25.0 adds local catalog discovery.
+0.25.0: all six CI runs succeeded. 0.26.0 hardens the shared controller executor and result contract.
 25 primary administration CLIs including inventory and sasdctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -57,9 +57,7 @@ scenario IDs (122 A–D, 41 E–F), not 163 mandatory playbooks.
   functional checks; no scheduler or monitoring decision engine.
 - Catalog command IDs, required arguments, prerequisites, permission
   assumptions, execution perspective, side effects and result contract.
-- Review bounded process output (temporary capture is not a hard bound),
-  raw-output confidentiality, callback behavior, target trust, timeout
-  and dry-run semantics; consolidate repeated implementations.
+- Controller pipe limits, callback privacy and common result metadata implemented in 0.26.0; remaining end-to-end output bounds, specialized helper review, target trust and dry-run semantics are release gates.
 - Execute real SSH tests on disposable Debian 12 first, then Debian 13,
   Rocky and openSUSE; ARM/Pi-specific checks on actual supported hardware.
   No production access or deployment during development.
@@ -81,8 +79,9 @@ remain substantial.
 | 0.22 | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed reporting commands, no activation or resize (implemented; CI passed) |
 | 0.23 | cgroup v2 and one-second host sampling (implemented; CI passed); no limits changes |
 | 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI passed) |
-| 0.25 | local CLI-derived catalog and discovery (implemented; CI pending at commit) |
-| next | common result contract, executor hardening, documentation and lab acceptance |
+| 0.25 | local CLI-derived catalog and discovery (implemented; CI passed) |
+| 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI pending) |
+| next | remaining hardening/dry-run contract, documentation and lab acceptance |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

@@ -52,18 +52,18 @@ Exit 0 = operation completed (not proof of service health), 2 = CLI usage,
 prerequisite or OS failure, 6 = controller deadline, 7 = execution/result failure.
 Timeout is 30 seconds by default (1–120); process group terminated locally
 on deadline, remote work may outlive connection. Remote command timeouts are
-independent. Output limits apply to returned results, not full temporary
-disk usage. No automatically retried operation.
+independent. Since 0.26.0 each local captured stream has a hard 1 MiB byte limit.
+The Ansible callback file is also limited to 1 MiB; native remote/Ansible
+internal capture is not bounded by the local pipe limit. No automatically retried operation.
 
 The small private stdout callback uses native Ansible's callback API instead
 of the deprecated tree callback or ansible-runner. CI tests real local ping
 and filtered setup with it, and mocks SSH/target selection. Remote SSH,
-different distributions, jump-host support and hard resource limits are
-not yet accepted. Next: extend shared operation registry for diskctl and
+different distributions, jump-host support and end-to-end remote resource
+limits are not yet accepted. Next: extend shared operation registry for diskctl and
 CPU/RAM, add lab SSH/negative tests and improve text output before release.
 
 References:
 - https://docs.ansible.com/projects/ansible/latest/plugins/callback.html
 - https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/tree_callback.html
 - https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/ssh_connection.html
-

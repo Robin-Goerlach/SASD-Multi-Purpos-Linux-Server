@@ -112,11 +112,11 @@ def parameters(parser):
                                                        argparse._StoreFalseAction)) else
                       "integer" if action.type is int else "string")
         mode = ("append" if isinstance(action, argparse._AppendAction) else
-                "flag" if value_type == "boolean" else "value")
+                "flag" if isinstance(action, argparse._StoreConstAction) else "value")
         rows.append({"name": action.dest, "flags": list(action.option_strings),
                      "required_by_parser": bool(action.required),
                      "type": value_type, "mode": mode,
-                     "nargs": action.nargs, "default": action.default,
+                     "nargs": action.nargs, "default": action.default, "const": action.const,
                      "choices": choices, "metavar": action.metavar,
                      "help": action.help})
     return rows
@@ -218,7 +218,7 @@ def build_catalog(catalog_parser):
     return {"schema_version": 1, "toolbox_version": __version__,
             "target_readiness": "not_checked", "operations": operations, "tools": tools,
             "inventory_options": parameters(common),
-            "inventory_exclusive_groups": [[action.dest for action in group._group_actions]
+            "inventory_exclusive_groups": [[list(action.option_strings) for action in group._group_actions]
                                            for group in common._mutually_exclusive_groups],
             "inventory_option_notes": "Scope/provider switches are parsed before or after command; profile management takes no inventory scope.",
             "result_contracts": {

@@ -581,6 +581,11 @@ def db_operation_spec(operation, engine=None, port=None, unit=None):
                            engine or "-", str(port) if port is not None else "-")
 
 
+from .raid_probes import RAID_PROBE
+
+RAID_OPERATIONS = {"raid.observe": bounded_command("python3", "-I", "-c", RAID_PROBE)}
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
                    engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
@@ -644,7 +649,7 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
-            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS}[operation]
+            **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS, **RAID_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,

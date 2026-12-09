@@ -1,0 +1,22 @@
+.TH RAIDCTL 1 "December 2026" "SASD 0.21.0" "User Commands"
+.SH NAME
+raidctl \- read-only Linux MD RAID diagnostics through Ansible
+.SH SYNOPSIS
+.B raidctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+list, status, members, degraded, rebuild, sync, errors, capacity.
+.SH OPTIONS
+.B \-\-array MD-NAME
+filter an exact observed MD name (except list).
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+Only observes procfs/sysfs. No array modifications, device opens, rebuild,
+repair or escalation. Missing counters are unknown, not zero.
+.SH SEE ALSO
+.BR diskctl (1), inventory (1), md (4)

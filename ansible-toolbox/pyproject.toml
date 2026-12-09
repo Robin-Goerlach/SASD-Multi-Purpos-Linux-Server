@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sasd-administration-toolbox"
-version = "0.20.0"
+version = "0.21.0"
 description = "Local inventory and single-host Ansible administration"
 requires-python = ">=3.9"
 dependencies = ["PyYAML>=6,<7"]
@@ -50,6 +50,8 @@ webctl = "sasd_admin.webctl:main"
 sasd-webctl = "sasd_admin.webctl:main"
 dbctl = "sasd_admin.dbctl:main"
 sasd-dbctl = "sasd_admin.dbctl:main"
+raidctl = "sasd_admin.raidctl:main"
+sasd-raidctl = "sasd_admin.raidctl:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

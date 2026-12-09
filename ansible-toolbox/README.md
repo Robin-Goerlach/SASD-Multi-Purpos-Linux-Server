@@ -87,3 +87,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Web tools](docs/WEBCTL.md) add webctl for Apache, Nginx and PHP metadata. [Development status](docs/DEVELOPMENT-STATUS.md) maps current coverage and remaining work to the original G/H hitlists.
 
 [Database tools](docs/DBCTL.md) add dbctl for MariaDB/PostgreSQL service and loopback readiness observations without database credentials.
+
+[RAID tools](docs/RAIDCTL.md) add raidctl for read-only Linux MD array state, members, degradation, sync and capacity observations. No device manipulation.

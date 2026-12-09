@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sasd-administration-toolbox"
+version = "0.1.0"
+description = "Local Ansible inventory administration and future SASD tooling"
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6,<7"]
+
+[project.scripts]
+inventory = "sasd_admin.inventory:main"
+sasd-inventory = "sasd_admin.inventory:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

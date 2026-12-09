@@ -1,0 +1,33 @@
+.TH LOGCTL 1 "December 2026" "SASD 0.10.0" "User Commands"
+.SH NAME
+logctl \- single-host read-only log and journal diagnostics
+.SH SYNOPSIS
+.B logctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B usage, journal-usage
+Visible disk usage of /var/log or systemd journal.
+.TP
+.B errors, warnings, kernel, unit, boot
+At most 100 visible journal entries. Unit requires --unit NAME.service.
+Boot accepts --boot-index -20..0 (default 0).
+.TP
+.B boots, rotation-status, journal-status, forwarding-status
+Visible boots and local manager state, not delivery or rotation assurance.
+.TP
+.B integrity
+Explicit journal consistency check; may cause substantial I/O.
+No authenticity verification or proof of coverage.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH SECURITY
+One active host, non-root account, no log deletion or modification.
+Outputs may contain secrets. Empty results are not proof of health.
+.SH SEE ALSO
+.BR inventory (1), journalctl (1), systemctl (1), logrotate (8)

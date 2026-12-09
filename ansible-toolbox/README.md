@@ -51,3 +51,5 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Network tools](docs/NETCTL.md) add sasd-netctl for read-only interface, route, socket, resolver, forwarding, bridge, time and nftables diagnostics. No netctl alias or automatic network changes.
 
+
+[Log tools](docs/LOGCTL.md) add logctl for bounded journal queries, visible disk usage, local logging service status and explicit consistency checks. No log modification or automatic delivery claims.

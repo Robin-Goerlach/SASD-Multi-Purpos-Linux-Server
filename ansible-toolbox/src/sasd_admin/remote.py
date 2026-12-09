@@ -254,7 +254,58 @@ def network_name_spec(query_name):
     return bounded_command("getent", "ahosts", "--", query_name)
 
 
-def operation_spec(operation, device=None, *, unit=None, query_name=None):
+# Bounded journal queries: no follow, arbitrary file, filter or command options.
+JOURNAL_FIELDS = "MESSAGE,PRIORITY,_SYSTEMD_UNIT,SYSLOG_IDENTIFIER,_TRANSPORT"
+JOURNAL_LIMIT = 100
+
+
+def journal_messages(*filters):
+    return bounded_command("journalctl", "--no-pager", "--output=json",
+                           "--output-fields=" + JOURNAL_FIELDS,
+                           "--lines=" + str(JOURNAL_LIMIT), *filters)
+
+
+LOG_OPERATIONS = {
+    "log.usage": bounded_command("du", "-x", "-B1", "-d1", "--", "/var/log"),
+    "log.journal-usage": bounded_command("journalctl", "--no-pager", "--disk-usage"),
+    "log.errors": journal_messages("--boot=0", "--priority=0..3"),
+    "log.warnings": journal_messages("--boot=0", "--priority=4..4"),
+    "log.kernel": journal_messages("--boot=0", "--dmesg"),
+    "log.boots": bounded_command("journalctl", "--no-pager", "--list-boots",
+                                 "--lines=20"),
+    "log.rotation-status": bounded_command("systemctl", "--no-pager", "--full",
+                                           "list-timers", "--all", "--", "logrotate.timer"),
+    "log.journal-status": bounded_command("systemctl", "--no-pager", "--all", "show",
+                                          "--property=Id,LoadState,ActiveState,SubState",
+                                          "--", "systemd-journald.service"),
+    "log.forwarding-status": bounded_command("systemctl", "--no-pager", "--plain",
+                    "--full", "list-units", "--type=service", "--all", "--",
+                    "rsyslog.service", "syslog-ng.service", "systemd-journal-upload.service",
+                    "systemd-journal-remote.service"),
+    "log.integrity": bounded_command("journalctl", "--no-pager", "--verify"),
+}
+
+
+def log_operation_spec(operation, unit=None, boot_index=None):
+    if operation == "log.unit":
+        require(boot_index is None, "Boot selection is not supported for unit query.")
+        require(isinstance(unit, str) and len(unit) <= 255 and SERVICE_UNIT.fullmatch(unit),
+                "An exact .service unit name is required.")
+        return journal_messages("--boot=0", "--unit=" + unit)
+    require(unit is None, "Unit argument not supported for this log operation.")
+    if operation == "log.boot":
+        require(type(boot_index) is int and -20 <= boot_index <= 0,
+                "Boot index must be an integer from -20 to 0.")
+        return journal_messages("--boot=" + str(boot_index))
+    require(boot_index is None, "Boot index not supported for this log operation.")
+    return LOG_OPERATIONS[operation]
+
+
+def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None):
+    if operation.startswith("log."):
+        require(device is None and query_name is None, "Device/name not allowed for log query.")
+        return log_operation_spec(operation, unit, boot_index)
+    require(boot_index is None, "Boot index not supported for this operation.")
     if operation == "network.dns":
         require(device is None and unit is None, "Device/unit not allowed for DNS.")
         return network_name_spec(query_name)
@@ -275,8 +326,8 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None):
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS}[operation]
 
 
-def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None):
-    module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name)
+def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None, boot_index=None):
+    module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name, boot_index=boot_index)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -350,8 +401,3 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
-
-
-
-
-

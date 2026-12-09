@@ -10,10 +10,15 @@ export XDG_CONFIG_HOME="$tmp/config"
 export HOME="$tmp/home"
 mkdir "$HOME"
 "$tmp/venv/bin/inventory" --version
+"$tmp/venv/bin/hostctl" --version
+"$tmp/venv/bin/sasd-hostctl" --help >/dev/null
 "$tmp/venv/bin/inventory" init
 "$tmp/venv/bin/inventory" add lab01
 test "$("$tmp/venv/bin/sasd-inventory" list)" = lab01
 "$tmp/venv/bin/python" -m pip uninstall -y sasd-administration-toolbox
 test ! -e "$tmp/venv/bin/inventory"
 test ! -e "$tmp/venv/bin/sasd-inventory"
+test ! -e "$tmp/venv/bin/hostctl"
+test ! -e "$tmp/venv/bin/sasd-hostctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+

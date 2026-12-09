@@ -1,0 +1,39 @@
+.TH HOSTCTL 1 "December 2026" "SASD 0.5.0" "User Commands"
+.SH NAME
+hostctl \- single-host read-only Ansible and SSH diagnostics
+.SH SYNOPSIS
+.B hostctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B dns
+Controller-side name resolution.
+.TP
+.B tcp, reachability
+Connect to the configured SSH TCP port from the controller.
+.TP
+.B ssh-check
+Strict host key and public-key authentication test with a fixed true command.
+.TP
+.B ping
+Ansible module and Python connectivity test.
+.TP
+.B facts
+Restricted system facts.
+.TP
+.B uptime, kernel
+Fixed bounded read-only Linux commands.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory as in inventory(1); before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH SECURITY
+Only one active inventory host; explicit non-root SSH user; strict known_hosts
+checking; no automatic privilege escalation, arbitrary commands or SSH config.
+No automatic installation. Use trusted inventory and controller paths.
+.SH SEE ALSO
+.BR inventory (1), ansible (1), ssh (1)
+

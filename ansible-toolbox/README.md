@@ -34,3 +34,8 @@ Beide Wartungsplaybooks melden Belegung vor/nach der Maßnahme; changed markiert
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
 Alle enthaltenen Playbooks sind Erstimplementierungen; die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+
+## Administration CLI
+
+See [inventory](docs/INVENTORY.md) for private local inventory management and [hostctl](docs/HOSTCTL.md) for the first single-target connectivity and facts tools. These are independent of monitoring and do not automatically execute playbooks.
+

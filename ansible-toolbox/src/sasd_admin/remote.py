@@ -1,0 +1,211 @@
+"""Single-target, read-only remote execution shared by SASD CLI tools."""
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+from .inventory import (InventoryError, parse_document, read_regular, require,
+                        valid_name, valid_address, USER_RE)
+
+MAX_RESULT = 1024 * 1024
+SSH_OPTIONS = ("-F", "/dev/null", "-o", "BatchMode=yes", "-o",
+               "StrictHostKeyChecking=yes", "-o", "ForwardAgent=no", "-o",
+               "ClearAllForwardings=yes", "-o", "ControlMaster=no", "-o",
+               "ControlPath=none", "-o", "PasswordAuthentication=no", "-o",
+               "KbdInteractiveAuthentication=no", "-o", "IdentitiesOnly=no",
+               "-o", "ConnectTimeout=5", "-o", "UpdateHostKeys=no")
+
+class RemoteError(Exception):
+    """Controller or transport failure with a stable CLI exit code."""
+    def __init__(self, message, code=7):
+        super().__init__(message)
+        self.code = code
+
+def select_target(path, name):
+    """Resolve exactly one active host, never an Ansible pattern or plugin."""
+    valid_name(name)
+    raw, info = read_regular(path)
+    parent = path.parent.lstat()
+    require(stat.S_ISDIR(parent.st_mode) and not (parent.st_mode & 0o022)
+            and not (info.st_mode & 0o022)
+            and parent.st_uid in {0, os.geteuid()} and info.st_uid in {0, os.geteuid()},
+            "Inventory file and parent must be trusted, not group/world writable.")
+    root, inactive = parse_document(raw)
+    require(name not in inactive, "Host is disabled.")
+    require(name in root["hosts"], "Host not present in the selected inventory.")
+    variables = root["hosts"][name]
+    address = variables.get("ansible_host", name)
+    require(valid_address(address), "Invalid target address.")
+    user = variables.get("ansible_user")
+    require(isinstance(user, str) and USER_RE.fullmatch(user) and user != "root",
+            "An explicit non-root ansible_user is required for remote tools.")
+    return {"name": name, "address": address, "user": user,
+            "port": variables.get("ansible_port", 22)}
+
+def clean_env():
+    """Do not inherit ANSIBLE_*, Python injection or arbitrary SSH options."""
+    names = ("PATH", "HOME", "USER", "LOGNAME", "SSH_AUTH_SOCK", "LANG",
+             "LC_ALL", "LC_CTYPE")
+    return {key: os.environ[key] for key in names if key in os.environ}
+
+def executable(name):
+    value = shutil.which(name)
+    if not value:
+        raise RemoteError(f"Missing controller executable: {name}", 5)
+    return str(Path(value).absolute())
+
+def run_process(argv, timeout, cwd=None, env=None):
+    """Bound controller wall time and returned output; no local shell."""
+    started = time.monotonic()
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        with subprocess.Popen(argv, cwd=cwd, env=env or clean_env(),
+                              stdin=subprocess.DEVNULL, stdout=output, stderr=errors,
+                              start_new_session=True) as process:
+            try:
+                process.wait(timeout=timeout)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+                if isinstance(exc, KeyboardInterrupt):
+                    raise
+                raise RemoteError("Controller deadline exceeded; remote termination is not guaranteed.", 6) from exc
+        def read(stream):
+            stream.seek(0)
+            content = stream.read(MAX_RESULT + 1)
+            if len(content) > MAX_RESULT:
+                raise RemoteError("Controller output exceeded the result limit.")
+            return content.decode("utf-8", errors="replace")
+        return {"rc": process.returncode, "stdout": read(output), "stderr": read(errors),
+                "duration_ms": round((time.monotonic() - started) * 1000)}
+
+def prepare_ansible(directory, target):
+    """Generate an isolated inventory snapshot; never load site plugins/vars."""
+    inventory = directory / "hosts.json"
+    inventory.write_text(json.dumps({"all": {"hosts": {"sasd_target": {
+        "ansible_host": target["address"], "ansible_user": target["user"],
+        "ansible_port": target["port"]}}}}), encoding="utf-8")
+    config = directory / "ansible.cfg"
+    callback = Path(__file__).with_name("callbacks")
+    # Path supplied by installed toolbox, not by an inventory or CLI argument.
+    config.write_text("[defaults]\n"
+                      "host_key_checking = True\n"
+                      "bin_ansible_callbacks = True\n"
+                      "stdout_callback = sasd_result\n"
+                      f"callback_plugins = {callback}\n"
+                      "retry_files_enabled = False\n"
+                      "interpreter_python = auto_silent\n"
+                      "[ssh_connection]\n"
+                      f"ssh_args = {' '.join(SSH_OPTIONS)}\n",
+                      encoding="utf-8")
+    env = clean_env()
+    env.update({"ANSIBLE_CONFIG": str(config), "ANSIBLE_NOCOLOR": "1",
+                "ANSIBLE_HOST_KEY_CHECKING": "True",
+                "ANSIBLE_LOAD_CALLBACK_PLUGINS": "1",
+                "SASD_RESULT_FILE": str(directory / "result.json")})
+    return inventory, env
+
+FACT_FILTER = ["ansible_distribution", "ansible_distribution_version",
+               "ansible_os_family", "ansible_kernel", "ansible_architecture",
+               "ansible_python_version", "ansible_processor_vcpus",
+               "ansible_memtotal_mb", "ansible_virtualization_type",
+               "ansible_virtualization_role"]
+# Fixed registry; callers cannot supply shell code, arbitrary modules or argv.
+OPERATIONS = {
+    "ping": ("ansible.builtin.ping", {}),
+    "facts": ("ansible.builtin.setup", {
+        "gather_subset": ["!all", "!min", "distribution", "platform", "python",
+                          "processor", "memory", "virtual"],
+        "filter": FACT_FILTER}),
+    "uptime": ("ansible.builtin.command", {
+        "argv": ["/usr/bin/timeout", "--kill-after=2s", "10s", "uptime"]}),
+    "kernel": ("ansible.builtin.command", {
+        "argv": ["/usr/bin/timeout", "--kill-after=2s", "10s", "uname", "-r"]}),
+}
+
+def ansible_probe(target, operation, timeout):
+    module, arguments = OPERATIONS[operation]
+    ansible = executable("ansible")
+    executable("ssh")
+    with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
+        directory = Path(work)
+        inventory, env = prepare_ansible(directory, target)
+        # SSH only, explicit one-host alias, no become, no dynamic inventory.
+        outcome = run_process([ansible, "sasd_target", "-i", str(inventory),
+                               "-c", "ssh", "-f", "1", "-T", "5",
+                               "-m", module, "-a", json.dumps(arguments)],
+                              timeout, cwd=directory, env=env)
+        result_path = directory / "result.json"
+        if not result_path.exists():
+            raise RemoteError("Ansible returned no structured host result; "
+                              f"controller rc={outcome['rc']}.")
+        try:
+            raw, _ = read_regular(result_path)
+            result = json.loads(raw)
+        except (ValueError, InventoryError, OSError) as exc:
+            raise RemoteError("Invalid structured Ansible result.") from exc
+        if not isinstance(result, dict) or result.get("host") != "sasd_target":
+            raise RemoteError("Unexpected Ansible result target.")
+        status = result.get("status")
+        data = result.get("data")
+        if status not in {"ok", "failed", "unreachable", "skipped"} or not isinstance(data, dict):
+            raise RemoteError("Unexpected Ansible result format.")
+        code = 4 if status == "unreachable" else 7
+        if status == "ok" and outcome["rc"] == 0:
+            code = 0
+        # The command module reports changed=True by default; these are fixed
+        # read-only probes, not configuration changes.
+        return {"status": "ok" if code == 0 else status if status != "ok" else "failed",
+                "exit_code": code, "backend_rc": outcome["rc"],
+                "duration_ms": outcome["duration_ms"], "data": data}
+
+# Fixed child program isolates DNS resolution in a bounded local subprocess.
+NETWORK_PROBE = """
+import json, socket, sys
+mode, address, port = sys.argv[1:]
+port = int(port)
+if mode == "dns":
+    records = socket.getaddrinfo(address, port, type=socket.SOCK_STREAM)
+    print(json.dumps({"addresses": sorted({r[4][0] for r in records})}))
+else:
+    with socket.create_connection((address, port), timeout=4) as connection:
+        print(json.dumps({"peer": connection.getpeername()[0], "port": port}))
+"""
+
+def local_probe(target, operation, timeout):
+    if operation in {"dns", "tcp", "reachability"}:
+        mode = "dns" if operation == "dns" else "tcp"
+        outcome = run_process([sys.executable, "-I", "-c", NETWORK_PROBE,
+                               mode, target["address"], str(target["port"])], timeout)
+        if outcome["rc"] != 0:
+            return {"status": "failed", "exit_code": 4, "backend_rc": outcome["rc"],
+                    "duration_ms": outcome["duration_ms"],
+                    "data": {"message": "DNS or TCP probe failed."}}
+        try:
+            data = json.loads(outcome["stdout"])
+        except ValueError as exc:
+            raise RemoteError("Invalid network probe output.") from exc
+    elif operation == "ssh-check":
+        outcome = run_process([executable("ssh"), *SSH_OPTIONS, "-p",
+                               str(target["port"]), "-l", target["user"], "--",
+                               target["address"], "true"], timeout)
+        if outcome["rc"] != 0:
+            return {"status": "failed", "exit_code": 4, "backend_rc": outcome["rc"],
+                    "duration_ms": outcome["duration_ms"],
+                    "data": {"message": "SSH authentication, host trust or remote true command failed."}}
+        data = {"ssh_command_completed": True}
+    else:
+        raise RemoteError("Unknown local operation.")
+    return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
+            "duration_ms": outcome["duration_ms"], "data": data}
+

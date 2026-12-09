@@ -23,6 +23,7 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
                                   description=description)
         sub.add_argument("host")
         sub.add_argument("--timeout", type=int, default=30, metavar="SECONDS")
+        sub.add_argument("--dry-run", action="store_true", help="Validate locally without contacting the target")
         if configure is not None:
             configure(name, sub)
     # Catalog introspection returns the actual declared CLI before any
@@ -38,17 +39,24 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
     started = time.monotonic()
     result = {"schema_version": 1, "tool_id": namespace + "." + args.command,
               "host": args.host, "changed": False, "data": {},
+              "execution_mode": "preview" if args.dry_run else "execute",
+              "probe_invoked": False,
               "request_id": str(uuid.uuid4()),
               "started_at_utc": datetime.now(timezone.utc).isoformat()}
     try:
         path = resolve_path(options)
         result["inventory"] = str(path)
         target = select_target(path, args.host)
-        outcome = (probe(target, args.command, args.timeout, args)
-                   if configure is not None else probe(target, args.command, args.timeout))
-        result.update(outcome)
-        if transform is not None:
-            transform(args.command, result)
+        if args.dry_run:
+            from .preview import validate
+            result.update(validate(namespace, args.command, target, args))
+        else:
+            result["probe_invoked"] = True
+            outcome = (probe(target, args.command, args.timeout, args)
+                       if configure is not None else probe(target, args.command, args.timeout))
+            result.update(outcome)
+            if transform is not None:
+                transform(args.command, result)
     except InventoryError as exc:
         result.update(status="error", exit_code=3, error=str(exc), data={})
     except RemoteError as exc:
@@ -65,7 +73,8 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
     except (ValueError, TypeError, RecursionError):
         # Even an invalid derived value must produce a machine-readable failure.
         result = {key: result[key] for key in ("schema_version", "tool_id", "host", "changed",
-                  "request_id", "started_at_utc", "finished_at_utc", "elapsed_ms")}
+                  "request_id", "started_at_utc", "finished_at_utc", "elapsed_ms",
+                  "execution_mode", "probe_invoked")}
         result.update(status="error", exit_code=7, error="Result is not valid JSON.", data={})
         encoded = json.dumps(result, ensure_ascii=True)
     print(encoded)

@@ -223,9 +223,10 @@ def build_catalog(catalog_parser):
             "inventory_option_notes": "Scope/provider switches are parsed before or after command; profile management takes no inventory scope.",
             "result_contracts": {
                 "single-host-v1": {"schema_version": 1, "fields": ["tool_id", "host", "changed",
-                    "status", "exit_code", "request_id", "started_at_utc", "finished_at_utc", "elapsed_ms", "data"],
+                    "status", "exit_code", "request_id", "started_at_utc", "finished_at_utc", "elapsed_ms",
+                    "execution_mode", "probe_invoked", "data"],
                     "data": "Operation-specific; raw native text may occur; parser failures withhold partial data",
-                    "success": "Exit 0 means probe completed, not general health; verifyctl additionally requires data.verification_passed true"},
+                    "success": "Require execution_mode execute, exit 0 and status ok for completed probes; verifyctl additionally requires data.verification_passed true. Preview exit 0/status planned is not evidence."},
                 "inventory-local": {"format": "Existing inventory command-dependent text/YAML or JSON envelope"},
                 "inventory-export": {"format": "Raw native inventory YAML or JSON"},
                 "backup-evidence-v1": {"format": "Validated local evidence JSON; errors on stderr"},

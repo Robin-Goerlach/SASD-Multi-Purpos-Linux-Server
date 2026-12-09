@@ -539,9 +539,35 @@ DHCP_OPERATIONS["dhcp.errors"] = journal_messages("--boot=0", "--unit=sasd-dhcp.
                                                   "--priority=0..4")
 
 
+from .web_probes import WEB_BINARIES, WEB_PROBE
+
+WEB_UNIT = re.compile(r"(?:apache2|httpd|nginx|php(?:[0-9]{1,2}\.[0-9]{1,2})?-fpm)\.service\Z")
+
+
+def web_operation_spec(operation, binary=None, unit=None):
+    command = operation.removeprefix("web.")
+    if command == "errors":
+        require(binary is None and isinstance(unit, str) and WEB_UNIT.fullmatch(unit),
+                "Exact supported web/PHP service unit required.")
+        return journal_messages("--boot=0", "--unit=" + unit, "--priority=0..4")
+    require(unit is None, "Unit not supported for this web operation.")
+    if command == "version":
+        require(binary in WEB_BINARIES, "Explicit supported web/PHP executable required.")
+    else:
+        require(command in {"provider", "workers"} and binary is None,
+                "Invalid web operation or binary argument.")
+    return bounded_command("python3", "-I", "-c", WEB_PROBE, command, binary or "-")
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
-                   engine=None, container_id=None, dns_server=None, record_type=None):
+                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None):
+    if operation.startswith("web."):
+        require(all(value is None for value in (device, query_name, boot_index, manager,
+                package_name, certificate_path, vm_name, engine, container_id, dns_server,
+                record_type)), "Unrelated web arguments.")
+        return web_operation_spec(operation, web_binary, unit)
+    require(web_binary is None, "Web binary argument not supported.")
     if operation.startswith("dns."):
         require(all(value is None for value in (device, unit, boot_index, manager,
                 package_name, certificate_path, vm_name, engine, container_id)), "Unrelated DNS arguments.")
@@ -594,12 +620,12 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
-                  engine=None, container_id=None, dns_server=None, record_type=None):
+                  engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
                                        certificate_path=certificate_path, vm_name=vm_name,
                                        engine=engine, container_id=container_id,
-                                       dns_server=dns_server, record_type=record_type)
+                                       dns_server=dns_server, record_type=record_type, web_binary=web_binary)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:

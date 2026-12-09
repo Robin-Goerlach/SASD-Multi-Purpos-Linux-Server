@@ -1,0 +1,28 @@
+.TH WEBCTL 1 "December 2026" "SASD 0.19.0" "User Commands"
+.SH NAME
+webctl \- read-only Apache, Nginx and PHP diagnostics via Ansible
+.SH SYNOPSIS
+.B webctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B provider, workers
+Known executables and visible process-name counts.
+.TP
+.B status, php-status, errors
+Require --unit NAME.service from the supported unit families.
+.TP
+.B version, php-version
+Select --binary; php-version defaults to php.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No configuration changes or dumps, elevation or application health verdict.
+Protect diagnostic logs.
+.SH SEE ALSO
+.BR inventory (1), svcctl (1), logctl (1), certctl (1)

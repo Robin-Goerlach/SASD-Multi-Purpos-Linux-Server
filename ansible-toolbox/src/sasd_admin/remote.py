@@ -559,9 +559,38 @@ def web_operation_spec(operation, binary=None, unit=None):
     return bounded_command("python3", "-I", "-c", WEB_PROBE, command, binary or "-")
 
 
+from .db_probes import DB_ENGINES, DB_PROBE
+
+DB_UNIT = re.compile(r"(?:mariadb|mysql|postgresql(?:-[0-9]{1,2}|@[0-9]{1,2}-[A-Za-z0-9_.-]{1,64})?)\.service\Z")
+
+
+def db_operation_spec(operation, engine=None, port=None, unit=None):
+    command = operation.removeprefix("db.")
+    if command == "errors":
+        require(engine is None and port is None and isinstance(unit, str) and DB_UNIT.fullmatch(unit),
+                "Exact supported database unit required.")
+        return journal_messages("--boot=0", "--unit=" + unit, "--priority=0..4")
+    require(unit is None, "Unit not supported for this database operation.")
+    if command == "provider":
+        require(engine is None and port is None, "Provider takes no engine or port.")
+    else:
+        require(command in {"tcp", "ping"} and engine in DB_ENGINES
+                and type(port) is int and 1 <= port <= 65535,
+                "Explicit database engine and valid local port required.")
+    return bounded_command("python3", "-I", "-c", DB_PROBE, command,
+                           engine or "-", str(port) if port is not None else "-")
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None, vm_name=None,
-                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None):
+                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
+                   db_engine=None, db_port=None):
+    if operation.startswith("db."):
+        require(all(value is None for value in (device, query_name, boot_index, manager,
+                package_name, certificate_path, vm_name, engine, container_id, dns_server,
+                record_type, web_binary)), "Unrelated database arguments.")
+        return db_operation_spec(operation, db_engine, db_port, unit)
+    require(db_engine is None and db_port is None, "Database arguments not supported.")
     if operation.startswith("web."):
         require(all(value is None for value in (device, query_name, boot_index, manager,
                 package_name, certificate_path, vm_name, engine, container_id, dns_server,
@@ -620,12 +649,14 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
-                  engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None):
+                  engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
+                  db_engine=None, db_port=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
                                        certificate_path=certificate_path, vm_name=vm_name,
                                        engine=engine, container_id=container_id,
-                                       dns_server=dns_server, record_type=record_type, web_binary=web_binary)
+                                       dns_server=dns_server, record_type=record_type, web_binary=web_binary,
+                                       db_engine=db_engine, db_port=db_port)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:

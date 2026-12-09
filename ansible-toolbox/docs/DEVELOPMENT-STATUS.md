@@ -1,4 +1,4 @@
-# Development status — 0.19.0
+# Development status — 0.20.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,8 +6,8 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.18.0: all six CI runs succeeded. 0.19.0 adds seven web operations.
-19 primary administration CLIs including inventory; 160 individual
+0.19.0: all six CI runs succeeded. 0.20.0 adds five database operations.
+20 primary administration CLIs including inventory; 165 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
 (24 diagnose, 2 maintain), all originally implemented-unverified. No
@@ -25,11 +25,12 @@ hitlist documents were supplied separately, not found in this branch.
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
-immediate ad-hoc scope: database service/readiness (no broad SQL access),
-independent functional verification (including explicit HTTP endpoint),
+immediate ad-hoc scope: independent functional verification (including explicit HTTP endpoint),
+RAID and LVM observations, cgroup v2 and low-overhead resource diagnostics,
 tool discovery/catalog and consistent output/dry-run contracts, shared
-executor hardening and installation/SSH lab. Defer specialty storage and
-provider extensions until scenario/role needs are confirmed. Then freeze
+executor hardening and installation/SSH lab. RAID/LVM and resource/cgroup
+coverage are now explicit user priorities. Btrfs and further specialty
+providers remain optional; no filesystem conversion or cgroup configuration. Then freeze
 ad-hoc expansion and move to controlled playbooks, not another indefinitely
 growing collection.
 
@@ -72,3 +73,16 @@ The monitoring server remains a separate project. No percentage of total
 effort is objectively measurable from command counts. The diagnostic
 implementation is advanced; incident handling and practical acceptance
 remain substantial.
+
+## Updated ad-hoc closure sequence (user-approved scope)
+
+| Block | Scope |
+| --- | --- |
+| 0.20 | database provider, service, local TCP, native readiness, logs (implemented; CI pending at commit) |
+| next | RAID: /proc/mdstat and selected sysfs array state, members and rebuild counters; no assembly or repair |
+| next | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed read-only report commands, no activation or resize |
+| next | cgroup v2: selected service/group CPU, memory, I/O, PID and pressure observations, plus lightweight host sampling; no limits changes |
+| next | independent HTTP/DNS/service verification, then tool catalog, executor hardening, documentation and lab acceptance |
+| deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
+
+Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

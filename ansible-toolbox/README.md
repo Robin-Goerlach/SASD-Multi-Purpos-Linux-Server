@@ -85,3 +85,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [DNS and DHCP tools](docs/DNS-DHCP-TOOLS.md) add dnsctl and dhcpctl for explicit DNS queries, Pi-hole service state and the existing SASD dnsmasq lease/pool observations. No changes or new Python dependencies.
 
 [Web tools](docs/WEBCTL.md) add webctl for Apache, Nginx and PHP metadata. [Development status](docs/DEVELOPMENT-STATUS.md) maps current coverage and remaining work to the original G/H hitlists.
+
+[Database tools](docs/DBCTL.md) add dbctl for MariaDB/PostgreSQL service and loopback readiness observations without database credentials.

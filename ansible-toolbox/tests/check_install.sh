@@ -31,6 +31,8 @@ mkdir "$HOME"
 "$tmp/venv/bin/sasd-dnsctl" --help >/dev/null
 "$tmp/venv/bin/dhcpctl" --version
 "$tmp/venv/bin/webctl" --version
+"$tmp/venv/bin/dbctl" --version
+"$tmp/venv/bin/sasd-dbctl" --help >/dev/null
 "$tmp/venv/bin/sasd-webctl" --help >/dev/null
 "$tmp/venv/bin/sasd-dhcpctl" --help >/dev/null
 "$tmp/venv/bin/sasd-containerctl" --help >/dev/null
@@ -89,4 +91,6 @@ test ! -e "$tmp/venv/bin/dhcpctl"
 test ! -e "$tmp/venv/bin/sasd-dhcpctl"
 test ! -e "$tmp/venv/bin/webctl"
 test ! -e "$tmp/venv/bin/sasd-webctl"
+test ! -e "$tmp/venv/bin/dbctl"
+test ! -e "$tmp/venv/bin/sasd-dbctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"

@@ -48,3 +48,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Service tools](docs/SVCCTL.md) add svcctl for systemd state, failed units, timers, sockets, resources and state-only verification. Service changes remain separate.
 
+
+[Network tools](docs/NETCTL.md) add sasd-netctl for read-only interface, route, socket, resolver, forwarding, bridge, time and nftables diagnostics. No netctl alias or automatic network changes.
+

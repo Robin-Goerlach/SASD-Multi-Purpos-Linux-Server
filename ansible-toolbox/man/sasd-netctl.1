@@ -1,0 +1,35 @@
+.TH SASD-NETCTL 1 "December 2026" "SASD 0.9.0" "User Commands"
+.SH NAME
+sasd-netctl \- single-host read-only Linux network diagnostics
+.SH SYNOPSIS
+.B sasd-netctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B interfaces, addresses, routes, routes6, neighbors, bridges
+Read interface and network namespace state.
+.TP
+.B listeners, connections
+Read numeric TCP/UDP socket listings.
+.TP
+.B statistics, errors
+Read cumulative interface counters. Missing values are null.
+.TP
+.B dns
+Requires --name DNS-NAME. Uses target NSS, not a direct DNS-server test.
+.TP
+.B dns-config, forwarding, time-sync, firewall-status
+Read resolver file, global forwarding, systemd time flags or visible nft rules.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH SECURITY
+One active host, non-root account, no escalation, scanning or network changes.
+Network observations may be sensitive. A successful query does not certify health.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), ip (8), ss (8), getent (1), nft (8)
+

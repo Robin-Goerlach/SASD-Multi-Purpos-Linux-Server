@@ -222,7 +222,43 @@ def service_operation_spec(operation, unit):
                            "show", "--property=" + ",".join(properties), "--", unit)
 
 
-def operation_spec(operation, device=None, *, unit=None):
+# Fixed network queries in the target's current network namespace.
+NETWORK_OPERATIONS = {
+    "network.interfaces": bounded_command("ip", "-j", "link", "show"),
+    "network.addresses": bounded_command("ip", "-j", "address", "show"),
+    "network.routes": bounded_command("ip", "-j", "-4", "route", "show", "table", "all"),
+    "network.routes6": bounded_command("ip", "-j", "-6", "route", "show", "table", "all"),
+    "network.listeners": bounded_command("ss", "-H", "-lntu"),
+    "network.connections": bounded_command("ss", "-H", "-ntu"),
+    "network.statistics": bounded_command("ip", "-j", "-s", "link", "show"),
+    "network.neighbors": bounded_command("ip", "-j", "neigh", "show"),
+    "network.dns-config": bounded_command("cat", "/etc/resolv.conf"),
+    "network.forwarding": bounded_command("sysctl", "net.ipv4.ip_forward",
+                                            "net.ipv6.conf.all.forwarding"),
+    "network.bridges": bounded_command("ip", "-j", "link", "show", "type", "bridge"),
+    "network.time-sync": bounded_command("timedatectl", "show",
+                                          "--property=CanNTP,NTP,NTPSynchronized"),
+    "network.firewall-status": bounded_command("nft", "-j", "list", "ruleset"),
+}
+NETWORK_OPERATIONS["network.errors"] = NETWORK_OPERATIONS["network.statistics"]
+DNS_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z")
+
+
+def network_name_spec(query_name):
+    """Only one literal DNS name; no shell, arbitrary arguments or DNS scanning."""
+    require(isinstance(query_name, str) and 1 <= len(query_name) <= 254,
+            "An explicit DNS name is required.")
+    name = query_name[:-1] if query_name.endswith(".") else query_name
+    require(len(name) <= 253 and all(DNS_LABEL.fullmatch(label) for label in name.split(".")),
+            "Invalid DNS name; use ASCII DNS labels or IDNA form.")
+    return bounded_command("getent", "ahosts", "--", query_name)
+
+
+def operation_spec(operation, device=None, *, unit=None, query_name=None):
+    if operation == "network.dns":
+        require(device is None and unit is None, "Device/unit not allowed for DNS.")
+        return network_name_spec(query_name)
+    require(query_name is None, "DNS name is not supported for this operation.")
     if operation in SERVICE_UNIT_OPERATIONS:
         require(device is None, "Device argument is not supported for service operations.")
         return service_operation_spec(operation, unit)
@@ -235,11 +271,12 @@ def operation_spec(operation, device=None, *, unit=None):
             return bounded_command("smartctl", "-j", "-H", device)
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
-    return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS, **SERVICE_OPERATIONS}[operation]
+    return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
+            **SERVICE_OPERATIONS, **NETWORK_OPERATIONS}[operation]
 
 
-def ansible_probe(target, operation, timeout, device=None, *, unit=None):
-    module, arguments = operation_spec(operation, device, unit=unit)
+def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None):
+    module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -313,6 +350,7 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 
 

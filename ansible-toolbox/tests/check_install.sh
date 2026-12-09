@@ -18,6 +18,8 @@ mkdir "$HOME"
 "$tmp/venv/bin/sasd-memctl" --help >/dev/null
 "$tmp/venv/bin/procctl" --version
 "$tmp/venv/bin/svcctl" --version
+"$tmp/venv/bin/sasd-netctl" --version
+"$tmp/venv/bin/sasd-netctl" --help >/dev/null
 "$tmp/venv/bin/sasd-svcctl" --help >/dev/null
 "$tmp/venv/bin/sasd-procctl" --help >/dev/null
 "$tmp/venv/bin/sasd-diskctl" --help >/dev/null
@@ -40,7 +42,9 @@ test ! -e "$tmp/venv/bin/procctl"
 test ! -e "$tmp/venv/bin/sasd-procctl"
 test ! -e "$tmp/venv/bin/svcctl"
 test ! -e "$tmp/venv/bin/sasd-svcctl"
+test ! -e "$tmp/venv/bin/sasd-netctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+
 
 
 

@@ -1,0 +1,31 @@
+---
+- name: "Clean downloaded APT packages only"
+  hosts: sasd_targets
+  gather_facts: true
+  any_errors_fatal: true
+  tasks:
+    - name: "Require exactly one inventory target"
+      ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
+    - name: "Require explicit application and host opt-in outside check mode"
+      ansible.builtin.assert: {"that":["ansible_check_mode or ((sasd_apply | default(false)) is sameas true and (sasd_allow_apt_cache_cleanup | default(false)) is sameas true)"],"fail_msg":"Use --check for prechecks. Apply requires boolean sasd_apply=true and explicit trusted host opt-in."}
+    - name: "Require Debian-family OS"
+      ansible.builtin.assert: {"that":["ansible_facts.os_family == 'Debian'"]}
+    - name: "Measure root and cache filesystems before cleanup"
+      ansible.builtin.command: {"argv":["/usr/bin/timeout","20s","df","-P","-B1","/","/var/cache/apt/archives"]}
+      changed_when: false
+      check_mode: false
+      register: "sasd_before"
+    - name: "Report precheck"
+      ansible.builtin.debug: {"var":"sasd_before.stdout_lines"}
+    - name: "Clean APT download cache (no autoremove, upgrade or update)"
+      ansible.builtin.command: {"argv":["/usr/bin/timeout","--kill-after=5s","120s","/usr/bin/apt-get","clean"]}
+      become: true
+      changed_when: true
+      when: "not ansible_check_mode"
+    - name: "Measure filesystems again"
+      ansible.builtin.command: {"argv":["/usr/bin/timeout","20s","df","-P","-B1","/","/var/cache/apt/archives"]}
+      changed_when: false
+      check_mode: false
+      register: "sasd_after"
+    - name: "Report resulting filesystem usage"
+      ansible.builtin.debug: {"var":"sasd_after.stdout_lines"}

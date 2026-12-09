@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "playbooks": [
+    {
+      "id": "diagnose/filesystem/disk-usage",
+      "path": "playbooks/diagnose/filesystem/disk-usage.yml",
+      "description": "Dateisysteme voll / Wachstum",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/filesystem/root-breakdown",
+      "path": "playbooks/diagnose/filesystem/root-breakdown.yml",
+      "description": "Root-Verbrauch nach Verzeichnis (begrenzte Laufzeit)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/filesystem/tmp-usage",
+      "path": "playbooks/diagnose/filesystem/tmp-usage.yml",
+      "description": "Temporäre Verzeichnisse und Mountpoints",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/filesystem/deleted-open-files",
+      "path": "playbooks/diagnose/filesystem/deleted-open-files.yml",
+      "description": "Gelöschte noch geöffnete Dateien",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/filesystem/block-devices",
+      "path": "playbooks/diagnose/filesystem/block-devices.yml",
+      "description": "Blockgeräte und Mounts",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/cpu/load",
+      "path": "playbooks/diagnose/cpu/load.yml",
+      "description": "Load, CPU-Zahl und Pressure",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/cpu/processes",
+      "path": "playbooks/diagnose/cpu/processes.yml",
+      "description": "Prozesse nach CPU-Verbrauch (keine Argumente)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/cpu/io-wait",
+      "path": "playbooks/diagnose/cpu/io-wait.yml",
+      "description": "I/O-Druck und Geräteauslastung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/memory/usage",
+      "path": "playbooks/diagnose/memory/usage.yml",
+      "description": "RAM, Swap und Speicherdruck",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/memory/processes",
+      "path": "playbooks/diagnose/memory/processes.yml",
+      "description": "Prozesse nach RSS",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/memory/oom-events",
+      "path": "playbooks/diagnose/memory/oom-events.yml",
+      "description": "OOM-Ereignisse im Kerneljournal (letzte 24h)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/services/failed-units",
+      "path": "playbooks/diagnose/services/failed-units.yml",
+      "description": "Fehlgeschlagene systemd-Units",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/services/timers",
+      "path": "playbooks/diagnose/services/timers.yml",
+      "description": "Timer und letzte/nächste Ausführung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/logging/journal-usage",
+      "path": "playbooks/diagnose/logging/journal-usage.yml",
+      "description": "Journalgröße und jüngste Fehler",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/interfaces",
+      "path": "playbooks/diagnose/network/interfaces.yml",
+      "description": "Linkstatus, Adressen, Statistik",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/routes",
+      "path": "playbooks/diagnose/network/routes.yml",
+      "description": "IPv4/IPv6-Routen und Regeln",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/listeners",
+      "path": "playbooks/diagnose/network/listeners.yml",
+      "description": "Lauschende TCP/UDP-Sockets ohne Prozessargumente",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/dns-local",
+      "path": "playbooks/diagnose/network/dns-local.yml",
+      "description": "Lokale Resolver-Konfiguration",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/time-sync",
+      "path": "playbooks/diagnose/network/time-sync.yml",
+      "description": "Systemzeit und Zeitsynchronisation",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/firewall-status",
+      "path": "playbooks/diagnose/security/firewall-status.yml",
+      "description": "nftables-Regelsatz (ggf. zusätzliche Leserechte erforderlich)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/packages/debian-health",
+      "path": "playbooks/diagnose/packages/debian-health.yml",
+      "description": "dpkg-Status und APT-Cache",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/hardware/kernel-errors",
+      "path": "playbooks/diagnose/hardware/kernel-errors.yml",
+      "description": "Jüngste Kernel-Fehler und Warnungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/system/uptime",
+      "path": "playbooks/diagnose/system/uptime.yml",
+      "description": "Uptime und letzte Neustarts",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/system/pressure",
+      "path": "playbooks/diagnose/system/pressure.yml",
+      "description": "CPU-, RAM- und I/O-Pressure",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "maintain/filesystem/apt-cache-cleanup",
+      "path": "playbooks/maintain/filesystem/apt-cache-cleanup.yml",
+      "description": "APT-Downloadcache leeren; keine Paketentfernung",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_apt_cache_cleanup"
+    },
+    {
+      "id": "maintain/filesystem/tmp-scratch-cleanup",
+      "path": "playbooks/maintain/filesystem/tmp-scratch-cleanup.yml",
+      "description": "Nur explizit eingerichtetes SASD-Scratch-Verzeichnis nach 7 Tagen bereinigen",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_scratch_cleanup"
+    }
+  ]
+}

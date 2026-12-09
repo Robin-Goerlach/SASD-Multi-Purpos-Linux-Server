@@ -1,0 +1,36 @@
+# SASD Ansible Operations Toolbox
+
+Unabhängige Bibliothek einzeln aufrufbarer Ansible-Playbooks für Linux. Keine Monitoring-, Scheduler-, Event-, Policy- oder Entscheidungs-Engine. Kein automatischer Aufruf, keine Installation auf inf01 und keine Änderung bestehender Host-Konfigurationen. Der spätere Aufrufer entscheidet, wann und auf welchem Host welches Werkzeug läuft.
+
+## Einstieg
+
+Controller: ansible-core (Entwicklungsziel 2.19–2.21), unterstützte Python-Version gemäß Ansible-Dokumentation. Ziel: systemd-Linux mit Python, GNU coreutils und den jeweils genannten Diagnosewerkzeugen. Debian 12/13 zuerst, Rocky Linux und openSUSE anschließend testen. Keine Galaxy-Collections erforderlich. Fehlende optionale Werkzeuge werden gemeldet, nicht automatisch installiert. SSH-Hostkey-Prüfung bleibt aktiv.
+
+```bash
+cd ansible-toolbox
+ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
+ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
+ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
+# Only after approval and host-specific opt-in:
+ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost -e '{"sasd_apply":true}'
+```
+
+Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
+
+Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesend sind. Jede Probe erhält eine Laufzeitbegrenzung und liefert Kommando, Rückgabewert, stdout/stderr. Fehler erforderlicher Probes machen den Lauf fehlerhaft; optionale fehlende Tools bleiben sichtbar. Ein erfolgreicher Exitcode bedeutet nicht, dass die Maschine gesund ist. lsof kann bei fehlenden Treffern rc=1 zurückgeben. Die Diagnoseausgaben können interne Adressen, Prozessnamen und vertrauliche Journalinhalte enthalten; nur berechtigte Empfänger, begrenzte Aufbewahrung, keine öffentliche CI-Ausgabe von echten Hosts. Top-Level-du kann Last erzeugen; keine aggressive Wiederholung. ps-CPU-Werte sind keine momentanen Messwerte. Fehlende Berechtigungen und leere Ausgaben sind kein Gesundheitsnachweis.
+
+## Wartung
+
+- apt-cache-cleanup: nur heruntergeladene Pakete entfernen; kein autoremove, update oder upgrade. Opt-in: sasd_allow_apt_cache_cleanup. Kann Offline-Installationen erschweren. Check-Modus zeigt Mounts und Belegung, führt keine Löschung aus.
+- tmp-scratch-cleanup: ausschließlich /tmp/sasd-remediation; keine allgemeine Bereinigung von /tmp oder /var/tmp. Ein Administrator muss das private root-eigene Arbeitsverzeichnis und die exakt passende root-eigene lokale tmpfiles-Regel vorher einrichten und für löschbare Daten reservieren. Beispiel unter examples/. Keine fremden Anwendungsdateien oder laufenden Jobs dort speichern; Anwendung muss Lebensdauer/Löschung ausdrücklich unterstützen. Prüft Root-Mount, Rechte, Regelinhalt und sichtbare Submounts; bei Abweichung Abbruch. Altersregel von sieben Tagen nutzt die systemd-tmpfiles-Semantik; Check-Modus ist Vorbedingungsprüfung, keine exakte Liste der zu löschenden Dateien. Löschung nicht rückgängig machbar. Nicht als generische /tmp-Reparatur einsetzen.
+
+Beide Wartungsplaybooks melden Belegung vor/nach der Maßnahme; changed markiert einen ausgeführten Wartungsversuch und garantiert keine Freigabe von Bytes. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
+
+## Katalog und Status
+
+- catalog.json: maschinenlesbarer Index der vorhandenen Playbooks.
+- CATALOG.md: weitere Was-wäre-wenn-Szenarien; geplant bedeutet nicht ausführbar.
+- AGENTS.md: Entwicklungs- und Abnahmeregeln.
+- tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
+
+Alle enthaltenen Playbooks sind Erstimplementierungen; die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 

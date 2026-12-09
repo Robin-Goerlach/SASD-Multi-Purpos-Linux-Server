@@ -1,0 +1,11 @@
+---
+# No real targets. Copy to a private inventory outside Git.
+all:
+  children:
+    sasd_targets:
+      hosts: {}
+      vars:
+        sasd_allow_apt_cache_cleanup: false
+        sasd_allow_scratch_cleanup: false
+# Add an explicit host with verified SSH host key and the appropriate user.
+# No private keys, passwords, production hostnames or credentials in Git.

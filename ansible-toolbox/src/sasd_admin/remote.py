@@ -300,7 +300,81 @@ def log_operation_spec(operation, unit=None, boot_index=None):
     return LOG_OPERATIONS[operation]
 
 
-def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None):
+# Package provider registry. Values are fixed commands, never caller argv.
+PACKAGE_MANAGER_IDS = {"debian": "apt", "ubuntu": "apt", "rocky": "dnf",
+                       "opensuse-leap": "zypper", "opensuse-tumbleweed": "zypper",
+                       "opensuse": "zypper"}
+PACKAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9+_.-]{0,199}(?::[a-z0-9][a-z0-9-]{0,31})?\Z")
+DPKG_FORMAT = r"${Package}\t${Architecture}\t${Version}\t${db:Status-Status}\n"
+RPM_FORMAT = r"%{NAME}\t%{ARCH}\t%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n"
+
+
+def package_command(*argv):
+    module, arguments = bounded_command(*argv)
+    # Dpkg format includes literal dollar expressions; never expand them.
+    arguments["expand_argument_vars"] = False
+    return module, arguments
+
+
+PACKAGE_LIST = {
+    "apt": package_command("dpkg-query", "-W", "-f=" + DPKG_FORMAT),
+    "dnf": package_command("rpm", "-qa", "--qf", RPM_FORMAT),
+    "zypper": package_command("rpm", "-qa", "--qf", RPM_FORMAT),
+}
+PACKAGE_QUERIES = {
+    "apt": {
+        "updates": package_command("apt-get", "--simulate", "--no-download", "upgrade"),
+        "cache-size": package_command("du", "-sx", "-B1", "--", "/var/cache/apt/archives"),
+        "broken": package_command("dpkg", "--audit"),
+    },
+    "dnf": {
+        "updates": package_command("dnf", "--cacheonly", "--noplugins", "check-update"),
+        "security-updates": package_command("dnf", "--cacheonly", "--noplugins",
+                                             "updateinfo", "--list", "--available", "security"),
+        "cache-size": package_command("du", "-sx", "-B1", "--", "/var/cache/dnf"),
+        "broken": package_command("dnf", "--cacheonly", "--noplugins", "check"),
+        "repositories": package_command("dnf", "--cacheonly", "--noplugins", "repolist", "--all"),
+    },
+    "zypper": {
+        "updates": package_command("zypper", "--non-interactive", "--no-refresh",
+                                    "--no-cd", "list-updates"),
+        "security-updates": package_command("zypper", "--non-interactive", "--no-refresh",
+                                             "--no-cd", "list-patches", "--category", "security"),
+        "cache-size": package_command("du", "-sx", "-B1", "--", "/var/cache/zypp/packages"),
+        "repositories": package_command("zypper", "--non-interactive", "--no-refresh", "repos"),
+    },
+}
+
+
+def package_operation_spec(operation, manager=None, package_name=None):
+    if operation == "package.manager":
+        require(manager is None and package_name is None, "Manager detection takes no arguments.")
+        return package_command("cat", "/etc/os-release")
+    require(manager in PACKAGE_LIST, "Unsupported package provider.")
+    command = operation.split(".", 1)[1]
+    if command in {"info", "installed", "verify"}:
+        require(isinstance(package_name, str) and PACKAGE_NAME.fullmatch(package_name),
+                "Exact package name required; no paths, patterns, versions or options.")
+        require(manager == "apt" or ":" not in package_name, "Architecture suffix is APT-only.")
+    else:
+        require(package_name is None, "Package name is not supported for this operation.")
+    if command in {"list", "info", "installed"}:
+        return PACKAGE_LIST[manager]
+    if command == "verify":
+        if manager == "apt":
+            return package_command("dpkg", "--verify", "--", package_name)
+        return package_command("rpm", "-V", "--noscripts", "--", package_name)
+    require(command in PACKAGE_QUERIES[manager], "Operation not supported by this package provider.")
+    return PACKAGE_QUERIES[manager][command]
+
+
+def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
+                   manager=None, package_name=None):
+    if operation.startswith("package."):
+        require(device is None and unit is None and query_name is None and boot_index is None,
+                "Unrelated arguments not allowed for package query.")
+        return package_operation_spec(operation, manager, package_name)
+    require(manager is None and package_name is None, "Package arguments not supported.")
     if operation.startswith("log."):
         require(device is None and query_name is None, "Device/name not allowed for log query.")
         return log_operation_spec(operation, unit, boot_index)
@@ -325,8 +399,10 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS}[operation]
 
 
-def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None, boot_index=None):
-    module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name, boot_index=boot_index)
+def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
+                  boot_index=None, manager=None, package_name=None):
+    module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
+                                       boot_index=boot_index, manager=manager, package_name=package_name)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:

@@ -167,8 +167,8 @@ def execute(target, command, timeout):
     return outcome
 
 
-def main(argv=None):
-    return run_cli("secctl", "security", DESCRIPTIONS, execute, argv)
+def main(argv=None, *, describe=False):
+    return run_cli("secctl", "security", DESCRIPTIONS, execute, argv, describe=describe)
 
 
 if __name__ == "__main__":

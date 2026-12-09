@@ -154,8 +154,8 @@ def read_input(path):
     return decode(raw)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="Validate or convert backup evidence locally.")
+def main(argv=None, *, describe=False):
+    parser = argparse.ArgumentParser(prog="sasd-backup-evidence", description="Validate or convert backup evidence locally.")
     commands = parser.add_subparsers(dest="command", required=True)
     validation = commands.add_parser("validate")
     validation.add_argument("--file", required=True)
@@ -163,6 +163,8 @@ def main(argv=None):
     conversion.add_argument("--file", required=True)
     conversion.add_argument("--job", required=True)
     conversion.add_argument("--repository-id", required=True)
+    if describe:
+        return "backup-evidence", parser
     args = parser.parse_args(argv)
     try:
         source = read_input(args.file)
@@ -184,4 +186,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-

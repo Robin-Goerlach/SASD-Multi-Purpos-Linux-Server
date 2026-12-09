@@ -89,7 +89,7 @@ def transform(command, result):
         result["note"] = "Observed manager state; an inactive oneshot or disabled unit can be intentional."
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if "service." + command in SERVICE_UNIT_OPERATIONS:
             parser.add_argument("--unit", required=True, metavar="NAME.service")
@@ -101,7 +101,7 @@ def main(argv=None):
             outcome = ansible_probe(target, operation, timeout, unit=args.unit)
             return {**outcome, "unit": args.unit}
         return ansible_probe(target, operation, timeout)
-    return run_cli("svcctl", "service", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("svcctl", "service", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

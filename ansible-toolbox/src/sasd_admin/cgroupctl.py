@@ -157,12 +157,12 @@ def host_sample(raw):
             "rates_per_second":counters,"runnable":second.get("procs_running"),
             "blocked":second.get("procs_blocked")}
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command,parser):
         parser.add_argument("--group",default="/",help="Exact path in visible cgroup hierarchy")
     def probe(target,command,timeout,args):
         return execute(target,command,timeout,args.group)
-    return run_cli("cgroupctl","cgroup",DESCRIPTIONS,probe,argv,configure=configure)
+    return run_cli("cgroupctl","cgroup",DESCRIPTIONS,probe,argv,configure=configure, describe=describe)
 
 if __name__=="__main__":
     sys.exit(main())

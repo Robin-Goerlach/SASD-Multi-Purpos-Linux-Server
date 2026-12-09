@@ -101,8 +101,8 @@ def execute(target, command, timeout):
                       "actual availability, effective configuration or conflict detection.")
     return result
 
-def main(argv=None):
-    return run_cli("dhcpctl", "dhcp", DESCRIPTIONS, execute, argv)
+def main(argv=None, *, describe=False):
+    return run_cli("dhcpctl", "dhcp", DESCRIPTIONS, execute, argv, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

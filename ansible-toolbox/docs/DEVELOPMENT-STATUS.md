@@ -1,4 +1,4 @@
-# Development status — 0.24.0
+# Development status — 0.25.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,8 +6,8 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.23.0: all six CI runs succeeded. 0.24.0 adds eight explicit verification operations.
-24 primary administration CLIs including inventory; 201 individual
+0.24.0: all six CI runs succeeded. 0.25.0 adds local catalog discovery.
+25 primary administration CLIs including inventory and sasdctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
 (24 diagnose, 2 maintain), all originally implemented-unverified. No
@@ -19,13 +19,13 @@ hitlist documents were supplied separately, not found in this branch.
 | IDs | Implementation coverage | Remaining acceptance/work |
 | --- | --- | --- |
 | G01–G10 | inventory core, doctor, profiles, CRUD, groups, recovery/export exist | exact mapping, complete dry-run semantics, target resolution CLI, scope/metadata and security review |
-| G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, machine-readable catalog, output limits, dry-run, real SSH lab |
+| G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, catalog metadata detail, output limits, dry-run, real SSH lab |
 | G19–G29 | broad read-only probes exist | gaps in individual metrics, provider/version handling, actual tmp sizes, distribution tests |
 | G30–G32 | two initial maintenance playbooks exist | approved units, DNF/Zypper cleanup, safety/verification, scratch acceptance |
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
-immediate ad-hoc scope: tool discovery/catalog and consistent output/dry-run contracts, shared
+immediate ad-hoc scope: consistent output/dry-run contracts, shared
 executor hardening and installation/SSH lab. RAID/LVM and resource/cgroup
 coverage are now explicit user priorities. Btrfs and further specialty
 providers remain optional; no filesystem conversion or cgroup configuration. Then freeze
@@ -80,8 +80,9 @@ remain substantial.
 | 0.21 | RAID: /proc/mdstat and selected sysfs array state, members and rebuild counters (implemented; CI passed); no assembly or repair |
 | 0.22 | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed reporting commands, no activation or resize (implemented; CI passed) |
 | 0.23 | cgroup v2 and one-second host sampling (implemented; CI passed); no limits changes |
-| 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI pending at commit) |
-| next | tool catalog, common result contract, executor hardening, documentation and lab acceptance |
+| 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI passed) |
+| 0.25 | local CLI-derived catalog and discovery (implemented; CI pending at commit) |
+| next | common result contract, executor hardening, documentation and lab acceptance |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

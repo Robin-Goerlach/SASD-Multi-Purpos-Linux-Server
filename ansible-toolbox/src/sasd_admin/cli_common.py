@@ -7,12 +7,9 @@ from .inventory import InventoryError, options_parser, resolve_path
 from .remote import RemoteError, select_target
 
 
-def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, configure=None):
+def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, configure=None, *, describe=False):
     """Expose only registered operations; preserve the inventory CLI contract."""
     common = options_parser()
-    options, rest = common.parse_known_args(argv)
-    if options.inventory is not None:
-        options.scope = "explicit"
     parser = argparse.ArgumentParser(prog=program, parents=[common],
                                      allow_abbrev=False,
                                      description="SASD single-host read-only diagnostics")
@@ -25,6 +22,13 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
         sub.add_argument("--timeout", type=int, default=30, metavar="SECONDS")
         if configure is not None:
             configure(name, sub)
+    # Catalog introspection returns the actual declared CLI before any
+    # argument parsing, inventory read, executable lookup or remote probe.
+    if describe:
+        return namespace, parser
+    options, rest = common.parse_known_args(argv)
+    if options.inventory is not None:
+        options.scope = "explicit"
     args = parser.parse_args(rest)
     if not 1 <= args.timeout <= 120:
         parser.error("--timeout must be between 1 and 120 seconds")
@@ -48,5 +52,3 @@ def run_cli(program, namespace, descriptions, probe, argv=None, transform=None, 
     print(json.dumps(result, indent=None if options.format == "json" else 2,
                      ensure_ascii=True))
     return result["exit_code"]
-
-

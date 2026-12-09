@@ -143,13 +143,13 @@ def execute(target, command, timeout, array=None):
         outcome["array"] = array
     return outcome
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command != "list":
             parser.add_argument("--array", metavar="MD-NAME")
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "array", None))
-    return run_cli("raidctl", "raid", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("raidctl", "raid", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

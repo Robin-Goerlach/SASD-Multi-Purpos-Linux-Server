@@ -87,7 +87,7 @@ def execute(target, command, timeout, name=None, server=None, kind=None):
         result["query"] = name
     return result
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command == "lookup":
             parser.add_argument("--name", required=True)
@@ -101,7 +101,7 @@ def main(argv=None):
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "name", None),
                        getattr(args, "server", None), getattr(args, "kind", None))
-    return run_cli("dnsctl", "dns", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("dnsctl", "dns", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

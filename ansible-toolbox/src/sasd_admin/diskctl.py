@@ -109,7 +109,7 @@ def health_result(command, result, data):
         result["note"] = "NVMe log only; no self-test, no guarantee of device health."
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command in {"health", "nvme"}:
             parser.add_argument("--device", required=True, metavar="/dev/DEVICE")
@@ -117,7 +117,7 @@ def main(argv=None):
         if command in {"health", "nvme"}:
             return ansible_probe(target, "disk." + command, timeout, args.device)
         return ansible_probe(target, "disk." + command, timeout)
-    return run_cli("diskctl", "disk", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("diskctl", "disk", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

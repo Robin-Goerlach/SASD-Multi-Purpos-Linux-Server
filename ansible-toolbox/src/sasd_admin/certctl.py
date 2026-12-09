@@ -118,7 +118,7 @@ def transform(command, result):
     result["note"] = "First certificate in selected file; controller clock; no chain, name or live deployment verification."
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command == "tls":
             parser.add_argument("--port", type=int, default=443)
@@ -136,7 +136,7 @@ def main(argv=None):
         outcome = ansible_probe(target, "certificate.inspect", timeout, certificate_path=args.file)
         return {**outcome, "certificate_path": args.file, **(
             {"minimum_days": minimum} if minimum is not None else {})}
-    return run_cli("certctl", "certificate", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("certctl", "certificate", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

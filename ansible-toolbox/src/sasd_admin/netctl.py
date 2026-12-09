@@ -147,7 +147,7 @@ def transform(command, result):
         result["note"] = "Socket snapshot without process arguments; not a remote port scan or reachability test."
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command == "dns":
             parser.add_argument("--name", required=True, metavar="DNS-NAME")
@@ -158,7 +158,7 @@ def main(argv=None):
             outcome = ansible_probe(target, operation, timeout, query_name=args.name)
             return {**outcome, "query_name": args.name}
         return ansible_probe(target, operation, timeout)
-    return run_cli("sasd-netctl", "network", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("sasd-netctl", "network", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

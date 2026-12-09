@@ -94,21 +94,21 @@ def transform(namespace, command, result):
         result["note"] = "Restricted current-boot journal visibility; no matches do not exclude OOM."
 
 
-def main_for(program, namespace, descriptions, argv=None):
+def main_for(program, namespace, descriptions, argv=None, *, describe=False):
     def probe(target, command, timeout):
         return ansible_probe(target, namespace + "." + command, timeout)
     def convert(command, result):
         transform(namespace, command, result)
-    return run_cli(program, namespace, descriptions, probe, argv, convert)
+    return run_cli(program, namespace, descriptions, probe, argv, convert, describe=describe)
 
 
-def cpu_main(argv=None):
-    return main_for("cpuctl", "cpu", CPU, argv)
+def cpu_main(argv=None, *, describe=False):
+    return main_for("cpuctl", "cpu", CPU, argv, describe=describe)
 
 
-def memory_main(argv=None):
-    return main_for("memctl", "memory", MEMORY, argv)
+def memory_main(argv=None, *, describe=False):
+    return main_for("memctl", "memory", MEMORY, argv, describe=describe)
 
 
-def process_main(argv=None):
-    return main_for("procctl", "process", PROCESS, argv)
+def process_main(argv=None, *, describe=False):
+    return main_for("procctl", "process", PROCESS, argv, describe=describe)

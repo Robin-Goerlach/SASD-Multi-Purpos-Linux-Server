@@ -87,7 +87,7 @@ def execute(target, command, timeout, unit=None, binary=None):
         result["binary"] = binary
     return result
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command in {"status", "php-status", "errors"}:
             parser.add_argument("--unit", required=True)
@@ -98,7 +98,7 @@ def main(argv=None):
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "unit", None),
                        getattr(args, "binary", None))
-    return run_cli("webctl", "web", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("webctl", "web", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

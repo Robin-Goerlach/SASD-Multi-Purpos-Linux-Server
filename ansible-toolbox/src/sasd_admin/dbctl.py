@@ -86,7 +86,7 @@ def execute(target, command, timeout, unit=None, engine=None, port=None):
                       perspective="target")
     return result
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command in {"status", "errors"}:
             parser.add_argument("--unit", required=True)
@@ -96,7 +96,7 @@ def main(argv=None):
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "unit", None),
                        getattr(args, "engine", None), getattr(args, "port", None))
-    return run_cli("dbctl", "db", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("dbctl", "db", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

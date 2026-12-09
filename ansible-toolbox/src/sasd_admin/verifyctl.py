@@ -209,7 +209,7 @@ def execute(target, command, timeout, args):
     raise RemoteError("Unknown verification command.")
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command,parser):
         if command in {"tcp","http","https","database"}:
             parser.add_argument("--port",type=int,required=True)
@@ -232,7 +232,7 @@ def main(argv=None):
         elif command=="certificate":
             parser.add_argument("--file",required=True)
             parser.add_argument("--minimum-days",type=int,required=True)
-    return run_cli("verifyctl","verify",DESCRIPTIONS,execute,argv,configure=configure)
+    return run_cli("verifyctl","verify",DESCRIPTIONS,execute,argv,configure=configure, describe=describe)
 
 
 if __name__=="__main__":

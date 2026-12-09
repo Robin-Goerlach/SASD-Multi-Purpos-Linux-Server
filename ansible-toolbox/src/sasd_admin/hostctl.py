@@ -17,11 +17,11 @@ DESCRIPTIONS = {
 }
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def probe(target, command, timeout):
         backend = local_probe if command in LOCAL else ansible_probe
         return backend(target, command, timeout)
-    return run_cli("hostctl", "host", DESCRIPTIONS, probe, argv)
+    return run_cli("hostctl", "host", DESCRIPTIONS, probe, argv, describe=describe)
 
 
 if __name__ == "__main__":

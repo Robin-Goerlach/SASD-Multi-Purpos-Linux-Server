@@ -112,7 +112,7 @@ def execute(target, command, timeout, job_id, max_hours):
     return outcome
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         parser.add_argument("--job", metavar="ID", help="Select one exact published job")
         if command == "verify-age":
@@ -122,7 +122,7 @@ def main(argv=None):
         max_hours = getattr(args, "max_hours", None)
         require(max_hours is None or 1 <= max_hours <= 87600, "Maximum hours must be 1..87600.")
         return execute(target, command, timeout, args.job, max_hours)
-    return run_cli("backupctl", "backup", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("backupctl", "backup", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 
 if __name__ == "__main__":

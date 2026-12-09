@@ -154,7 +154,7 @@ def execute(target, command, timeout, package=None):
     return outcome
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command in PACKAGE_COMMANDS:
             parser.add_argument("--package", required=True, metavar="NAME")
@@ -163,7 +163,7 @@ def main(argv=None):
         if package is not None and not PACKAGE_NAME.fullmatch(package):
             raise RemoteError("Exact package name required.", 3)
         return execute(target, command, timeout, package)
-    return run_cli("pkgctl", "package", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("pkgctl", "package", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

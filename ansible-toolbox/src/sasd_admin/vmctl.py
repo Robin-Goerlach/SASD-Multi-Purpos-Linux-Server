@@ -122,13 +122,13 @@ def execute(target, command, timeout, vm_name=None):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command in VM_DOMAIN_QUERIES:
             parser.add_argument("--vm", required=True, metavar="NAME-OR-UUID")
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "vm", None))
-    return run_cli("vmctl", "vm", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("vmctl", "vm", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 
 if __name__ == "__main__":

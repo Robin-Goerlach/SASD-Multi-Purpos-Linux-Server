@@ -84,7 +84,7 @@ def transform(command, result):
         result["note"] = NOTE + " Native output is retained; usage totals are visibility-limited."
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command == "unit":
             parser.add_argument("--unit", required=True, metavar="NAME.service")
@@ -102,7 +102,7 @@ def main(argv=None):
             kwargs["boot_index"] = boot_index
         result = ansible_probe(target, operation, timeout, **kwargs)
         return {**result, **kwargs}
-    return run_cli("logctl", "log", DESCRIPTIONS, probe, argv, transform, configure)
+    return run_cli("logctl", "log", DESCRIPTIONS, probe, argv, transform, configure, describe=describe)
 
 
 if __name__ == "__main__":

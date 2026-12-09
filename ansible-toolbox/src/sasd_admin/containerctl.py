@@ -125,7 +125,7 @@ def execute(target, command, timeout, engine=None, container_id=None):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, describe=False):
     def configure(command, parser):
         if command != "provider":
             parser.add_argument("--engine", choices=ENGINES, required=True)
@@ -134,7 +134,7 @@ def main(argv=None):
     def probe(target, command, timeout, args):
         return execute(target, command, timeout, getattr(args, "engine", None),
                        getattr(args, "container", None))
-    return run_cli("containerctl", "container", DESCRIPTIONS, probe, argv, configure=configure)
+    return run_cli("containerctl", "container", DESCRIPTIONS, probe, argv, configure=configure, describe=describe)
 
 
 if __name__ == "__main__":

@@ -171,8 +171,8 @@ def execute(target, command, timeout):
     return result
 
 
-def main(argv=None):
-    return run_cli("hwctl", "hardware", DESCRIPTIONS, execute, argv)
+def main(argv=None, *, describe=False):
+    return run_cli("hwctl", "hardware", DESCRIPTIONS, execute, argv, describe=describe)
 
 
 if __name__ == "__main__":

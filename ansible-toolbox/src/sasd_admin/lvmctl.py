@@ -146,8 +146,8 @@ def execute(target, command, timeout):
                        "Missing values remain null. Live percentages depend on active device-mapper targets.")
     return outcome
 
-def main(argv=None):
-    return run_cli("lvmctl","lvm",DESCRIPTIONS,execute,argv)
+def main(argv=None, *, describe=False):
+    return run_cli("lvmctl","lvm",DESCRIPTIONS,execute,argv, describe=describe)
 
 if __name__ == "__main__":
     sys.exit(main())

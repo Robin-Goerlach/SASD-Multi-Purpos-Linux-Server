@@ -445,8 +445,45 @@ HARDWARE_OPERATIONS = {
 HARDWARE_OPERATIONS["hardware.virtualization"] = OPERATIONS["facts"]
 
 
+# Local libvirt connection on the selected Ansible target only.
+VM_URI = "qemu:///system"
+VM_QUERIES = {
+    "list": ("list", "--all", "--name"),
+    "provider": ("version",),
+    "networks": ("net-list", "--all"),
+    "pools": ("pool-list", "--all"),
+}
+VM_DOMAIN_QUERIES = {
+    "status": ("domstate", "--reason"),
+    "resources": ("dominfo",),
+    "cpu": ("domstats", "--raw", "--cpu-total", "--vcpu"),
+    "memory": ("dommemstat",),
+    "storage": ("domblklist", "--details"),
+    "snapshots": ("snapshot-list", "--name"),
+}
+VM_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
+
+
+def vm_operation_spec(operation, vm_name=None):
+    command = operation.removeprefix("vm.")
+    if command in VM_DOMAIN_QUERIES:
+        require(isinstance(vm_name, str) and VM_NAME.fullmatch(vm_name)
+                and not vm_name.isdecimal(),
+                "Exact VM name or UUID required; numeric runtime IDs and patterns are unsupported.")
+        arguments = (*VM_DOMAIN_QUERIES[command], vm_name)
+    else:
+        require(command in VM_QUERIES and vm_name is None, "Invalid VM operation or unrelated VM name.")
+        arguments = VM_QUERIES[command]
+    return bounded_command("virsh", "--readonly", "--connect", VM_URI, *arguments)
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
-                   manager=None, package_name=None, certificate_path=None):
+                   manager=None, package_name=None, certificate_path=None, vm_name=None):
+    if operation.startswith("vm."):
+        require(all(value is None for value in (device, unit, query_name, boot_index,
+                manager, package_name, certificate_path)), "Unrelated VM query arguments.")
+        return vm_operation_spec(operation, vm_name)
+    require(vm_name is None, "VM name not supported for this operation.")
     if operation.startswith("certificate."):
         require(all(value is None for value in (device, unit, query_name, boot_index,
                                                 manager, package_name)), "Unrelated certificate arguments.")
@@ -483,10 +520,10 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
-                  boot_index=None, manager=None, package_name=None, certificate_path=None):
+                  boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None):
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
-                                       certificate_path=certificate_path)
+                                       certificate_path=certificate_path, vm_name=vm_name)
     ansible = executable("ansible")
     executable("ssh")
     with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
@@ -560,6 +597,7 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 
 

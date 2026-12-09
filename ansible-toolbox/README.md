@@ -67,3 +67,15 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Hardware tools](docs/HWCTL.md) add hwctl for Linux sysfs observations and optional Raspberry Pi firmware flags. No hardware control or new runtime library.
 
+
+[VM tools](docs/VMCTL.md) add vmctl for read-only KVM/libvirt diagnostics through native Ansible ad-hoc calls. No VM changes.
+
+## Development stages and scope
+
+1. Inventory management and shared execution core (implemented; deployment acceptance pending).
+2. Ansible ad-hoc script package (current development stage): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
+3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. Existing 26 playbooks remain in place; no orchestration or automatic decision logic.
+
+The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
+

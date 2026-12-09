@@ -25,6 +25,8 @@ mkdir "$HOME"
 "$tmp/venv/bin/backupctl" --version
 "$tmp/venv/bin/secctl" --version
 "$tmp/venv/bin/hwctl" --version
+"$tmp/venv/bin/vmctl" --version
+"$tmp/venv/bin/sasd-vmctl" --help >/dev/null
 "$tmp/venv/bin/sasd-hwctl" --help >/dev/null
 "$tmp/venv/bin/sasd-secctl" --help >/dev/null
 "$tmp/venv/bin/sasd-backupctl" --help >/dev/null
@@ -69,7 +71,10 @@ test ! -e "$tmp/venv/bin/secctl"
 test ! -e "$tmp/venv/bin/sasd-secctl"
 test ! -e "$tmp/venv/bin/hwctl"
 test ! -e "$tmp/venv/bin/sasd-hwctl"
+test ! -e "$tmp/venv/bin/vmctl"
+test ! -e "$tmp/venv/bin/sasd-vmctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"
+
 
 
 

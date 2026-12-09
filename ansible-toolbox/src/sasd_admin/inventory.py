@@ -15,7 +15,9 @@ import yaml
 
 from . import __version__
 
-MARKER = "# Managed by SASD inventory v1\n"
+LEGACY_MARKER = "# Managed by SASD inventory v1\n"
+MARKER = "# Managed by SASD inventory v2\n"
+DISABLED_PREFIX = "# SASD inactive: "
 MAX_SIZE = 1024 * 1024
 HOST_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,252}\Z")
 GROUP_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}\Z")
@@ -115,9 +117,59 @@ def parse(raw):
         raise InventoryError("Invalid or unsupported YAML.") from exc
     return validate(data)
 
-def serialize(root):
+def managed(raw):
+    return raw.startswith((MARKER.encode(), LEGACY_MARKER.encode()))
+
+def unique_json(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate inactive metadata key.")
+        result[key] = value
+    return result
+
+def validate_document(root, inactive):
     validate({"all": root})
-    raw = (MARKER + yaml.safe_dump({"all": root}, sort_keys=True,
+    require(isinstance(inactive, dict), "Invalid inactive host metadata.")
+    combined = {"hosts": dict(root["hosts"]), "children": {
+        name: {"hosts": dict(group["hosts"])}
+        for name, group in root["children"].items()}}
+    for name, record in inactive.items():
+        valid_name(name)
+        require(name not in combined["hosts"] and name not in combined["children"],
+                f"Inactive host name collision: {name}")
+        require(isinstance(record, dict) and set(record) == {"variables", "groups"},
+                f"Invalid inactive record: {name}")
+        groups = record["groups"]
+        require(isinstance(groups, list) and all(isinstance(g, str) for g in groups)
+                and len(groups) == len(set(groups)), f"Invalid inactive groups: {name}")
+        combined["hosts"][name] = record["variables"]
+        for group in groups:
+            require(group in combined["children"], f"Missing inactive group: {group}")
+            combined["children"][group]["hosts"][name] = None
+    validate({"all": combined})
+
+def parse_document(raw):
+    root = parse(raw)
+    inactive = {}
+    if raw.startswith(MARKER.encode()):
+        lines = raw.decode("utf-8").splitlines()
+        require(len(lines) > 1 and lines[1].startswith(DISABLED_PREFIX),
+                "Missing inactive metadata; refusing to lose saved hosts.")
+        try:
+            inactive = json.loads(lines[1][len(DISABLED_PREFIX):],
+                                  object_pairs_hook=unique_json)
+        except (ValueError, RecursionError) as exc:
+            raise InventoryError("Invalid inactive metadata.") from exc
+    validate_document(root, inactive)
+    return root, inactive
+
+def serialize(root, inactive=None):
+    if inactive is None:
+        inactive = {}
+    validate_document(root, inactive)
+    metadata = DISABLED_PREFIX + json.dumps(inactive, sort_keys=True,
+                                             ensure_ascii=True) + "\n"
+    raw = (MARKER + metadata + yaml.safe_dump({"all": root}, sort_keys=True,
                                   allow_unicode=True)).encode("utf-8")
     require(len(raw) <= MAX_SIZE, "Inventory exceeds 1 MiB limit.")
     return raw
@@ -151,6 +203,7 @@ class AnsibleProvider:
     def __init__(self, path):
         self.path = path
         self.backup_path = path.with_name("." + path.name + ".previous")
+        self.snapshot_path = path.with_name("." + path.name + ".snapshot")
 
     @contextlib.contextmanager
     def lock(self):
@@ -168,7 +221,11 @@ class AnsibleProvider:
 
     def read(self):
         raw, _ = read_regular(self.path)
-        return parse(raw)
+        return parse_document(raw)[0]
+
+    def read_document(self):
+        raw, _ = read_regular(self.path)
+        return parse_document(raw)
 
     def init(self):
         self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
@@ -176,24 +233,68 @@ class AnsibleProvider:
             require(not os.path.lexists(self.path), "Inventory already exists.")
             atomic_write(self.path, serialize({"hosts": {}, "children": {}}))
 
+    def writable(self):
+        raw, info = read_regular(self.path)
+        require(managed(raw), "Refusing to edit unmanaged inventory.")
+        require(info.st_uid == os.geteuid(),
+                "Only the inventory owner may edit in this version.")
+        require(not (stat.S_IMODE(info.st_mode) & 0o022),
+                "Refusing inventory writable by group or others.")
+        parse_document(raw)
+        return raw, info
+
     def change(self, operation):
         with self.lock():
-            raw, info = read_regular(self.path)
-            require(raw.startswith(MARKER.encode()), "Refusing to edit unmanaged inventory.")
-            require(info.st_uid == os.geteuid(),
-                    "Only the inventory owner may edit in this version.")
-            root = parse(raw)
-            operation(root)
-            updated = serialize(root)
+            raw, info = self.writable()
+            root, inactive = parse_document(raw)
+            operation(root, inactive)
+            updated = serialize(root, inactive)
             if raw != updated:
                 atomic_write(self.backup_path, raw)
                 atomic_write(self.path, updated, stat.S_IMODE(info.st_mode),
                              (info.st_uid, info.st_gid))
             return raw != updated
 
+    def backup(self, replace):
+        with self.lock():
+            raw, _ = self.writable()
+            require(replace or not os.path.lexists(self.snapshot_path),
+                    "Snapshot exists; use --replace to replace it.")
+            atomic_write(self.snapshot_path, raw)
+        return {"snapshot": str(self.snapshot_path), "changed": True}
+
+    def restore(self, apply):
+        with self.lock():
+            raw, info = self.writable()
+            saved, _ = read_regular(self.snapshot_path)
+            require(managed(saved), "Snapshot is not a managed inventory.")
+            root, inactive = parse_document(saved)
+            updated = serialize(root, inactive)
+            changed = raw != updated
+            if apply and changed:
+                atomic_write(self.backup_path, raw)
+                atomic_write(self.path, updated, stat.S_IMODE(info.st_mode),
+                             (info.st_uid, info.st_gid))
+        return {"snapshot": str(self.snapshot_path), "applied": apply,
+                "changed": apply and changed, "would_change": changed,
+                "hosts": len(root["hosts"]), "inactive": len(inactive)}
+
+    def permissions(self):
+        _, info = read_regular(self.path)
+        mode = stat.S_IMODE(info.st_mode)
+        parent = self.path.parent.stat()
+        return {"owner_uid": info.st_uid, "group_gid": info.st_gid,
+                "mode": oct(mode), "parent_mode": oct(stat.S_IMODE(parent.st_mode)),
+                "owner_is_current_user": info.st_uid == os.geteuid(),
+                "group_or_world_writable": bool(mode & 0o022),
+                "world_readable": bool(mode & 0o004),
+                "parent_group_or_world_writable": bool(parent.st_mode & 0o022),
+                "note": "Informational POSIX mode check; not an ACL or path trust audit."}
+
     def capabilities(self):
         return {"static_yaml": True, "dynamic": False, "remote": False,
-                "managed_write": True, "flat_groups": True}
+                "managed_write": True, "flat_groups": True,
+                "inactive_hosts": True, "snapshot_restore": True}
 
 def resolve_path(options):
     scope = options.scope or "home"
@@ -233,12 +334,22 @@ def command_parser(common):
                                      description="SASD static Ansible inventory manager")
     parser.add_argument("-V", "--version", action="version", version=__version__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "list", "validate", "path", "summary", "capabilities"):
+    for name in ("init", "validate", "path", "summary", "capabilities", "permissions"):
         commands.add_parser(name, allow_abbrev=False)
-    for name in ("show", "search", "remove"):
+    listing = commands.add_parser("list", allow_abbrev=False)
+    listing.add_argument("--all", action="store_true", help="Include inactive hosts")
+    backup = commands.add_parser("backup", allow_abbrev=False)
+    backup.add_argument("--replace", action="store_true")
+    restore = commands.add_parser("restore", allow_abbrev=False)
+    restore.add_argument("--apply", action="store_true")
+    comparison = commands.add_parser("compare", allow_abbrev=False)
+    comparison.add_argument("--against", required=True, metavar="PATH")
+    export = commands.add_parser("export", allow_abbrev=False)
+    export.add_argument("--type", choices=["yaml", "json"], default="yaml")
+    for name in ("show", "search", "remove", "disable", "enable"):
         sub = commands.add_parser(name, allow_abbrev=False)
         sub.add_argument("name")
-        if name == "remove":
+        if name in {"remove", "disable", "enable"}:
             sub.add_argument("--apply", action="store_true")
     for name in ("add", "edit"):
         sub = commands.add_parser(name, allow_abbrev=False)
@@ -271,19 +382,45 @@ def execute(args, provider):
     if command == "init":
         provider.init()
         return {"changed": True, "path": str(provider.path)}
+    if command == "permissions":
+        return provider.permissions()
+    if command == "backup":
+        return provider.backup(args.replace)
+    if command == "restore":
+        return provider.restore(args.apply)
+    if command in {"disable", "enable"}:
+        name = valid_name(args.name)
+        require(args.apply, f"{command} requires --apply.")
+        def operation(root, inactive):
+            if command == "disable":
+                require(name in root["hosts"], f"Unknown active host: {name}")
+                groups = group_names(root, name)
+                inactive[name] = {"variables": root["hosts"].pop(name), "groups": groups}
+                for group in groups:
+                    del root["children"][group]["hosts"][name]
+            else:
+                require(name in inactive, f"Unknown inactive host: {name}")
+                record = inactive.pop(name)
+                root["hosts"][name] = record["variables"]
+                for group in record["groups"]:
+                    root["children"][group]["hosts"][name] = None
+        return {"changed": provider.change(operation), "host": name, "active": command == "enable"}
     if command in {"add", "edit", "remove"}:
         name = valid_name(args.name)
-        def operation(root):
+        def operation(root, inactive):
             hosts = root["hosts"]
             if command == "add":
-                require(name not in hosts and name not in root["children"],
+                require(name not in hosts and name not in root["children"] and name not in inactive,
                         f"Name already exists: {name}")
                 hosts[name] = {}
             else:
-                require(name in hosts, f"Unknown host: {name}")
+                require(name in hosts or name in inactive, f"Unknown host: {name}")
             if command == "remove":
                 require(args.apply, "Removal requires --apply.")
-                del hosts[name]
+                if name in inactive:
+                    del inactive[name]
+                else:
+                    del hosts[name]
                 for group in root["children"].values():
                     group["hosts"].pop(name, None)
             else:
@@ -291,15 +428,16 @@ def execute(args, provider):
                                   ("user", "ansible_user"), ("port", "ansible_port")]:
                     value = getattr(args, attr)
                     if value is not None:
-                        hosts[name][key] = value
+                        variables = hosts[name] if name in hosts else inactive[name]["variables"]
+                        variables[key] = value
         return {"changed": provider.change(operation), "host": name}
     if command == "group" and args.group_command in {"add", "remove", "assign", "unassign"}:
         action = args.group_command
         name = valid_name(args.name, group=True)
-        def operation(root):
+        def operation(root, inactive):
             groups = root["children"]
             if action == "add":
-                require(name not in groups and name not in root["hosts"],
+                require(name not in groups and name not in root["hosts"] and name not in inactive,
                         f"Name already exists: {name}")
                 groups[name] = {"hosts": {}}
             else:
@@ -307,37 +445,74 @@ def execute(args, provider):
                 if action == "remove":
                     require(args.apply, "Group removal requires --apply.")
                     del groups[name]
+                    for record in inactive.values():
+                        if name in record["groups"]:
+                            record["groups"].remove(name)
                 else:
-                    require(args.host in root["hosts"], f"Unknown host: {args.host}")
-                    members = groups[name]["hosts"]
-                    if action == "assign":
-                        members[args.host] = None
+                    require(args.host in root["hosts"] or args.host in inactive,
+                            f"Unknown host: {args.host}")
+                    if args.host in inactive:
+                        memberships = inactive[args.host]["groups"]
+                        if action == "assign" and name not in memberships:
+                            memberships.append(name)
+                            memberships.sort()
+                        elif action == "unassign" and name in memberships:
+                            memberships.remove(name)
                     else:
-                        members.pop(args.host, None)
+                        members = groups[name]["hosts"]
+                        if action == "assign":
+                            members[args.host] = None
+                        else:
+                            members.pop(args.host, None)
         return {"changed": provider.change(operation), "group": name}
-    root = provider.read()
+    root, inactive = provider.read_document()
     hosts, groups = root["hosts"], root["children"]
     if command == "list":
-        return {"hosts": sorted(hosts)}
+        return {"hosts": sorted(set(hosts) | set(inactive) if args.all else hosts),
+                "inactive": sorted(inactive) if args.all else []}
     if command == "show":
-        require(args.name in hosts, f"Unknown host: {args.name}")
-        return {"host": args.name, "variables": hosts[args.name],
-                "groups": group_names(root, args.name)}
+        require(args.name in hosts or args.name in inactive, f"Unknown host: {args.name}")
+        record = inactive.get(args.name)
+        return {"host": args.name, "active": record is None,
+                "variables": hosts[args.name] if record is None else record["variables"],
+                "groups": group_names(root, args.name) if record is None else record["groups"]}
+    if command == "export":
+        return {"all": root}
+    if command == "compare":
+        other = Path(args.against).expanduser().absolute()
+        if other.is_dir():
+            other = other / "hosts.yml"
+        other_root, other_inactive = AnsibleProvider(other).read_document()
+        def records(r, disabled):
+            return {**{name: {"active": True, "variables": variables,
+                               "groups": group_names(r, name)}
+                       for name, variables in r["hosts"].items()},
+                    **{name: {"active": False, **record}
+                       for name, record in disabled.items()}}
+        left, right = records(root, inactive), records(other_root, other_inactive)
+        return {"only_here": sorted(left.keys() - right.keys()),
+                "only_there": sorted(right.keys() - left.keys()),
+                "different": sorted(n for n in left.keys() & right.keys()
+                                    if left[n] != right[n]),
+                "groups_only_here": sorted(groups.keys() - other_root["children"].keys()),
+                "groups_only_there": sorted(other_root["children"].keys() - groups.keys())}
     if command == "search":
         needle = args.name.casefold()
-        return {"hosts": sorted(n for n, v in hosts.items()
+        all_hosts = {**hosts, **{n: r["variables"] for n, r in inactive.items()}}
+        return {"hosts": sorted(n for n, v in all_hosts.items()
                                 if needle in n.casefold() or
                                 needle in v.get("ansible_host", "").casefold())}
     if command == "validate":
-        return {"valid": True, "hosts": len(hosts), "groups": len(groups)}
+        return {"valid": True, "hosts": len(hosts), "inactive": len(inactive), "groups": len(groups)}
     if command == "summary":
-        return {"hosts": len(hosts), "groups": len(groups),
+        return {"hosts": len(hosts), "inactive": len(inactive), "groups": len(groups),
                 "ungrouped": sum(not group_names(root, h) for h in hosts)}
     if command == "group":
         if args.group_command == "list":
             return {"groups": sorted(groups)}
         require(args.name in groups, f"Unknown group: {args.name}")
-        return {"group": args.name, "hosts": sorted(groups[args.name]["hosts"])}
+        return {"group": args.name, "hosts": sorted(groups[args.name]["hosts"]),
+                "inactive": sorted(n for n, r in inactive.items() if args.name in r["groups"])}
     raise InventoryError("Unsupported operation.")
 
 def main(argv=None):
@@ -356,7 +531,12 @@ def main(argv=None):
         else:
             print(f"inventory: {exc}", file=sys.stderr)
         return 3
-    if options.format == "json":
+    if args.command == "export":
+        if args.type == "json" or options.format == "json":
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            print(yaml.safe_dump(result, sort_keys=True).rstrip())
+    elif options.format == "json":
         print(json.dumps({"schema_version": 1, "status": "ok",
                           "provider": "ansible", "path": str(provider.path),
                           "data": result}, ensure_ascii=False))

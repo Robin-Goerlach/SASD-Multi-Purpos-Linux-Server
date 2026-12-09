@@ -1,4 +1,4 @@
-# inventory 0.1.0 – first foundation increment
+# inventory 0.2.0 – lifecycle and recovery
 
 Local-only inventory tool; no SSH connection, no monitoring system, no third-party
 inventory backend. The only runtime dependency besides Python on Linux is PyYAML
@@ -63,8 +63,7 @@ atomic replacement; the previous contents are saved to a hidden .previous file
 (mode 0600). Existing file permissions and ownership are preserved. Use trusted
 directories, not attacker-writable paths. No automatic sudo; shared global
 write access and permission provisioning require a separate design. External
-editors not honoring the lock must not edit concurrently. No automatic restore
-yet; preserve .previous and use it only after reviewing it. The tool does not
+editors not honoring the lock must not edit concurrently. The .previous file remains a one-step recovery copy; explicit backup/restore uses a separate .snapshot. The tool does not
 claim to preserve YAML comments/formatting in managed files.
 
 Optional install in an isolated Python venv using pip install . from
@@ -74,9 +73,7 @@ Check command -v inventory before installation to avoid name conflicts.
 ## Sequence after this increment
 
 1. Confirm CI and run inventory acceptance tests on Debian Bookworm.
-2. Add verified backup/restore, safe disable/enable semantics, profile config,
-   inventory permissions checks and a supported import workflow. Do not equate
-   disabled with hidden from native Ansible until the contract is implemented.
+2. Finish profile config, safe import workflow and shared inventory permission design.
 3. Build common remote executor, target resolution, doctor and structured output;
    then host connectivity and read-only ad-hoc commands.
 4. Reuse existing 26 playbooks, finish functional lab tests, then continue the
@@ -84,3 +81,33 @@ Check command -v inventory before installation to avoid name conflicts.
 5. Consider OpenSSH as a separate optional provider only after a concrete need;
    Checkmk/Zabbix/provider sync are not in the current development scope.
 
+
+
+## Lifecycle and recovery (0.2.0)
+
+- inventory disable NAME -g --apply: remove the host from active YAML and retain
+  its variables and group memberships as JSON in a single ignored YAML comment.
+- inventory enable NAME -g --apply: restore the host and current saved groups.
+- inventory list --all: include inactive hosts; normal list is active only.
+  show indicates active status; search includes both. Group deletion also
+  removes saved memberships; edit/assign/unassign/remove work on inactive hosts.
+- inventory backup: create a private hidden .snapshot adjacent to hosts.yml.
+  --replace explicitly replaces it. This is a local snapshot, not off-host backup.
+- inventory restore: preview; add --apply to restore. The current contents are
+  saved in .previous before replacement. The snapshot is never consumed.
+- inventory compare --against PATH: compare names, variables, memberships and
+  active status with another supported inventory file/directory, no changes.
+- inventory export --type yaml (or json): emit active native inventory only to
+  stdout; this is not a backup. Inactive hosts are intentionally excluded.
+- inventory permissions: report file/parent mode and ownership indicators;
+  does not audit ACLs, symlink ancestors or all trust conditions.
+
+The v2 format uses one atomic file for active and inactive state. Old managed v1
+files migrate on mutation; older CLI versions must not write v2 files. Native
+Ansible ignores the metadata comment. This excludes the host from this file,
+not from any other inventory sources or already running jobs. This is not a
+network isolation or authorization boundary. Do not round-trip the managed file
+through other YAML editors: removing comments destroys inactive data. Use the
+snapshot for preserving complete state. Keep backups private. Do not pass an
+inventory directory containing other active sources if exclusion is required;
+use the explicit hosts.yml. Only trusted owner-controlled paths are supported.

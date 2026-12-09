@@ -106,6 +106,92 @@ class InventoryCLI(unittest.TestCase):
         self.assertEqual(data["sasd_targets"]["hosts"], ["node01"])
         self.assertEqual(data["_meta"]["hostvars"]["node01"]["ansible_host"], "192.0.2.1")
 
+
+    def test_inactive_lifecycle(self):
+        self.init()
+        self.run_cli("add", "node01", "--address", "192.0.2.10")
+        self.run_cli("group", "add", "sasd_targets")
+        self.run_cli("group", "assign", "node01", "sasd_targets")
+        self.run_cli("disable", "node01", expected=3)
+        self.run_cli("disable", "node01", "--apply")
+        self.assertEqual(self.run_cli("list"), "")
+        self.assertEqual(self.run_cli("list", "--all"), "node01")
+        result = json.loads(self.run_cli("show", "node01", "--format", "json"))["data"]
+        self.assertFalse(result["active"])
+        self.assertEqual(result["groups"], ["sasd_targets"])
+        self.run_cli("add", "node01", expected=3)
+        self.run_cli("edit", "node01", "--port", "2222")
+        if shutil.which("ansible-inventory"):
+            raw = subprocess.run(["ansible-inventory", "-i", str(self.path), "--list"],
+                                 cwd=self.directory, capture_output=True, text=True,
+                                 timeout=30, check=True)
+            data = json.loads(raw.stdout)
+            self.assertNotIn("node01", data["_meta"]["hostvars"])
+            self.assertNotIn("node01", data.get("sasd_targets", {}).get("hosts", []))
+        self.run_cli("enable", "node01", "--apply")
+        self.assertEqual(self.run_cli("list"), "node01")
+        result = json.loads(self.run_cli("show", "node01", "--format", "json"))["data"]
+        self.assertTrue(result["active"])
+        self.assertEqual(result["variables"]["ansible_port"], 2222)
+        self.assertEqual(result["groups"], ["sasd_targets"])
+
+    def test_snapshot_restore_compare_export(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("backup")
+        self.run_cli("backup", expected=3)
+        self.run_cli("add", "node02")
+        before = self.path.read_bytes()
+        preview = json.loads(self.run_cli("restore", "--format", "json"))["data"]
+        self.assertTrue(preview["would_change"])
+        self.assertFalse(preview["changed"])
+        self.assertEqual(self.path.read_bytes(), before)
+        snapshot = self.directory / ".hosts.yml.snapshot"
+        comparison = json.loads(self.run_cli("compare", "--against", str(snapshot),
+                                            "--format", "json"))["data"]
+        self.assertEqual(comparison["only_here"], ["node02"])
+        self.run_cli("restore", "--apply")
+        self.assertEqual(self.run_cli("list"), "node01")
+        self.assertEqual((self.directory / ".hosts.yml.previous").read_bytes(), before)
+        export = json.loads(self.run_cli("export", "--type", "json"))
+        self.assertEqual(list(export["all"]["hosts"]), ["node01"])
+        self.run_cli("disable", "node01", "--apply")
+        export = json.loads(self.run_cli("export", "--type", "json"))
+        self.assertEqual(export["all"]["hosts"], {})
+        self.run_cli("permissions")
+        self.run_cli("backup", "--replace")
+        self.run_cli("enable", "node01", "--apply")
+        self.run_cli("restore", "--apply")
+        self.assertEqual(self.run_cli("list"), "")
+        self.assertEqual(self.run_cli("list", "--all"), "node01")
+
+    def test_legacy_migration_and_inactive_metadata_error(self):
+        self.path.write_text("# Managed by SASD inventory v1\nall:\n  hosts: {}\n  children: {}\n")
+        self.run_cli("add", "node01")
+        self.assertTrue(self.path.read_text().startswith("# Managed by SASD inventory v2\n"))
+        self.path.write_text("# Managed by SASD inventory v2\nall:\n  hosts: {}\n  children: {}\n")
+        before = self.path.read_bytes()
+        self.run_cli("validate", expected=3)
+        self.run_cli("add", "node01", expected=3)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_inactive_group_changes_and_remove(self):
+        self.init()
+        self.run_cli("add", "node01")
+        self.run_cli("group", "add", "old")
+        self.run_cli("group", "assign", "node01", "old")
+        self.run_cli("disable", "node01", "--apply")
+        self.run_cli("group", "remove", "old", "--apply")
+        self.run_cli("group", "add", "new")
+        self.run_cli("group", "assign", "node01", "new")
+        self.run_cli("enable", "node01", "--apply")
+        result = json.loads(self.run_cli("show", "node01", "--format", "json"))["data"]
+        self.assertEqual(result["groups"], ["new"])
+        self.run_cli("disable", "node01", "--apply")
+        self.run_cli("remove", "node01", "--apply")
+        self.assertEqual(self.run_cli("list", "--all"), "")
+
+
 if __name__ == "__main__":
     unittest.main()
 

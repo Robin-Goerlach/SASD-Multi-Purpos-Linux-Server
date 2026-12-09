@@ -61,3 +61,6 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 
 [Backup tools](docs/BACKUPCTL.md) add backupctl and local evidence validation/Restic report conversion. No repository access or live restore; requires a separately published status report.
 
+
+[Security tools](docs/SECCTL.md) add secctl for local account/group hints, SSH metadata, login observations, known security units, current hardening settings and reused firewall/package queries. No remediation or integrity baseline updates.
+

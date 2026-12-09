@@ -1,0 +1,36 @@
+.TH SECCTL 1 "December 2026" "SASD 0.14.0" "User Commands"
+.SH NAME
+secctl \- single-host read-only security diagnostics
+.SH SYNOPSIS
+.B secctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B users, privileged-users, sudo-status
+Local accounts and group hints, not effective sudo or NSS policy.
+.TP
+.B login-history, failed-logins
+Bounded visible login records and matching SSH journal messages.
+.TP
+.B ssh-status, ssh-keys
+Default sshd settings or current account public key fingerprints.
+No private key output or effective authorization verdict.
+.TP
+.B integrity, security-services, hardening
+Known timers/services or current selected sysctl settings.
+.TP
+.B firewall, updates
+Reuse nftables and cached security-update queries.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+One active host, no escalation, scanner execution, baseline reset or
+configuration changes. Observations are incomplete and may be sensitive.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), sshd (8), sysctl (8)
+

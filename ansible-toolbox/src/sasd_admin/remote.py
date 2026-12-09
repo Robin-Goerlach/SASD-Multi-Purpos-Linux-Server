@@ -414,6 +414,27 @@ BACKUP_OPERATIONS = {
 }
 
 
+from .security_probes import ACCOUNT_PROBE, SSH_CONFIG_PROBE, SSH_KEYS_PROBE, HARDENING_KEYS
+
+SECURITY_OPERATIONS = {
+    "security.accounts": bounded_command("python3", "-I", "-c", ACCOUNT_PROBE),
+    "security.ssh-status": bounded_command("python3", "-I", "-c", SSH_CONFIG_PROBE),
+    "security.ssh-keys": bounded_command("python3", "-I", "-c", SSH_KEYS_PROBE),
+    "security.login-history": bounded_command("last", "-w", "-n", "50"),
+    "security.failed-logins": journal_messages(
+        "--boot=0", "--unit=ssh.service", "--unit=sshd.service",
+        "--unit=sasd-sshd.service",
+        "--grep=Failed password|Failed publickey|Invalid user|authentication failure"),
+    "security.integrity": bounded_command("systemctl", "--no-pager", "--full",
+        "list-timers", "--all", "--", "sasd-integrity.timer", "aidecheck.timer", "aide.timer"),
+    "security.security-services": bounded_command("systemctl", "--no-pager", "--plain",
+        "--full", "list-units", "--type=service", "--all", "--",
+        "apparmor.service", "auditd.service", "fail2ban.service", "nftables.service",
+        "firewalld.service", "sasd-integrity.service", "sasd-health.service"),
+    "security.hardening": bounded_command("sysctl", *HARDENING_KEYS),
+}
+
+
 def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_index=None,
                    manager=None, package_name=None, certificate_path=None):
     if operation.startswith("certificate."):
@@ -447,7 +468,8 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
-            **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS}[operation]
+            **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
+            **SECURITY_OPERATIONS}[operation]
 
 
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
@@ -528,5 +550,6 @@ def local_probe(target, operation, timeout):
         raise RemoteError("Unknown local operation.")
     return {"status": "ok", "exit_code": 0, "backend_rc": outcome["rc"],
             "duration_ms": outcome["duration_ms"], "data": data}
+
 
 

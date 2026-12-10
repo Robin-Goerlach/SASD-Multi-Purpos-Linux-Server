@@ -8,6 +8,7 @@ import os
 import re
 import stat
 from datetime import datetime, timezone
+import time
 from . import apt_target as target
 
 APPLY_ENABLED = False
@@ -93,7 +94,8 @@ def execute_plan(directory, root_dev, entries, constraints, guard):
         guard()
         after=available(directory)
         result.update(after_available_bytes=after,condition_met=after>=high)
-        result["status"]=("condition_observed" if after>=high else
+        result["status"]=("not_needed" if after>=high and not result["attempted_count"] else
+                          "condition_observed" if after>=high else
                           "no_improvement" if after<=before else "insufficient_improvement")
     except (target.Blocked,OSError,ValueError,TimeoutError):
         # Even if the syscall returned an error, a partially completed
@@ -133,6 +135,7 @@ def candidate(controller_constraints, caller):
                        and not data["unexpected_entries"],"unsafe_cache_layout")
         return data
 
+    deadline=time.monotonic()+30
     safe_observation()
     target.require(target.locking_enabled(),"native_locking_disabled_or_unknown")
     with target.native_locks():
@@ -143,6 +146,12 @@ def candidate(controller_constraints, caller):
             identity=(cached.st_dev,cached.st_ino)
             target.require(cached.st_dev==root.st_dev,"cache_mount_changed")
             def guard():
+                target.require(time.monotonic()<deadline,"cleanup_deadline")
+                with open("/proc/self/mountinfo","rb") as stream:
+                    mountinfo=stream.read(target.MAX_MOUNTINFO+1)
+                target.require(len(mountinfo)<=target.MAX_MOUNTINFO,"mountinfo_oversized")
+                fs,same,writable=target.mount_evidence(mountinfo.decode("ascii"))
+                target.require(fs==data["root_filesystem"] and same and writable,"cache_mount_changed")
                 current=os.stat(target.CACHE,follow_symlinks=False)
                 current_root=os.stat("/")
                 target.require((current.st_dev,current.st_ino)==identity

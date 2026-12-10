@@ -114,3 +114,5 @@ Version 0.31.1 adds the standalone check-only [APT target helper](docs/APT-TARGE
 Version 0.31.2 requires a controller maintenance policy schema 2 with an independently confirmed Ed25519 host public key, used for a single pinned SSH trust configuration during APT precheck. See [maintenance SSH trust](docs/MAINTENANCE-SSH-TRUST.md). No apply or privileged remote helper invocation.
 
 Version 0.31.3 adds `playbookctl privileged-precheck` for a separately reviewed check-only target helper via pinned SSH. Both policies constrain the result; no apply, automatic helper installation or sudo rule is supplied. See [delegated APT check](docs/APT-DELEGATED-CHECK.md).
+
+Version 0.31.4 adds an internal, release-gated APT archive cleanup candidate and independent pinned root free-space postcheck. Only temporary fixtures are removed in tests. No apply command or production privilege grant. See [APT cleanup candidate](docs/APT-CLEANUP-CANDIDATE.md).

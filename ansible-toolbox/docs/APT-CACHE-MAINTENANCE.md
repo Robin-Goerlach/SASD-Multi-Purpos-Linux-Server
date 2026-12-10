@@ -132,3 +132,5 @@ Reference: https://manpages.debian.org/bookworm/apt/apt-config.8.en.html
 0.31.1 implements the target-side check, not the actual cleanup. It adds a separate default-deny root policy, local account validation, native lock checks and empty partial validation. The controller's remote precheck remains unprivileged; root helper invocation is deliberately not exposed to it yet.
 
 0.31.2 adds mandatory controller-side SSH host-key pinning and policy revalidation for precheck. Review and migrate policy to schema 2 at the controller console before using it. See [MAINTENANCE-SSH-TRUST.md](MAINTENANCE-SSH-TRUST.md). Actual privileged dispatch and apply remain disabled.
+
+0.31.4 supersedes the earlier proposed apt-get clean implementation with a narrower archive-only unlink candidate under held native locks. See [APT-CLEANUP-CANDIDATE.md](APT-CLEANUP-CANDIDATE.md) for the actual implementation, independent pinned postcheck and release gate. No apply entry point is enabled.

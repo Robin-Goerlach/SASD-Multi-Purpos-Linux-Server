@@ -77,3 +77,5 @@ and target resource/privacy acceptance remain open.
 0.31.2 introduces policy schema 2 and exact Ed25519 host-key pinning for APT precheck, plus revalidation of the controller policy before dispatch. See MAINTENANCE-SSH-TRUST.md. Real SSH handshake and target-side caller authorization remain unaccepted; no apply is enabled.
 
 0.31.3 implements a delegated check-only transport, strict helper evidence and the intersection of controller/target policy limits. Actual SSH/sudo and target lab acceptance remain open. No mutation. See APT-DELEGATED-CHECK.md.
+
+0.31.4 implements the gated archive-only cleanup core and independent pinned postcheck, with disposable unlink fixture tests. No apply dispatch; native SSH/sudo and Debian acceptance are still required. See APT-CLEANUP-CANDIDATE.md. H06 scratch candidate may proceed in parallel without claiming H05 accepted.

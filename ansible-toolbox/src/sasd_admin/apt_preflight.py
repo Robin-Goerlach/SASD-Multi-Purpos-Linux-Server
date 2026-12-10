@@ -12,110 +12,15 @@ FIELDS = {"state", "root_available_bytes", "root_filesystem", "standard_cache",
           "package_count", "package_allocated_bytes", "unexpected_entries",
           "partial_inspected"}
 
-TARGET = r"""
-import json, os, re, stat, subprocess
+# The installed source is shared with the separately reviewed target helper.
+# Do not transfer the root-only section to the non-root Ansible probe.
 from pathlib import Path
+_SOURCE = Path(__file__).with_name("apt_target.py").read_text(encoding="utf-8")
+_PREFIX, _MARKER, _REST = _SOURCE.partition("# SASD_ROOT_CHECK_SECTION")
+if not _MARKER:
+    raise RuntimeError("Missing APT target source boundary")
+TARGET = _PREFIX + "\nif __name__==\"__main__\":\n    try:\n        print(json.dumps(observe(),ensure_ascii=True))\n    except (OSError,ValueError,UnicodeError,OverflowError):\n        print('{\"state\":\"unavailable\"}')\n"
 
-CACHE = "/var/cache/apt/archives"
-MAX_ENTRIES = 4096
-MAX_MOUNTINFO = 512 * 1024
-APT_CONFIG = "/usr/bin/apt-config"
-ENV = {"PATH":"/usr/bin:/bin","LC_ALL":"C","HOME":"/"}
-
-def mount_evidence(text):
-    roots = []
-    other = False
-    for line in text.splitlines():
-        left, sep, right = line.partition(" - ")
-        a,b = left.split(),right.split()
-        if not sep or len(a)<6 or len(b)<3:
-            raise ValueError()
-        path=a[4]
-        if path=="/":
-            roots.append((b[0], a[5], b[2]))
-        elif CACHE.startswith(path.rstrip("/")+"/") or path==CACHE or path.startswith(CACHE+"/"):
-            other=True
-    if len(roots)!=1:
-        raise ValueError()
-    fs, flags, super_flags=roots[0]
-    return fs, not other, "rw" in flags.split(",") and "rw" in super_flags.split(",")
-
-def directory(path):
-    info=os.lstat(path)
-    return stat.S_ISDIR(info.st_mode) and info.st_uid==0 and not info.st_mode & 0o022
-
-def apt_config():
-    # apt-config emits a shell assignment: compare exact bytes, never eval.
-    # Outer fixed GNU timeout bounds this subprocess and the target probe.
-    with subprocess.Popen([APT_CONFIG,"shell","ARCHIVES","Dir::Cache::archives/d"],
-                          env=ENV,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT) as child:
-        raw=child.stdout.read(4097)
-        if len(raw)>4096:
-            child.kill()
-            child.wait()
-            raise ValueError()
-        if child.wait()!=0:
-            raise ValueError()
-    return raw in (b"ARCHIVES='/var/cache/apt/archives/'\n",
-                   b"ARCHIVES='/var/cache/apt/archives'\n")
-
-def observe():
-    # Supported initial native provider is Debian 12/13; derivatives are not assumed.
-    with open("/etc/os-release","rb") as stream:
-        release=stream.read(16385)
-    if len(release)>16384:
-        raise ValueError()
-    lines=release.decode("ascii").splitlines()
-    if not any(x in lines for x in ("ID=debian", 'ID="debian"')) or not any(
-            x in lines for x in ('VERSION_ID="12"','VERSION_ID="13"',"VERSION_ID=12","VERSION_ID=13")):
-        return {"state":"unsupported"}
-    with open("/proc/self/mountinfo","rb") as stream:
-        raw=stream.read(MAX_MOUNTINFO+1)
-    if len(raw)>MAX_MOUNTINFO:
-        raise ValueError()
-    fs,same,writable=mount_evidence(raw.decode("ascii"))
-    root=os.stat("/")
-    vfs=os.statvfs("/")
-    available=vfs.f_bavail*vfs.f_frsize
-    standard=apt_config()
-    trusted=all(directory(path) for path in ("/","/var","/var/cache","/var/cache/apt",CACHE))
-    same=same and trusted and os.stat(CACHE).st_dev==root.st_dev
-    count=0
-    allocated=0
-    unexpected=0
-    partial=False
-    if standard and trusted and same and writable and fs in ("ext4","xfs"):
-        # Nonrecursive: do not enter partial (normally _apt-owned 0700).
-        # Count only singly-linked regular .deb files; no filename output.
-        with os.scandir(CACHE) as entries:
-            for index,entry in enumerate(entries):
-                if index>=MAX_ENTRIES:
-                    raise ValueError()
-                info=entry.stat(follow_symlinks=False)
-                if entry.name=="partial" and stat.S_ISDIR(info.st_mode):
-                    continue
-                if entry.name=="lock" and stat.S_ISREG(info.st_mode) and info.st_nlink==1:
-                    continue
-                if (entry.name.endswith(".deb") and stat.S_ISREG(info.st_mode)
-                        and info.st_nlink==1 and info.st_uid==0 and not info.st_mode&0o022
-                        and info.st_dev==root.st_dev):
-                    count+=1
-                    allocated+=info.st_blocks*512
-                else:
-                    unexpected+=1
-    return {"state":"observed","root_available_bytes":available,"root_filesystem":fs,
-            "standard_cache":standard,"same_root_mount":same,"writable_mount":writable,
-            "trusted_cache_directory":trusted,"package_count":count,
-            "package_allocated_bytes":allocated,"unexpected_entries":unexpected,
-            "partial_inspected":partial}
-
-if __name__=="__main__":
-    try:
-        print(json.dumps(observe(),ensure_ascii=True))
-    except (OSError,ValueError,UnicodeError,OverflowError):
-        print('{"state":"unavailable"}')
-"""
 
 
 def need(condition):

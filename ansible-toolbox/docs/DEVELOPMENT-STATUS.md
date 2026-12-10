@@ -1,4 +1,4 @@
-# Development status — 0.31.2
+# Development status — 0.31.3
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.31.1: all six CI runs succeeded. 0.31.2 implements mandatory policy-bound Ed25519 host keys for APT precheck; no apply.
+0.31.2: all six CI runs succeeded. 0.31.3 adds a delegated check-only candidate; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -88,8 +88,9 @@ remain substantial.
 | 0.30 | fixed administrator-owned maintenance policy and local eligibility checks (implemented; CI passed) |
 | 0.31 | policy-gated APT precheck, postcondition classification, legacy apply disabled (implemented; CI passed) |
 | 0.31.1 | shared bounded APT observation, target policy/account and native-lock/partial checks (implemented; CI passed) |
-| 0.31.2 | schema 2 controller policy, exact host-key pinning and pre-dispatch policy revalidation (implemented; CI pending) |
-| next | target helper console acceptance, actual SSH handshake, caller binding, scoped apply and independent verification; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.31.2 | schema 2 controller policy, exact host-key pinning and pre-dispatch policy revalidation (implemented; CI passed) |
+| 0.31.3 | delegated check-only command, caller matching, helper digest and policy intersection (implemented; CI pending) |
+| next | actual SSH/sudo and target helper lab acceptance, scoped apply and independent verification; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

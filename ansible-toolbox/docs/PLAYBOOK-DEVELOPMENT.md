@@ -75,3 +75,5 @@ and target resource/privacy acceptance remain open.
 0.31.1 adds the check-only target helper; apply remains disabled. See APT-TARGET-HELPER.md for console invocation, native lock limitations and outstanding privilege/host-key binding gates.
 
 0.31.2 introduces policy schema 2 and exact Ed25519 host-key pinning for APT precheck, plus revalidation of the controller policy before dispatch. See MAINTENANCE-SSH-TRUST.md. Real SSH handshake and target-side caller authorization remain unaccepted; no apply is enabled.
+
+0.31.3 implements a delegated check-only transport, strict helper evidence and the intersection of controller/target policy limits. Actual SSH/sudo and target lab acceptance remain open. No mutation. See APT-DELEGATED-CHECK.md.

@@ -125,3 +125,9 @@ See [MAINTENANCE-POLICY.md](MAINTENANCE-POLICY.md). No apply, policy write or pr
     playbookctl precheck maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-precheck
 
 Requires matching policy and explicit confirmation of a disposable target. This read-only probe is not apply, authorization, or verified repair. See [APT-CACHE-MAINTENANCE.md](APT-CACHE-MAINTENANCE.md).
+
+## Delegated APT precheck (0.31.3)
+
+    playbookctl privileged-precheck maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-privileged-precheck
+
+Requires the separately accepted target check-only executable and narrow sudo boundary. See [APT-DELEGATED-CHECK.md](APT-DELEGATED-CHECK.md). No apply; only a lab candidate.

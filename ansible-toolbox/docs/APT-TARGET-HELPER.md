@@ -1,4 +1,4 @@
-# APT target helper 0.31.1 — local root safety check, apply disabled
+# APT target helper — local root safety check, apply disabled
 
 This is a standalone target-side Python standard-library component,
 not a new controller CLI or automatic installation. The existing
@@ -135,3 +135,5 @@ References:
 https://manpages.debian.org/bookworm/apt/apt-get.8
 https://manpages.debian.org/testing/apt/apt.conf.5.en.html
 https://sources.debian.org/src/apt/3.3.8/apt-pkg/contrib/fileutl.cc
+
+0.31.3 adds a separate delegated check-only entry point, installed executable path and caller identity validation. The historical console procedure above remains valid for --check; delegated use requires the separate reviewed privilege boundary in [APT-DELEGATED-CHECK.md](APT-DELEGATED-CHECK.md). No apply is enabled.

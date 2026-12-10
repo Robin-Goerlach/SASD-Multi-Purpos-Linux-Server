@@ -112,3 +112,5 @@ Version 0.31.0 adds policy-gated APT cache preflight, a pure future postconditio
 Version 0.31.1 adds the standalone check-only [APT target helper](docs/APT-TARGET-HELPER.md). It shares the unprivileged observation logic, validates a separate root-owned target policy and checks native record locks/empty partial. No apply, privilege grant or remote root invocation is enabled.
 
 Version 0.31.2 requires a controller maintenance policy schema 2 with an independently confirmed Ed25519 host public key, used for a single pinned SSH trust configuration during APT precheck. See [maintenance SSH trust](docs/MAINTENANCE-SSH-TRUST.md). No apply or privileged remote helper invocation.
+
+Version 0.31.3 adds `playbookctl privileged-precheck` for a separately reviewed check-only target helper via pinned SSH. Both policies constrain the result; no apply, automatic helper installation or sudo rule is supplied. See [delegated APT check](docs/APT-DELEGATED-CHECK.md).

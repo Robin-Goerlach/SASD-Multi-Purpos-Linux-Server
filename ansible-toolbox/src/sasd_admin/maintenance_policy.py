@@ -11,7 +11,7 @@ import os
 import re
 import stat
 
-from . import inventory, host_pin, service_recovery
+from . import inventory, host_pin, service_recovery, log_reopen
 
 POLICY_PATH = "/etc/sasd-ansible/maintenance-policy.json"
 MAX_BYTES = 256 * 1024
@@ -21,6 +21,7 @@ SUPPORTED = {
     "maintain/filesystem/apt-cache-cleanup": "apt-download-cache",
     "maintain/filesystem/tmp-scratch-cleanup": "dedicated-sasd-scratch",
     service_recovery.ID: "failed-service-start",
+    log_reopen.ID: "deleted-open-log",
 }
 REFERENCE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}\Z")
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")
@@ -153,6 +154,9 @@ def parse(raw, catalog):
         require(timedelta(0) < end-start <= MAX_VALIDITY,
                 "Grant validity must be positive and no longer than 30 days.")
         constraints = grant["constraints"]
+        if identity == log_reopen.ID:
+            log_reopen.validate_constraints(constraints)
+            continue
         if identity == service_recovery.ID:
             service_recovery.validate_constraints(constraints)
             continue

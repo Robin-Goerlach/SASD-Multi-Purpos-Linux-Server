@@ -192,6 +192,14 @@
       "kind": "maintain",
       "status": "implemented-unverified",
       "opt_in": "sasd_allow_failed_service_recovery"
+    },
+    {
+      "id": "maintain/logging/deleted-open-log",
+      "path": "playbooks/maintain/logging/deleted-open-log.yml",
+      "description": "Gelöschte offene Logdateien des festgelegten Labordienstes; nur Vorprüfung",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_deleted_open_log"
     }
   ]
 }

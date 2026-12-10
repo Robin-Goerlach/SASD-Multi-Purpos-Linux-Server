@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow, log_reopen
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -21,7 +21,7 @@ DESCRIPTIONS = {
     "run": "Execute one reviewed diagnostic playbook on one explicitly confirmed host",
     "policy-validate": "Validate the fixed administrator-owned local maintenance policy",
     "policy-check": "Check local maintenance eligibility for one exact host and playbook",
-    "precheck": "Observe APT cache or one failed-service candidate after local policy match; no mutation",
+    "precheck": "Observe APT cache, a failed-service candidate or a deleted-open lab log; no mutation",
     "privileged-precheck": "Request an exact delegated APT, scratch or service check-only helper; no mutation",
     "maintenance-check": "Run combined APT, scratch or service readiness checks; never apply maintenance",
     "postcheck": "Independently observe the reviewed lab service function and stability; no repair",
@@ -106,7 +106,7 @@ def execute(options, args, envelope):
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
                 "maintenance_runnable": 0, "maintenance_policy_check": True,
                 "apt_precheck": True, "apt_privileged_precheck": True, "apt_maintenance_check": True, "scratch_privileged_precheck": True,
-                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True, "service_lab_postcheck": True, "service_maintenance_check": True,
+                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True, "service_lab_postcheck": True, "service_maintenance_check": True, "deleted_open_log_precheck": True,
                 "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
@@ -137,8 +137,10 @@ def execute(options, args, envelope):
             host_key = result.pop("_host_key", None)
             if args.command == "policy-check" or not result["policy_matched"]:
                 return result
-            inventory.require(row["id"] in {apt_preflight.ID,scratch_workflow.ID,service_recovery.ID}, "Unsupported maintenance check.")
+            inventory.require(row["id"] in {apt_preflight.ID,scratch_workflow.ID,service_recovery.ID,log_reopen.ID}, "Unsupported maintenance check.")
             is_service=row["id"]==service_recovery.ID
+            is_log=row["id"]==log_reopen.ID
+            inventory.require(not is_log or args.command=="precheck", "Deleted-open log supports precheck only.")
             inventory.require(args.command!="postcheck" or is_service, "Postcheck supports the lab service only.")
             if args.command=="postcheck":
                 service_postcheck.validate_constraints(result["constraints"])
@@ -162,7 +164,10 @@ def execute(options, args, envelope):
                                   "Maintenance policy changed or expired before dispatch.")
             revalidate()
             envelope.update(dispatch_attempted=True,target_contacted=None)
-            if args.command=="postcheck":
+            if is_log:
+                outcome=log_reopen.run(target,result["constraints"],args.timeout,host_key=host_key)
+                revalidate()
+            elif args.command=="postcheck":
                 outcome=service_postcheck.run(target,result["constraints"],args.timeout,host_key=host_key,revalidate=revalidate)
             elif is_service and args.command=="maintenance-check":
                 outcome=service_workflow.check(target,result["constraints"],args.timeout,host_key=host_key,revalidate=revalidate)

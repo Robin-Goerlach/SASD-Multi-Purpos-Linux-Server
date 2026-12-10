@@ -161,3 +161,9 @@ Read-only fixed lab HTTP and systemd stability observations under pinned SSH and
     playbookctl maintenance-check maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-maintenance-check
 
 Compares initial, delegated and final independent observation; candidate_only is not authorization. See [SERVICE-RECOVERY-LAB.md](SERVICE-RECOVERY-LAB.md). No apply.
+
+## H15 deleted-open log precheck (0.34.0)
+
+    playbookctl precheck maintain/logging/deleted-open-log lab01 -g --source-root . --confirm-precheck
+
+Exact lab unit, policy-pinned read-only allocation observation. See [DELETED-OPEN-LOG.md](DELETED-OPEN-LOG.md). No apply.

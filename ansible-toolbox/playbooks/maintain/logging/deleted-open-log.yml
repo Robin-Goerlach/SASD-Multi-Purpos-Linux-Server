@@ -1,0 +1,18 @@
+---
+- name: "Deleted-open log observation — apply disabled"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require exactly one inventory target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+    - name: Reject all application
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode
+        fail_msg: "Log changes disabled. Use playbookctl precheck."
+    - name: Explain the read-only candidate
+      ansible.builtin.debug:
+        msg: "No signal, restart, truncation or deletion is supported."

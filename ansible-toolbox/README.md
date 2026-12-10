@@ -134,3 +134,5 @@ Version 0.33.2 adds a reproducible delegated H14 check-only helper, policy-pinne
 Version 0.33.3 adds a read-only H14 lab postcheck, checking fixed target-loopback HTTP and stable systemd invocation over three pinned observation rounds. See [service postcheck](docs/SERVICE-RECOVERY-POSTCHECK.md). No service start or attempt completion is exposed.
 
 Version 0.33.4 adds combined H14 readiness, fixture-tested same-attempt completion sequencing and a disposable Bookworm lab fixture and acceptance matrix. See [service recovery lab](docs/SERVICE-RECOVERY-LAB.md). Native apply remains disabled.
+
+Version 0.33.5 adds an internal lab-only selected effective systemd configuration, direct dependency/conflict and job review, plus a fixed local native postcheck adapter. See [manager review](docs/SERVICE-RECOVERY-MANAGER-REVIEW.md). No apply is exposed.

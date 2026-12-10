@@ -106,3 +106,7 @@ A separately invoked pinned lab postcheck now observes three state/HTTP/state ro
 ## 0.33.4 integration
 
 Combined readiness, fixture-tested internal completion under the same attempt lock, fixed lab fixture and disk-content review now exist. No native apply. See [SERVICE-RECOVERY-LAB.md](SERVICE-RECOVERY-LAB.md).
+
+## 0.33.5 effective manager review
+
+Internal lab-only selected effective property, direct dependency/conflict and job checks plus fixed native postcheck adapter. No apply. See [SERVICE-RECOVERY-MANAGER-REVIEW.md](SERVICE-RECOVERY-MANAGER-REVIEW.md).

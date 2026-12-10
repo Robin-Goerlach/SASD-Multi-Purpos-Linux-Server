@@ -123,3 +123,7 @@ Native recovery acceptance is a separate release gate.
 
 Repeat on Debian 13, Rocky and openSUSE after Bookworm. The fixture and
 test matrix have not been executed on a real VM in this change.
+
+## 0.33.5 follow-up
+
+Selected manager settings, direct pull-in dependencies, conflicts and pending jobs now have an internal lab-only reviewer. The fixed local native postcheck adapter is also implemented but not released or integrated into a privileged helper. See [SERVICE-RECOVERY-MANAGER-REVIEW.md](SERVICE-RECOVERY-MANAGER-REVIEW.md). Actual Bookworm property/edge acceptance and transitive review remain required.

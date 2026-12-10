@@ -1,4 +1,4 @@
-# Development status — 0.33.4
+# Development status — 0.33.5
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -99,8 +99,9 @@ remain substantial.
 | 0.33.1 | H14 internal target policy, host-wide flock, persistent attempt reservation, conservative cooldown/reboot handling and completion recording (implemented; CI passed; no helper/apply) |
 | 0.33.2 | H14 reproducible delegated check-only helper, strict pinned report validation, internal gated lab start sequencing (implemented; CI passed; no apply) |
 | 0.33.3 | H14 independent pinned lab state/HTTP/state observations, three rounds and instance identity stability, strict postcheck CLI (implemented; CI passed; no apply/ledger completion) |
-| 0.33.4 | H14 combined readiness, internal attempt-bound completion sequence, fixed lab fixture/disk review and acceptance matrix (implemented; CI pending; native apply disabled) |
-| next | H14 real effective manager/dependency/incident review, trusted local native verification adapter, overall apply deadline and Bookworm SSH/sudo/systemd acceptance before enabling native start; H15 log reopening research/implementation may proceed independently; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.33.4 | H14 combined readiness, internal attempt-bound completion sequence, fixed lab fixture/disk review and acceptance matrix (implemented; CI passed; native apply disabled) |
+| 0.33.5 | H14 selected effective manager configuration and direct dependency/conflict/job review, fixed local postcheck adapter (implemented; CI pending; no released apply) |
+| next | H14 actual Bookworm property/edge acceptance, transitive effects, endpoint ownership, incident review, trusted privileged packaging and total apply deadline before enabling native start; H15 log reopening research/implementation may proceed independently; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

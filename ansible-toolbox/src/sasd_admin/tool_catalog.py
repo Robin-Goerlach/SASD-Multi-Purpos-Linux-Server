@@ -225,12 +225,12 @@ def build_catalog(catalog_parser):
                     record.update(backend="ansible-ad-hoc",perspective="target",
                                   result_contract="playbook-precheck-v1",
                                   prerequisites=["Matching pinned controller policy", "Separately approved target policy and exact check-only sudo rule", "Reviewed installed helper"],
-                                  side_effects=["Temporarily acquires native package-manager locks; no deletion or package changes"])
+                                  side_effects=["Temporarily acquires native package-manager or scratch workspace locks; no deletion"])
                 if path==("maintenance-check",):
                     record.update(backend="ansible-ad-hoc",perspective="target",
                                   result_contract="playbook-precheck-v1",
                                   prerequisites=["Matching pinned controller and target policies", "Reviewed installed check-only helper and exact sudo rule"],
-                                  side_effects=["Sequential read-only observations, temporary native locks; no mutation"])
+                                  side_effects=["Sequential read-only observations, temporary native or scratch locks; no mutation"])
                 if path==("run",):
                     record.update(backend="ansible-playbook",perspective="target",
                                   prerequisites=["Trusted checkout matching reviewed diagnostic SHA-256", "Active exact host in sasd_targets", "Ansible Core, OpenSSH and verified host key", "Target Python and native tools"],

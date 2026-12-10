@@ -17,7 +17,10 @@ def build():
     output.write(SHEBANG)
     entries={"__main__.py":ENTRY}
     for name in MODULES:
-        raw=(folder/name).read_bytes()
+        # Keep the already released helper package identity stable across
+        # controller-only version bumps; identical bytes to 0.32.1.
+        raw=(b'"""Shared SASD administration toolbox."""\n__version__ = "0.32.1"\n'
+             if name=="__init__.py" else (folder/name).read_bytes())
         if len(raw)>128*1024:
             raise ValueError("Bundle source oversized")
         entries["sasd_admin/"+name]=raw

@@ -744,6 +744,9 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
             return bounded_command("smartctl", "-j", "-H", device)
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
+    if operation == "maintenance.scratch-privileged-check":
+        return bounded_command("/usr/bin/sudo","-n","--",
+                               "/usr/local/libexec/sasd/scratch-check","--check-delegated",seconds=40)
     if operation == "maintenance.apt-postcheck":
         return bounded_command("/usr/bin/df","--local","-P","-B1","--","/")
     if operation == "maintenance.apt-privileged-check":
@@ -761,7 +764,7 @@ def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_n
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
                   db_engine=None, db_port=None, cgroup=None, host_key=None):
-    if operation in {"maintenance.apt-preflight","maintenance.apt-privileged-check","maintenance.apt-postcheck"}:
+    if operation in {"maintenance.apt-preflight","maintenance.apt-privileged-check","maintenance.apt-postcheck","maintenance.scratch-privileged-check"}:
         from .host_pin import decode
         decode(host_key)
     else:

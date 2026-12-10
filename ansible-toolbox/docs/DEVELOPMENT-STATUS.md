@@ -1,4 +1,4 @@
-# Development status — 0.31.5
+# Development status — 0.32.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.31.4: all six CI runs succeeded. 0.31.5 composes the APT readiness chain and validates future completion evidence; apply remains disabled.
+0.31.5: all six CI runs succeeded. 0.32.0 adds H06 internal scratch candidate; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -91,8 +91,9 @@ remain substantial.
 | 0.31.2 | schema 2 controller policy, exact host-key pinning and pre-dispatch policy revalidation (implemented; CI passed) |
 | 0.31.3 | delegated check-only command, caller matching, helper digest and policy intersection (implemented; CI passed) |
 | 0.31.4 | gated archive-only cleanup core and independent pinned postcheck (implemented; CI passed) |
-| 0.31.5 | combined readiness CLI, strict completion contract and H05 lab matrix (implemented; CI pending) |
-| next | H06 scratch candidate in parallel with actual SSH/sudo, target helper lab acceptance and reviewed H05 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.31.5 | combined readiness CLI, strict completion contract and H05 lab matrix (implemented; CI passed) |
+| 0.32 | H06 dedicated scratch lifecycle, bounded planning and gated cleanup core; legacy apply disabled (implemented; CI pending) |
+| next | H06 check-only helper and producer integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

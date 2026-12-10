@@ -21,9 +21,9 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 ## Wartung
 
 - apt-cache-cleanup: 0.31.0 unterstützt eine lesende Vorprüfung. Die bisherige become-Variante ist deaktiviert, auch bei direktem Ansible-Aufruf. Keine Bereinigung bis zur Freigabe des begrenzten Ziel-Helpers. Siehe docs/APT-CACHE-MAINTENANCE.md.
-- tmp-scratch-cleanup: ausschließlich /tmp/sasd-remediation; keine allgemeine Bereinigung von /tmp oder /var/tmp. Ein Administrator muss das private root-eigene Arbeitsverzeichnis und die exakt passende root-eigene lokale tmpfiles-Regel vorher einrichten und für löschbare Daten reservieren. Beispiel unter examples/. Keine fremden Anwendungsdateien oder laufenden Jobs dort speichern; Anwendung muss Lebensdauer/Löschung ausdrücklich unterstützen. Prüft Root-Mount, Rechte, Regelinhalt und sichtbare Submounts; bei Abweichung Abbruch. Altersregel von sieben Tagen nutzt die systemd-tmpfiles-Semantik; Check-Modus ist Vorbedingungsprüfung, keine exakte Liste der zu löschenden Dateien. Löschung nicht rückgängig machbar. Nicht als generische /tmp-Reparatur einsetzen.
+- tmp-scratch-cleanup: 0.32.0 internal candidate for explicitly disposable files in /tmp/sasd-remediation only. The previous become/age-based apply path is disabled. See docs/SCRATCH-MAINTENANCE.md; no general /tmp cleanup or automatic timer.
 
-Keine Wartungsoperation ist über playbookctl ausführbar. Das vorhandene Scratch-Playbook ist eine nicht abgenommene Altimplementierung mit become; direkter Einsatz ist nicht freigegeben. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
+Keine Wartungsoperation ist über playbookctl ausführbar. Auch das Scratch-Playbook ist jetzt außerhalb des Check-Modus gesperrt; keine Wartungsoperation ist freigegeben. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
 
 ## Katalog und Status
 
@@ -118,3 +118,5 @@ Version 0.31.3 adds `playbookctl privileged-precheck` for a separately reviewed 
 Version 0.31.4 adds an internal, release-gated APT archive cleanup candidate and independent pinned root free-space postcheck. Only temporary fixtures are removed in tests. No apply command or production privilege grant. See [APT cleanup candidate](docs/APT-CLEANUP-CANDIDATE.md).
 
 Version 0.31.5 adds `playbookctl maintenance-check` to compose APT readiness observations, plus a future completion contract and [lab handoff](docs/APT-WORKFLOW-ACCEPTANCE.md). Apply remains disabled.
+
+Version 0.32.0 introduces the dedicated scratch candidate with explicit lifecycle naming, seven-day minimum age, cooperative flock and goal-based fixture cleanup. Both legacy maintenance apply paths are disabled. [Scratch maintenance](docs/SCRATCH-MAINTENANCE.md).

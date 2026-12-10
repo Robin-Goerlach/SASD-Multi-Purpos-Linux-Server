@@ -81,3 +81,5 @@ and target resource/privacy acceptance remain open.
 0.31.4 implements the gated archive-only cleanup core and independent pinned postcheck, with disposable unlink fixture tests. No apply dispatch; native SSH/sudo and Debian acceptance are still required. See APT-CLEANUP-CANDIDATE.md. H06 scratch candidate may proceed in parallel without claiming H05 accepted.
 
 0.31.5 composes APT readiness, tests the cleanup-to-completion contract on temporary fixtures and prepares the H05 laboratory handoff. Actual apply integration remains open; H06 development can proceed in parallel without claiming H05 accepted. See APT-WORKFLOW-ACCEPTANCE.md.
+
+0.32.0 adds the H06 dedicated scratch internal candidate, producer lifecycle contract, cooperative lock and fixture-tested cleanup. Legacy scratch become apply is disabled and the example no longer contains a cleanup age. See SCRATCH-MAINTENANCE.md. Producer integration, check-only transport and native acceptance remain open.

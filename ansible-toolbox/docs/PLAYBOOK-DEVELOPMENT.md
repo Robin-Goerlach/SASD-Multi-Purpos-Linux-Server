@@ -11,7 +11,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.28 | registered playbook discovery, local target validation, syntax | no remote dispatch |
 | 0.29 | diagnostic-only native runner (implemented, CI passed) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
 | 0.30 | maintenance contract and local eligibility policy (implemented, CI passed) | separately approved host/operation, typed parameters, explicit apply, least privilege, check-mode and independent postcondition, no global sudo grant |
-| 0.31 | APT policy-gated read-only preflight; legacy become apply disabled (implemented, CI pending) | native and synthetic precheck tests; target helper and actual apply still open |
+| 0.31 | APT policy-gated read-only preflight; legacy become apply disabled (implemented, CI passed) | native and synthetic precheck tests; target helper and actual apply still open |
+| 0.31.1 | standalone root-side check helper; separate target policy, native lock checks (implemented, CI pending) | no apply, no sudoers; actual target lab and caller binding open |
 | next | Phase A common incidents | review existing 24 diagnosis and 2 maintenance files first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
@@ -70,3 +71,5 @@ and target resource/privacy acceptance remain open.
 0.30 implements a fixed root-owned local policy reader and typed exact-host eligibility checks. Both maintenance playbooks remain non-runnable. Next: replace the broad become path for the APT-cache candidate with a scoped target-side privilege design, lab prechecks and post-verification; no blanket sudo. See MAINTENANCE-POLICY.md.
 
 0.31 introduces precheck and postcondition classification for H05, but no actual privileged action. Follow APT-CACHE-MAINTENANCE.md to complete host-key binding, target-side privilege enforcement, native lock checks and disposable-VM acceptance before enabling apply.
+
+0.31.1 adds the check-only target helper; apply remains disabled. See APT-TARGET-HELPER.md for console invocation, native lock limitations and outstanding privilege/host-key binding gates.

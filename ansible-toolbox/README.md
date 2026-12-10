@@ -108,3 +108,5 @@ Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 review
 Version 0.30.0 adds local `playbookctl policy-validate` and `policy-check` against a fixed root-owned deny-by-default policy. Both maintenance playbooks remain disabled. See [maintenance policy](docs/MAINTENANCE-POLICY.md).
 
 Version 0.31.0 adds policy-gated APT cache preflight, a pure future postcondition classifier and disables the old APT become apply path. No privileged action is enabled. [APT maintenance candidate](docs/APT-CACHE-MAINTENANCE.md).
+
+Version 0.31.1 adds the standalone check-only [APT target helper](docs/APT-TARGET-HELPER.md). It shares the unprivileged observation logic, validates a separate root-owned target policy and checks native record locks/empty partial. No apply, privilege grant or remote root invocation is enabled.

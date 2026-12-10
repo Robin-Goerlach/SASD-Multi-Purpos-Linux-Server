@@ -3,8 +3,9 @@
 This milestone implements a policy-gated read-only preflight, not
 a privileged cleanup. The historical APT playbook has been replaced
 by a safe disabled-apply candidate: even native Ansible outside check
-mode fails its assertion. No target helper, sudoers rule, package
-installation, cache deletion, or production rollout is enabled.
+mode fails its assertion. No sudoers rule, package installation, cache deletion, or production
+rollout is enabled. 0.31.1 adds a standalone root-side check-only
+helper; see [APT-TARGET-HELPER.md](APT-TARGET-HELPER.md).
 
 ## Sequence
 
@@ -127,3 +128,5 @@ No retries, scheduler or monitoring decision engine.
 
 Reference: https://manpages.debian.org/bookworm/apt/apt-get.8.en.html
 Reference: https://manpages.debian.org/bookworm/apt/apt-config.8.en.html
+
+0.31.1 implements the target-side check, not the actual cleanup. It adds a separate default-deny root policy, local account validation, native lock checks and empty partial validation. The controller's remote precheck remains unprivileged; root helper invocation is deliberately not exposed to it yet.

@@ -167,3 +167,9 @@ Compares initial, delegated and final independent observation; candidate_only is
     playbookctl precheck maintain/logging/deleted-open-log lab01 -g --source-root . --confirm-precheck
 
 Exact lab unit, policy-pinned read-only allocation observation. See [DELETED-OPEN-LOG.md](DELETED-OPEN-LOG.md). No apply.
+
+## H15 delegated precheck (0.34.1)
+
+    playbookctl privileged-precheck maintain/logging/deleted-open-log lab01 -g --source-root . --confirm-privileged-precheck
+
+Requires the exact reviewed check-only helper and matching independent target policy; see [DELETED-OPEN-LOG-HELPER.md](DELETED-OPEN-LOG-HELPER.md). No apply.

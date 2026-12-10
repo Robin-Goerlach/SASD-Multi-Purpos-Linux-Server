@@ -53,3 +53,7 @@ must cover positive and negative observation, duplicate descriptors,
 sparse files, wrong filesystem/namespace, missing privileges, PID
 reuse, race, permission denial and deadline. Then review Rocky and
 openSUSE. H14 remains implemented-unverified and native apply disabled.
+
+## 0.34.1 follow-up
+
+A disposable static-user fixture and check-only delegated helper now exist. No deployment or reopen action. See [DELETED-OPEN-LOG-HELPER.md](DELETED-OPEN-LOG-HELPER.md). The initial unprivileged path remains unchanged in scope; manager output is now streamed under explicit limits.

@@ -1,0 +1,17 @@
+[Unit]
+Description=SASD disposable H15 deleted-open log fixture
+After=local-fs.target
+
+[Service]
+Type=simple
+User=sasd-log-lab
+Group=sasd-log-lab
+LogsDirectory=sasd-reopen-lab
+LogsDirectoryMode=0700
+ExecStart=/usr/bin/python3 -IS /usr/local/libexec/sasd/log-reopen-lab.py
+Restart=no
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

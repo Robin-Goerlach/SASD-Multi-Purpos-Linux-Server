@@ -4,6 +4,8 @@ import os
 import re
 import stat
 import subprocess
+import selectors
+import time
 import sys
 
 UNIT="sasd-log-reopen-lab.service"
@@ -23,15 +25,43 @@ def need(condition):
         raise Unknown("incomplete_observation")
 
 
+def manager_output():
+    """Fixed query with a bounded merged stream and monotonic deadline."""
+    argv=["/usr/bin/systemctl","--no-pager","--all","show",
+          "--property="+",".join(PROPERTIES),"--",UNIT]
+    deadline=time.monotonic()+5
+    output=bytearray()
+    child=subprocess.Popen(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT,env=ENV,cwd="/")
+    try:
+        with selectors.DefaultSelector() as selector:
+            os.set_blocking(child.stdout.fileno(),False)
+            selector.register(child.stdout,selectors.EVENT_READ)
+            while True:
+                left=deadline-time.monotonic()
+                need(left>0 and selector.select(left))
+                try:
+                    chunk=os.read(child.stdout.fileno(),8193-len(output))
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    break
+                output.extend(chunk)
+                need(len(output)<=8192)
+        need(child.wait(timeout=max(0,deadline-time.monotonic()))==0)
+        need(time.monotonic()<deadline and output)
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=0.5)
+        child.stdout.close()
+    return bytes(output)
+
+
 def manager():
-    # Fixed systemd property list; no caller-controlled unit or command.
-    p=subprocess.run(["/usr/bin/systemctl","--no-pager","--all","show",
-                      "--property="+",".join(PROPERTIES),"--",UNIT],
-                     stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                     env=ENV,cwd="/",timeout=5,check=False)
-    need(p.returncode==0 and not p.stderr.strip() and 0<len(p.stdout)<=8192)
+    # Any warning or extra field in the merged stream denies the observation.
     values={}
-    for line in p.stdout.decode("ascii").splitlines():
+    for line in manager_output().decode("ascii").splitlines():
         if not line:
             continue
         key,sep,value=line.partition("=")

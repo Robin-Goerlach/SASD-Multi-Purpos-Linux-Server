@@ -142,3 +142,5 @@ Version 0.33.6 adds a reusable bounded systemd relationship graph, internal lab 
 Version 0.33.7 adds internal listener-to-main-process evidence and an explicit deny-only H14 native-start release boundary. See [release gate and lab evidence](docs/SERVICE-RECOVERY-RELEASE-GATE.md). No apply is exposed; actual lab acceptance remains open.
 
 Version 0.34.0 begins H15: exact policy-pinned deleted-open lab log observation with deduplicated logical and allocated bytes. See [deleted-open log](docs/DELETED-OPEN-LOG.md). No signal, log change or apply is exposed.
+
+Version 0.34.1 adds the disposable H15 lab fixture, fixed delegated check-only helper and independent target policy. See [H15 helper](docs/DELETED-OPEN-LOG-HELPER.md). No signal, reopening or apply is exposed.

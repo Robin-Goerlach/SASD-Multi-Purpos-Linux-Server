@@ -209,13 +209,18 @@ def build_catalog(catalog_parser):
             record = local_record(namespace, parser.prog, path, leaf, doc)
             if namespace == "playbook":
                 record.update(result_contract="playbook-diagnostic-v1" if path==("run",) else "playbook-local-v1",
-                              host_required=path in {("validate",),("run",),("policy-check",)},
-                              uses_inventory_options=path in {("validate",),("run",),("policy-check",)},
+                              host_required=path in {("validate",),("run",),("policy-check",),("precheck",)},
+                              uses_inventory_options=path in {("validate",),("run",),("policy-check",),("precheck",)},
                               prerequisites=["Explicit trusted ansible-toolbox source checkout"],
                               side_effects=["Local syntax-check subprocess only"] if path==("syntax",) else ["Local metadata reads only"])
                 if path in {("policy-validate",),("policy-check",)}:
                     record.update(prerequisites=["Trusted checkout", "Readable root-owned /etc/sasd-ansible/maintenance-policy.json", "Non-root controller UID for eligibility"],
                                   side_effects=["Local policy and inventory reads only; no approval or execution"])
+                if path==("precheck",):
+                    record.update(backend="ansible-ad-hoc",perspective="target",
+                                  result_contract="playbook-precheck-v1",
+                                  prerequisites=["Matching local maintenance policy", "Verified SSH host key", "Debian 12/13 target", "Target Python and apt-config"],
+                                  side_effects=["Read-only observation; ordinary SSH logs and bounded cache directory metadata reads"])
                 if path==("run",):
                     record.update(backend="ansible-playbook",perspective="target",
                                   prerequisites=["Trusted checkout matching reviewed diagnostic SHA-256", "Active exact host in sasd_targets", "Ansible Core, OpenSSH and verified host key", "Target Python and native tools"],
@@ -250,6 +255,7 @@ def build_catalog(catalog_parser):
                 "backup-evidence-v1": {"format": "Validated local evidence JSON; errors on stderr"},
                 "catalog-local-v1": {"format": "Local catalog JSON envelope or --version text"},
                 "playbook-local-v1": {"format": "Local playbook metadata or syntax envelope; no target execution"},
+                "playbook-precheck-v1": {"format": "Read-only maintenance observations; never approval or applied recovery"},
                 "playbook-diagnostic-v1": {"format": "Native diagnostic playbook recap and bounded probe evidence; require exit 0/status ok/diagnosis_complete true"}},
             "limitations": ["Declared parser metadata only; additional runtime validation and authorization apply",
                             "Prerequisites are descriptive, not exhaustive or machine-verified",

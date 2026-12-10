@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -21,6 +21,7 @@ DESCRIPTIONS = {
     "run": "Execute one reviewed diagnostic playbook on one explicitly confirmed host",
     "policy-validate": "Validate the fixed administrator-owned local maintenance policy",
     "policy-check": "Check local maintenance eligibility for one exact host and playbook",
+    "precheck": "Observe APT cache and root filesystem after local policy match; no mutation",
 }
 
 def common_parser():
@@ -40,13 +41,16 @@ def command_parser(common=None):
             child.add_argument("--kind", choices=("diagnose", "maintain"))
         elif name == "search":
             child.add_argument("query")
-        elif name in {"show", "validate", "syntax", "run", "policy-check"}:
+        elif name in {"show", "validate", "syntax", "run", "policy-check", "precheck"}:
             child.add_argument("id")
-            if name in {"validate", "run", "policy-check"}:
+            if name in {"validate", "run", "policy-check", "precheck"}:
                 child.add_argument("host")
             if name == "run":
                 child.add_argument("--confirm-diagnostic", action="store_true", required=True)
                 child.add_argument("--timeout", type=int, default=90)
+            if name == "precheck":
+                child.add_argument("--confirm-precheck", action="store_true", required=True)
+                child.add_argument("--timeout", type=int, default=30)
             if name == "syntax":
                 child.add_argument("--timeout", type=int, default=30)
     return parser
@@ -72,9 +76,9 @@ def syntax(blob, timeout):
 
 def execute(options, args, envelope):
     inventory.require(options.source_root is not None, "Explicit --source-root is required.")
-    if args.command not in {"validate", "run", "policy-check"}:
+    if args.command not in {"validate", "run", "policy-check", "precheck"}:
         inventory.require(all(getattr(options, key) is None for key in ("scope","inventory","profile","provider")),
-                          "Inventory options apply only to validate, run or policy-check.")
+                          "Inventory options apply only to validate, run, policy-check or precheck.")
     catalog, blobs = playbook_catalog.load(options.source_root)
     rows = catalog["playbooks"]
     if args.command == "policy-validate":
@@ -89,6 +93,7 @@ def execute(options, args, envelope):
                 "execution_enabled": catalog["execution_enabled"],
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
                 "maintenance_runnable": 0, "maintenance_policy_check": True,
+                "apt_precheck": True,
                 "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
@@ -103,19 +108,30 @@ def execute(options, args, envelope):
         return row
     if args.command == "syntax":
         return {"playbook":row, **syntax(blobs[args.id], args.timeout)}
-    if args.command in {"validate", "run", "policy-check"}:
+    if args.command in {"validate", "run", "policy-check", "precheck"}:
         if options.inventory is not None:
             options.scope = "explicit"
         path = inventory.resolve_path(options)
         target = remote.select_target(path, args.host, required_group="sasd_targets")
-        if args.command == "policy-check":
+        if args.command in {"policy-check","precheck"}:
             grants, digest = maintenance_policy.load(catalog)
             result = maintenance_policy.evaluate(grants,digest,target,row,os.geteuid(),datetime.now(timezone.utc))
             envelope.update(status="planned" if result["policy_matched"] else "denied",
                             exit_code=0 if result["policy_matched"] else 3,
                             host=args.host,playbook_id=row["id"],playbook_sha256=row["sha256"],
                             catalog_sha256=catalog["catalog_sha256"])
-            return result
+            if args.command == "policy-check" or not result["policy_matched"]:
+                return result
+            inventory.require(row["id"] == apt_preflight.ID, "Only APT precheck is implemented.")
+            inventory.require(type(args.timeout) is int and 1<=args.timeout<=120,
+                              "Timeout must be 1..120 seconds.")
+            envelope.update(dispatch_attempted=True,target_contacted=None)
+            outcome=apt_preflight.run(target,result["constraints"],args.timeout)
+            envelope.update(status=outcome["status"],exit_code=outcome["exit_code"])
+            if "observation" in outcome["data"]:
+                envelope["target_contacted"]=True
+            return {**result,**outcome["data"],
+                    "target_readiness":"observed" if "observation" in outcome["data"] else "not_checked"}
         if args.command == "run":
             inventory.require(row["execution_enabled"] and row["kind"]=="diagnose",
                               "Only reviewed diagnostic playbooks may execute; maintenance is disabled.")
@@ -136,7 +152,7 @@ def main(argv=None):
     args = command_parser(common).parse_args(rest)
     started=time.monotonic()
     result = {"schema_version":1,"toolbox_version":__version__,"tool_id":"playbook."+args.command,
-              "execution_mode":"diagnostic" if args.command=="run" else "local-syntax" if args.command=="syntax" else "local-only",
+              "execution_mode":"diagnostic" if args.command=="run" else "maintenance-precheck" if args.command=="precheck" else "local-syntax" if args.command=="syntax" else "local-only",
               "target_contacted":False,"changed":False,"execution_enabled":False,
               "dispatch_attempted":False,"request_id":str(uuid.uuid4()),
               "started_at_utc":datetime.now(timezone.utc).isoformat()}

@@ -740,6 +740,9 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
             return bounded_command("smartctl", "-j", "-H", device)
         return bounded_command("nvme", "smart-log", device, "--output-format=json")
     require(device is None, "Device argument is not supported for this operation.")
+    if operation == "maintenance.apt-preflight":
+        from .apt_preflight import TARGET
+        return bounded_command("/usr/bin/python3", "-I", "-c", TARGET)
     return {**OPERATIONS, **DISK_OPERATIONS, **SYSTEM_OPERATIONS,
             **SERVICE_OPERATIONS, **NETWORK_OPERATIONS, **BACKUP_OPERATIONS,
             **SECURITY_OPERATIONS, **HARDWARE_OPERATIONS, **DHCP_OPERATIONS, **RAID_OPERATIONS, **LVM_OPERATIONS}[operation]

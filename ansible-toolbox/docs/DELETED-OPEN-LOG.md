@@ -57,3 +57,7 @@ openSUSE. H14 remains implemented-unverified and native apply disabled.
 ## 0.34.1 follow-up
 
 A disposable static-user fixture and check-only delegated helper now exist. No deployment or reopen action. See [DELETED-OPEN-LOG-HELPER.md](DELETED-OPEN-LOG-HELPER.md). The initial unprivileged path remains unchanged in scope; manager output is now streamed under explicit limits.
+
+## 0.34.2 follow-up
+
+Delegated precheck now includes bounded cross-process FD and mmap evidence. The unprivileged report is unchanged. See [DELETED-OPEN-LOG-HOLDERS.md](DELETED-OPEN-LOG-HOLDERS.md).

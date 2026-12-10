@@ -119,7 +119,8 @@ def scan(pid,root_device):
     return matches,descriptors
 
 
-def observe():
+def observe_details():
+    """Internal identity and inode keys; never serialized by the public probe."""
     first=manager()
     pid=first[0]
     start=starttime(pid)
@@ -139,9 +140,14 @@ def observe():
     logical=sum(row[2] for row in a.values())
     allocated=sum(row[3] for row in a.values())
     need(logical<=MAX_BYTES and allocated<=MAX_BYTES)
-    return {"schema_version":1,"unit":UNIT,"observation_complete":True,
+    report={"schema_version":1,"unit":UNIT,"observation_complete":True,
             "matching_descriptors":afd,"unique_unlinked_files":len(a),
             "logical_bytes":logical,"allocated_bytes":allocated}
+    return report,(first,start,device,(target.st_dev,target.st_ino)),a
+
+
+def observe():
+    return observe_details()[0]
 
 
 def main():

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import zipfile
 
-MODULES=("__init__.py","apt_target.py","log_reopen_probe.py","log_reopen_helper.py")
+MODULES=("__init__.py","apt_target.py","log_reopen_probe.py","log_reopen_holders.py","log_reopen_helper.py")
 SHEBANG=b"#!/usr/bin/python3 -IS\n"
 ENTRY=b"from sasd_admin.log_reopen_helper import main\nraise SystemExit(main())\n"
 
@@ -18,7 +18,7 @@ def build():
     entries={"__main__.py":ENTRY}
     for name in MODULES:
         # Freeze bundle package identity independently of later controller bumps.
-        raw=(b'"""Shared SASD administration toolbox."""\n__version__ = "0.34.1"\n'
+        raw=(b'"""Shared SASD administration toolbox."""\n__version__ = "0.34.2"\n'
              if name=="__init__.py" else (folder/name).read_bytes())
         if len(raw)>128*1024:
             raise ValueError("Bundle source oversized")

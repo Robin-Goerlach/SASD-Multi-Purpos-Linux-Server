@@ -144,3 +144,5 @@ Version 0.33.7 adds internal listener-to-main-process evidence and an explicit d
 Version 0.34.0 begins H15: exact policy-pinned deleted-open lab log observation with deduplicated logical and allocated bytes. See [deleted-open log](docs/DELETED-OPEN-LOG.md). No signal, log change or apply is exposed.
 
 Version 0.34.1 adds the disposable H15 lab fixture, fixed delegated check-only helper and independent target policy. See [H15 helper](docs/DELETED-OPEN-LOG-HELPER.md). No signal, reopening or apply is exposed.
+
+Version 0.34.2 adds bounded selected cross-process FD/mmap reference evidence for H15 and blocks candidates with extra references. See [holder observation](docs/DELETED-OPEN-LOG-HOLDERS.md). No apply; not proof of all kernel references.

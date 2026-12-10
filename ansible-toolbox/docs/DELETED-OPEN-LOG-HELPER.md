@@ -137,3 +137,7 @@ synthetic policy, report, fixture bytes, bundle, parser and route
 contracts; no real target acceptance. Next: bounded all-holder
 observation, filesystem baseline and evidence retention; only then
 review a service-specific reopen mechanism and independent postcheck.
+
+## 0.34.2 follow-up
+
+The delegated helper now adds bounded selected process-leader FD/mmap evidence and blocks candidates with additional references. Rebuild and review the new artifact; older digest/version is rejected. See [DELETED-OPEN-LOG-HOLDERS.md](DELETED-OPEN-LOG-HOLDERS.md). No apply or all-holder proof.

@@ -14,7 +14,7 @@ import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from sasd_admin import apt_target as trust, log_reopen_helper as helper
 from sasd_admin import log_reopen_bundle as bundle, log_reopen_privileged as privileged
-from sasd_admin import log_reopen_probe as probe, log_reopen as log, remote, inventory
+from sasd_admin import log_reopen_probe as probe, log_reopen_holders as holders, log_reopen as log, remote, inventory
 from test_log_reopen import CONSTRAINTS,TARGET,REPORT,KEY
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,6 +23,9 @@ GRANT={**CONSTRAINTS,"account":"ops","uid":1001,"approval_ref":"H15-LAB",
        "not_before_utc":"2026-12-10T00:00:00Z","expires_at_utc":"2026-12-11T00:00:00Z"}
 CALLER=("ops",1001)
 DIGEST="a"*64
+REFERENCES={"scope":holders.SCOPE,"scan_status":"observed","observed_process_count":5,
+            "holder_process_count":1,"main_fd_count":2,"other_fd_count":0,
+            "main_mapping_count":0,"other_mapping_count":0,"snapshot_unchanged":True}
 
 
 def raw(grant=GRANT):
@@ -37,7 +40,7 @@ def report():
             "exit_code":0,"data":{**CONSTRAINTS,"target_policy_sha256":DIGEST,
             "target_policy_current":True,"fixture_files_match":True,
             "manager_configuration_verified":False,"all_holders_verified":False,
-            "observation":REPORT}}
+            "observation":REPORT,"holder_observation":REFERENCES.copy()}}
 
 
 class HelperTests(unittest.TestCase):
@@ -64,14 +67,14 @@ class HelperTests(unittest.TestCase):
         snapshot=(GRANT,DIGEST)
         with patch.object(helper,"load_policy",return_value=snapshot) as policy, \
              patch.object(helper,"fixture_matches") as fixture, \
-             patch.object(probe,"observe",return_value=REPORT) as observe:
+             patch.object(holders,"observe",return_value=(REPORT,REFERENCES)) as observe:
             result=helper.check(CALLER,now=lambda:NOW)
         self.assertEqual(policy.call_count,2)
         self.assertEqual(fixture.call_count,2)
         observe.assert_called_once()
         self.assertFalse(result["all_holders_verified"])
         with patch.object(helper,"load_policy",side_effect=[snapshot,(GRANT,"b"*64)]), \
-             patch.object(helper,"fixture_matches"),patch.object(probe,"observe",return_value=REPORT):
+             patch.object(helper,"fixture_matches"),patch.object(holders,"observe",return_value=(REPORT,REFERENCES)):
             with self.assertRaises(trust.Blocked):
                 helper.check(CALLER,now=lambda:NOW)
 
@@ -116,6 +119,32 @@ class HelperTests(unittest.TestCase):
             r["data"].update(changes)
             with self.assertRaises(remote.RemoteError):
                 privileged.interpret(json.dumps(r),TARGET,CONSTRAINTS)
+
+    def test_additional_references_block_candidate(self):
+        for changed in ({"holder_process_count":2,"other_fd_count":1},
+                        {"holder_process_count":2,"other_mapping_count":1},
+                        {"main_mapping_count":1}):
+            r=report()
+            r["data"]["holder_observation"].update(changed)
+            value=privileged.interpret(json.dumps(r),TARGET,CONSTRAINTS)
+            self.assertEqual(value["exit_code"],7)
+            self.assertEqual(value["data"]["decision"],"additional_references_observed")
+            self.assertFalse(value["data"]["apply_enabled"])
+
+    def test_holder_report_cross_validation(self):
+        for changed in ({"main_fd_count":1},{"holder_process_count":2},
+                        {"observed_process_count":257},{"other_fd_count":True},
+                        {"main_mapping_count":-1},{"snapshot_unchanged":False},
+                        {"scope":"all_kernel_references"},{"extra":"private"}):
+            r=report()
+            r["data"]["holder_observation"].update(changed)
+            with self.assertRaises(remote.RemoteError):
+                privileged.interpret(json.dumps(r),TARGET,CONSTRAINTS)
+        r=report()
+        r["data"]["observation"]={**REPORT,"matching_descriptors":0,
+            "unique_unlinked_files":0,"logical_bytes":0,"allocated_bytes":0}
+        r["data"]["holder_observation"]={"scope":holders.SCOPE,"scan_status":"not_needed_no_matching_inode"}
+        self.assertEqual(privileged.interpret(json.dumps(r),TARGET,CONSTRAINTS)["status"],"not_needed")
 
     def test_fixed_privileged_route_requires_pin(self):
         module,args=remote.operation_spec(helper.OPERATION)

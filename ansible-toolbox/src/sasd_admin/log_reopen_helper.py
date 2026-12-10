@@ -7,9 +7,9 @@ import re
 import signal
 import subprocess
 import sys
-from . import apt_target as trust, log_reopen_probe as probe
+from . import apt_target as trust, log_reopen_probe as probe, log_reopen_holders as holders
 
-VERSION="0.34.1"
+VERSION="0.34.2"
 INSTALLED="/usr/local/libexec/sasd/log-reopen-check"
 POLICY="/etc/sasd-maintenance/log-reopen.json"
 OPERATION="maintenance.deleted-open-log-privileged-check"
@@ -67,7 +67,7 @@ def fixture_matches():
 def check(caller,*,now=lambda:datetime.now(timezone.utc)):
     snapshot=load_policy(caller,now())
     fixture_matches()
-    observed=probe.observe()
+    observed,references=holders.observe()
     fixture_matches()
     trust.require(load_policy(caller,now())==snapshot,"target_policy_changed")
     grant,digest=snapshot
@@ -75,7 +75,7 @@ def check(caller,*,now=lambda:datetime.now(timezone.utc)):
             "minimum_allocated_bytes":grant["minimum_allocated_bytes"],
             "target_policy_sha256":digest,"target_policy_current":True,
             "fixture_files_match":True,"manager_configuration_verified":False,
-            "all_holders_verified":False,"observation":observed}
+            "all_holders_verified":False,"observation":observed,"holder_observation":references}
 
 
 def installed_digest():

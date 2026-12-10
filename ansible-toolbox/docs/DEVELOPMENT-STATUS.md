@@ -1,4 +1,4 @@
-# Development status — 0.28.0
+# Development status — 0.29.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.27.0: all six CI runs succeeded. 0.28.0 starts registered playbook discovery and validation.
+0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -83,8 +83,9 @@ remain substantial.
 | 0.25 | local CLI-derived catalog and discovery (implemented; CI passed) |
 | 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI passed) |
 | 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
-| 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI pending) |
-| next | diagnostic-only runner, maintenance authorization and Phase A implementation; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
+| 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI pending) |
+| next | maintenance authorization and Phase A implementation; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

@@ -103,3 +103,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Ad-hoc installation and user guide](docs/AD-HOC-USER-GUIDE.md), [common result contract](docs/RESULT-CONTRACT.md) and [lab acceptance procedure](docs/LAB-ACCEPTANCE.md) prepare 0.27.0 for controlled lab testing. All 201 diagnostic/verification commands support local --dry-run. Actual lab acceptance and remaining remote resource bounds are open release gates.
 
 [Playbookctl](docs/PLAYBOOKCTL.md) starts 0.28.0 with local registered playbook discovery, exact target validation and native syntax-only checking. Remote execution remains disabled. [Playbook development plan](docs/PLAYBOOK-DEVELOPMENT.md) maps Phase A to existing primitives and gates the runner and maintenance authorization separately.
+
+Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 reviewed SHA-256-pinned diagnostic files. Maintenance stays disabled. See docs/PLAYBOOKCTL.md for confirmation, result semantics and lab-only constraints.

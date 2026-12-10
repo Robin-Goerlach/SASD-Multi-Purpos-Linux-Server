@@ -208,10 +208,15 @@ def build_catalog(catalog_parser):
         for path, leaf in leaves(parser):
             record = local_record(namespace, parser.prog, path, leaf, doc)
             if namespace == "playbook":
-                record.update(result_contract="playbook-local-v1", host_required=path==("validate",),
-                              uses_inventory_options=path==("validate",),
+                record.update(result_contract="playbook-diagnostic-v1" if path==("run",) else "playbook-local-v1",
+                              host_required=path in {("validate",),("run",)},
+                              uses_inventory_options=path in {("validate",),("run",)},
                               prerequisites=["Explicit trusted ansible-toolbox source checkout"],
                               side_effects=["Local syntax-check subprocess only"] if path==("syntax",) else ["Local metadata reads only"])
+                if path==("run",):
+                    record.update(backend="ansible-playbook",perspective="target",
+                                  prerequisites=["Trusted checkout matching reviewed diagnostic SHA-256", "Active exact host in sasd_targets", "Ansible Core, OpenSSH and verified host key", "Target Python and native tools"],
+                                  side_effects=["Read-only intent; SSH/session logs, native I/O and network activity possible"])
                 record["parameters"] += [p for p in parameters(playbookctl.common_parser()) if p["name"]=="source_root"]
                 record["parameters"][-1]["required_at_runtime"] = True
             operations.append(record)
@@ -241,7 +246,8 @@ def build_catalog(catalog_parser):
                 "inventory-export": {"format": "Raw native inventory YAML or JSON"},
                 "backup-evidence-v1": {"format": "Validated local evidence JSON; errors on stderr"},
                 "catalog-local-v1": {"format": "Local catalog JSON envelope or --version text"},
-                "playbook-local-v1": {"format": "Local playbook metadata or syntax envelope; no target execution"}},
+                "playbook-local-v1": {"format": "Local playbook metadata or syntax envelope; no target execution"},
+                "playbook-diagnostic-v1": {"format": "Native diagnostic playbook recap and bounded probe evidence; require exit 0/status ok/diagnosis_complete true"}},
             "limitations": ["Declared parser metadata only; additional runtime validation and authorization apply",
                             "Prerequisites are descriptive, not exhaustive or machine-verified",
                             "No target queries, execution dispatch, scheduler or playbook authorization",

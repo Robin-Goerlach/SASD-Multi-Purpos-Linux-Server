@@ -8,7 +8,7 @@
       ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
     - name: "Run bounded read-only probes"
       ansible.builtin.command: {"argv":"{{ item.argv }}"}
-      loop: [{"label":"df -P -B1","argv":["/usr/bin/timeout","--kill-after=2s","20s","df","-P","-B1"],"required":true},{"label":"df -Pi","argv":["/usr/bin/timeout","--kill-after=2s","20s","df","-Pi"],"required":true},{"label":"findmnt -rn -o TARGET,SOURCE,FSTYPE","argv":["/usr/bin/timeout","--kill-after=2s","20s","findmnt","-rn","-o","TARGET,SOURCE,FSTYPE"],"required":true}]
+      loop: [{"label":"df --local -P -B1","argv":["/usr/bin/timeout","--kill-after=2s","20s","df","--local","-P","-B1"],"required":true},{"label":"df --local -Pi","argv":["/usr/bin/timeout","--kill-after=2s","20s","df","--local","-Pi"],"required":true},{"label":"findmnt -rn -o TARGET,FSTYPE,VFS-OPTIONS","argv":["/usr/bin/timeout","--kill-after=2s","20s","findmnt","-rn","-o","TARGET,FSTYPE,VFS-OPTIONS"],"required":true}]
       loop_control: {"label":"{{ item.label }}"}
       register: "sasd_probe"
       changed_when: false

@@ -9,13 +9,13 @@ release gates. The monitoring server remains a separate caller.
 | Stage | Deliverable | Gate |
 | --- | --- | --- |
 | 0.28 | registered playbook discovery, local target validation, syntax | no remote dispatch |
-| next | diagnostic-only native runner | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
+| 0.29 | diagnostic-only native runner (implemented, CI pending) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
 | next | maintenance contract and local policy | separately approved host/operation, typed parameters, explicit apply, least privilege, check-mode and independent postcondition, no global sudo grant |
 | next | Phase A common incidents | review existing 24 diagnosis and 2 maintenance files first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
-Future runner must fail closed on missing/ambiguous recap, zero hosts,
+The diagnostic runner is designed to fail closed on missing/ambiguous recap, zero hosts,
 unexpected host, skipped required precheck, timeout, output limit and
 contradictory status. Check mode is not authorization or a sandbox.
 No arbitrary shell, extra-vars passthrough, caller-supplied playbook
@@ -60,3 +60,8 @@ post-measurement and independent verifyctl filesystem condition.
 Failure or insufficient reclaimed bytes must remain distinguishable.
 Follow with dedicated scratch policy and then individually approved
 service recovery. Physical lab results must be recorded separately.
+
+The 0.29 runner pins reviewed diagnostic bytes and validates the expected
+four-task structure, per-probe evidence and native recap. Maintenance
+is still disabled. Native local integration is covered by CI; actual SSH
+and target resource/privacy acceptance remain open.

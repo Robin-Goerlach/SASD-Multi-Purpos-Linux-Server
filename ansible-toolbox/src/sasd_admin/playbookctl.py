@@ -1,20 +1,24 @@
-"""Catalog-restricted playbook discovery, local validation and syntax only."""
+"""Registered playbook discovery, validation and read-only diagnosis."""
 import argparse
 import json
 import os
 from pathlib import Path
 import sys
 import tempfile
-from . import __version__, inventory, remote, playbook_catalog
+import time
+import uuid
+from datetime import datetime, timezone
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
     "show": "Show one exact registered ID and content hash",
     "search": "Search registered IDs and descriptions",
     "catalog": "Export the verified local catalog metadata",
-    "capabilities": "Report local catalog coverage and disabled execution",
+    "capabilities": "Report local catalog coverage and diagnostic execution eligibility",
     "validate": "Validate exact playbook and active inventory host locally",
     "syntax": "Run native Ansible syntax-check on isolated copied YAML only",
+    "run": "Execute one reviewed diagnostic playbook on one explicitly confirmed host",
 }
 
 def common_parser():
@@ -34,10 +38,13 @@ def command_parser(common=None):
             child.add_argument("--kind", choices=("diagnose", "maintain"))
         elif name == "search":
             child.add_argument("query")
-        elif name in {"show", "validate", "syntax"}:
+        elif name in {"show", "validate", "syntax", "run"}:
             child.add_argument("id")
-            if name == "validate":
+            if name in {"validate", "run"}:
                 child.add_argument("host")
+            if name == "run":
+                child.add_argument("--confirm-diagnostic", action="store_true", required=True)
+                child.add_argument("--timeout", type=int, default=90)
             if name == "syntax":
                 child.add_argument("--timeout", type=int, default=30)
     return parser
@@ -61,11 +68,11 @@ def syntax(blob, timeout):
     return {"syntax_passed": True, "backend_rc": result["rc"], "duration_ms": result["duration_ms"],
             "target_readiness": "not_checked", "execution_enabled": False}
 
-def execute(options, args):
+def execute(options, args, envelope):
     inventory.require(options.source_root is not None, "Explicit --source-root is required.")
-    if args.command != "validate":
+    if args.command not in {"validate", "run"}:
         inventory.require(all(getattr(options, key) is None for key in ("scope","inventory","profile","provider")),
-                          "Inventory options apply only to validate.")
+                          "Inventory options apply only to validate or run.")
     catalog, blobs = playbook_catalog.load(options.source_root)
     rows = catalog["playbooks"]
     if args.command == "catalog":
@@ -74,7 +81,9 @@ def execute(options, args):
         return {"registered": len(rows),
                 "diagnose": sum(row["kind"] == "diagnose" for row in rows),
                 "maintain": sum(row["kind"] == "maintain" for row in rows),
-                "execution_enabled": False, "target_readiness": "not_checked",
+                "execution_enabled": catalog["execution_enabled"],
+                "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
+                "maintenance_runnable": 0, "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
         return {"playbooks": [row for row in rows if args.kind is None or row["kind"] == args.kind]}
@@ -88,11 +97,19 @@ def execute(options, args):
         return row
     if args.command == "syntax":
         return {"playbook":row, **syntax(blobs[args.id], args.timeout)}
-    if args.command == "validate":
+    if args.command in {"validate", "run"}:
         if options.inventory is not None:
             options.scope = "explicit"
         path = inventory.resolve_path(options)
-        remote.select_target(path, args.host, required_group="sasd_targets")
+        target = remote.select_target(path, args.host, required_group="sasd_targets")
+        if args.command == "run":
+            inventory.require(row["execution_enabled"] and row["kind"]=="diagnose",
+                              "Only reviewed diagnostic playbooks may execute; maintenance is disabled.")
+            envelope.update(execution_enabled=True, playbook_id=row["id"], host=args.host,
+                            playbook_sha256=row["sha256"],catalog_sha256=catalog["catalog_sha256"])
+            outcome=playbook_runner.run(target,args.id,blobs[args.id],args.timeout,envelope)
+            envelope.update(status=outcome["status"],exit_code=outcome["exit_code"])
+            return {**outcome["data"],"verification_passed":None,"health_verified":False}
         return {"playbook":row, "host":args.host, "local_validation_passed":True,
                 "target_readiness":"not_checked", "verification_passed":None,
                 "execution_enabled":False, "approval_granted":False,
@@ -103,11 +120,15 @@ def main(argv=None):
     common = common_parser()
     options, rest = common.parse_known_args(argv)
     args = command_parser(common).parse_args(rest)
+    started=time.monotonic()
     result = {"schema_version":1,"toolbox_version":__version__,"tool_id":"playbook."+args.command,
-              "execution_mode":"local-syntax" if args.command=="syntax" else "local-only",
-              "target_contacted":False,"changed":False,"execution_enabled":False}
+              "execution_mode":"diagnostic" if args.command=="run" else "local-syntax" if args.command=="syntax" else "local-only",
+              "target_contacted":False,"changed":False,"execution_enabled":False,
+              "dispatch_attempted":False,"request_id":str(uuid.uuid4()),
+              "started_at_utc":datetime.now(timezone.utc).isoformat()}
     try:
-        result.update(status="ok",exit_code=0,data=execute(options,args))
+        result.update(status="ok",exit_code=0)
+        result["data"]=execute(options,args,result)
         if args.command=="validate":
             result["status"]="planned"
     except inventory.InventoryError as exc:
@@ -116,6 +137,8 @@ def main(argv=None):
         result.update(status="error",exit_code=exc.code,error=str(exc),data={})
     except OSError:
         result.update(status="error",exit_code=5,error="Local source or prerequisite unavailable.",data={})
+    result["finished_at_utc"]=datetime.now(timezone.utc).isoformat()
+    result["elapsed_ms"]=round((time.monotonic()-started)*1000)
     print(json.dumps(result,ensure_ascii=True,indent=None if options.format=="json" else 2))
     return result["exit_code"]
 

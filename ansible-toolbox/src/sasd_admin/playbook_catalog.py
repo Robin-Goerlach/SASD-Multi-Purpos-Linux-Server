@@ -11,6 +11,7 @@ import re
 import stat
 
 from .inventory import load_yaml, require, unique_json
+from .playbook_review import REVIEWED
 
 MAX_BYTES = 1024 * 1024
 ID = re.compile(r"(diagnose|maintain)/[a-z0-9][a-z0-9-]{0,63}/[a-z0-9][a-z0-9-]{0,63}\Z")
@@ -98,12 +99,13 @@ def load(root):
         validate_structure(blob)
         records[identity] = {**row, "sha256": digest(blob), "bytes": len(blob),
                              "may_change_managed_state": kind == "maintain",
-                             "execution_enabled": False, "target_group": "sasd_targets",
+                             "execution_enabled": kind == "diagnose" and REVIEWED.get(identity) == digest(blob),
+                             "target_group": "sasd_targets",
                              "target_readiness": "not_checked", "parameters": []}
         blobs[identity] = blob
     return {"schema_version": 1, "catalog_sha256": digest(raw),
             "playbooks": [records[key] for key in sorted(records)],
-            "execution_enabled": False}, blobs
+            "execution_enabled": any(row["execution_enabled"] for row in records.values())}, blobs
 
 def exact(catalog, identity):
     rows = [row for row in catalog["playbooks"] if row["id"] == identity]

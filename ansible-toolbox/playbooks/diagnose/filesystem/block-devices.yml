@@ -8,7 +8,7 @@
       ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
     - name: "Run bounded read-only probes"
       ansible.builtin.command: {"argv":"{{ item.argv }}"}
-      loop: [{"label":"lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,RO","argv":["/usr/bin/timeout","--kill-after=2s","20s","lsblk","-o","NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,RO"],"required":true},{"label":"findmnt -rn -o TARGET,SOURCE,FSTYPE,OPTIONS","argv":["/usr/bin/timeout","--kill-after=2s","20s","findmnt","-rn","-o","TARGET,SOURCE,FSTYPE,OPTIONS"],"required":true}]
+      loop: [{"label":"lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,RO","argv":["/usr/bin/timeout","--kill-after=2s","20s","lsblk","-o","NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS,RO"],"required":true},{"label":"findmnt -rn -o TARGET,FSTYPE,VFS-OPTIONS","argv":["/usr/bin/timeout","--kill-after=2s","20s","findmnt","-rn","-o","TARGET,FSTYPE,VFS-OPTIONS"],"required":true}]
       loop_control: {"label":"{{ item.label }}"}
       register: "sasd_probe"
       changed_when: false

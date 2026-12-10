@@ -206,6 +206,32 @@ def execute_plan(directory,dev,entries,constraints,guard,clock=time.time_ns):
     return result
 
 
+@contextmanager
+def locked_workspace():
+    """Shared verified workspace and cooperative lock for producer/checker."""
+    mount=current_mount()
+    with workspace() as (directory,root,parent):
+        dev=os.fstat(root).st_dev
+        identity=lambda info:(info.st_dev,info.st_ino)
+        original=identity(os.fstat(directory))
+        parent_id=identity(os.fstat(parent))
+        root_id=identity(os.fstat(root))
+        with workspace_lock(directory,dev) as lock_guard:
+            marker=verify_marker(directory,dev)
+            def guard():
+                require(current_mount()==mount,"scratch_mount_changed")
+                require(identity(os.stat("/",follow_symlinks=False))==root_id
+                        and identity(os.stat("/tmp",follow_symlinks=False))==parent_id
+                        and identity(os.stat("sasd-remediation",dir_fd=parent,follow_symlinks=False))==original
+                        and trust.trusted(os.fstat(directory),0o700)
+                        and os.fstat(parent).st_uid==0 and stat.S_IMODE(os.fstat(parent).st_mode)==0o1777,
+                        "scratch_directory_changed")
+                lock_guard()
+                require(verify_marker(directory,dev)==marker,"scratch_marker_changed")
+            guard()
+            yield directory,dev,guard
+
+
 def candidate(controller_constraints,caller,*,apply=False):
     """Internal root-side orchestration; not an installed or exposed command.
 
@@ -227,39 +253,23 @@ def candidate(controller_constraints,caller,*,apply=False):
     effective={"mount":"/","trigger_max_available_bytes":min(low,grant["trigger_max_available_bytes"]),
                "required_min_available_bytes":max(high,grant["required_min_available_bytes"])}
     deadline=time.monotonic()+30
-    mount=current_mount()
-    with workspace() as (directory,root,parent):
-        dev=os.fstat(root).st_dev
-        identity=lambda info:(info.st_dev,info.st_ino)
-        original=identity(os.fstat(directory))
-        parent_id=identity(os.fstat(parent))
-        root_id=identity(os.fstat(root))
-        with workspace_lock(directory,dev) as lock_guard:
-            marker=verify_marker(directory,dev)
-            def guard():
-                require(time.monotonic()<deadline,"scratch_deadline")
-                require(current_mount()==mount,"scratch_mount_changed")
-                require(identity(os.stat("/",follow_symlinks=False))==root_id
-                        and identity(os.stat("/tmp",follow_symlinks=False))==parent_id
-                        and identity(os.stat("sasd-remediation",dir_fd=parent,follow_symlinks=False))==original
-                        and trust.trusted(os.fstat(directory),0o700)
-                        and os.fstat(parent).st_uid==0 and stat.S_IMODE(os.fstat(parent).st_mode)==0o1777,
-                        "scratch_directory_changed")
-                lock_guard()
-                require(verify_marker(directory,dev)==marker,"scratch_marker_changed")
-                fresh=trust.read_trusted(POLICY,16384,0o600)
-                require(fresh==raw,"target_policy_changed")
-                trust.parse_policy(fresh,datetime.now(timezone.utc))
-            guard()
-            entries,summary=plan(directory,dev,time.time_ns())
-            guard()
-            if apply:
-                return execute_plan(directory,dev,entries,effective,guard)
-            free=available(directory)
-            guard()
-            decision=("not_needed" if free>effective["trigger_max_available_bytes"] else
-                      "candidate" if summary["eligible_allocated_bytes"] else "no_eligible_scratch")
-            return {"decision":decision,**summary,"root_available_bytes":free,
-                    "effective_constraints":effective,"changed":False,"apply_enabled":False,
-                    "approval_granted":False,"verification_passed":None,
-                    "caller_identity_verified":False}
+    with locked_workspace() as (directory,dev,workspace_guard):
+        def guard():
+            require(time.monotonic()<deadline,"scratch_deadline")
+            workspace_guard()
+            fresh=trust.read_trusted(POLICY,16384,0o600)
+            require(fresh==raw,"target_policy_changed")
+            trust.parse_policy(fresh,datetime.now(timezone.utc))
+        guard()
+        entries,summary=plan(directory,dev,time.time_ns())
+        guard()
+        if apply:
+            return execute_plan(directory,dev,entries,effective,guard)
+        free=available(directory)
+        guard()
+        decision=("not_needed" if free>effective["trigger_max_available_bytes"] else
+                  "candidate" if summary["eligible_allocated_bytes"] else "no_eligible_scratch")
+        return {"decision":decision,**summary,"root_available_bytes":free,
+                "effective_constraints":effective,"changed":False,"apply_enabled":False,
+                "approval_granted":False,"verification_passed":None,
+                "caller_identity_verified":False}

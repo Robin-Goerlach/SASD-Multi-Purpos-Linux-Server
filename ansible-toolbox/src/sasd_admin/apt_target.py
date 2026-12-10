@@ -1,3 +1,4 @@
+#!/usr/bin/python3 -IS
 import json, os, re, stat, subprocess, selectors, time
 
 CACHE = "/var/cache/apt/archives"
@@ -126,11 +127,13 @@ def observe():
 from contextlib import contextmanager, ExitStack
 from datetime import datetime, timedelta, timezone
 import errno
+import hashlib
 import fcntl
 import signal
 import sys
 
-VERSION="0.31.1"
+VERSION="0.31.3"
+INSTALLED="/usr/local/libexec/sasd/apt-cache-check"
 POLICY="/etc/sasd-maintenance/apt-cache.json"
 LOCKS=("/var/lib/dpkg/lock-frontend","/var/lib/dpkg/lock",
        "/var/lib/apt/lists/lock",CACHE+"/lock")
@@ -288,11 +291,26 @@ def locking_enabled():
     raw=bounded_config("shell","NOLOCK","Debug::NoLocking")
     return raw in (b"",b"NOLOCK=''\n",b"NOLOCK='false'\n",b"NOLOCK='0'\n",b"NOLOCK='no'\n")
 
-def check(now):
+def delegated_identity(env):
+    """Sudo-provided identity, trusted only under the documented exact rule."""
+    user,uid=env.get("SUDO_USER"),env.get("SUDO_UID")
+    require(isinstance(user,str) and NAME.fullmatch(user) and user not in {"root","_apt"}
+            and isinstance(uid,str) and re.fullmatch(r"[1-9][0-9]{0,9}",uid),
+            "delegated_identity_missing")
+    require(integer(int(uid),1,2**32-2),"delegated_identity_invalid")
+    return user,int(uid)
+
+def installed_digest():
+    require(os.path.abspath(__file__)==INSTALLED,"unexpected_helper_location")
+    return hashlib.sha256(read_trusted(INSTALLED,128*1024,0o755)).hexdigest()
+
+def check(now,caller=None):
     grant=parse_policy(read_trusted(POLICY,16384,0o600),now)
     accounts=local_accounts(read_trusted("/etc/passwd",256*1024))
     require(accounts.get(grant["account"])==grant["uid"] and "_apt" in accounts
             and accounts["_apt"]!=0,"target_account_mismatch")
+    if caller is not None:
+        require(caller==(grant["account"],grant["uid"]),"delegated_account_mismatch")
     # Check layout before opening any native lock for writing.
     first=observe()
     require(first.get("state")=="observed","observation_unavailable")
@@ -316,7 +334,8 @@ def check(now):
             decision="candidate"
         return {"decision":decision,"target_policy_current":True,"account_exists":True,
                 "native_locks_obtained_during_check":True,"partial_empty_at_check":True,
-                "observation":data,"required_min_available_bytes":grant["required_min_available_bytes"]}
+                "observation":data,"required_min_available_bytes":grant["required_min_available_bytes"],
+                "trigger_max_available_bytes":grant["trigger_max_available_bytes"]}
 
 def alarm_handler(signum,frame):
     raise TimeoutError()
@@ -328,12 +347,19 @@ def main(argv=None):
             "verification_passed":None,"caller_identity_verified":False}
     code=7
     try:
-        require(argv==["--check"],"only_check_supported")
+        require(argv in (["--check"],["--check-delegated"]),"only_check_supported")
         require(os.getuid()==0 and os.geteuid()==0 and sys.flags.isolated and sys.flags.no_site,
                 "root_console_isolated_python_required")
         signal.signal(signal.SIGALRM,alarm_handler)
         signal.alarm(20)
-        result["data"]=check(datetime.now(timezone.utc))
+        if argv==["--check-delegated"]:
+            caller=delegated_identity(os.environ)
+            digest=installed_digest()
+            result["data"]=check(datetime.now(timezone.utc),caller)
+            result.update(caller_identity_verified=True,caller_account=caller[0],
+                          helper_sha256=digest)
+        else:
+            result["data"]=check(datetime.now(timezone.utc))
         code=0 if result["data"]["decision"] in {"candidate","not_needed"} else 7
         result["status"]="planned" if result["data"]["decision"]=="candidate" else "not_needed" if code==0 else "blocked"
     except Blocked as exc:

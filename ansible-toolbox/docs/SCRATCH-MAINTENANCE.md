@@ -110,3 +110,5 @@ H05 APT laboratory/privileged apply gates remain open in parallel.
 No automatic scheduler, retry, repair decision or production deployment.
 
 0.32.1 adds the explicit work_file/release API and standalone reproducible check-only bundle. See [SCRATCH-PRODUCER-API.md](SCRATCH-PRODUCER-API.md). Remote dispatch and apply remain disabled.
+
+0.32.2 integrates the scratch helper into pinned delegated and combined readiness checks, with independent root baseline measurements. See [SCRATCH-WORKFLOW-ACCEPTANCE.md](SCRATCH-WORKFLOW-ACCEPTANCE.md). Actual privileged apply and laboratory acceptance remain open.

@@ -85,3 +85,5 @@ and target resource/privacy acceptance remain open.
 0.32.0 adds the H06 dedicated scratch internal candidate, producer lifecycle contract, cooperative lock and fixture-tested cleanup. Legacy scratch become apply is disabled and the example no longer contains a cleanup age. See SCRATCH-MAINTENANCE.md. Producer integration, check-only transport and native acceptance remain open.
 
 0.32.1 provides a shared locked workspace, producer work_file/release API, standalone check-only scratch bundle and fixture tests. No remote scratch dispatch or apply. See SCRATCH-PRODUCER-API.md.
+
+0.32.2 integrates H06 delegated and combined readiness with pinned SSH, helper digest validation and independent root baseline. See SCRATCH-WORKFLOW-ACCEPTANCE.md. H05/H06 apply and native acceptance remain open; H14 controlled service restart candidate can proceed in parallel.

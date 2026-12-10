@@ -122,3 +122,5 @@ Version 0.31.5 adds `playbookctl maintenance-check` to compose APT readiness obs
 Version 0.32.0 introduces the dedicated scratch candidate with explicit lifecycle naming, seven-day minimum age, cooperative flock and goal-based fixture cleanup. Both legacy maintenance apply paths are disabled. [Scratch maintenance](docs/SCRATCH-MAINTENANCE.md).
 
 Version 0.32.1 adds the local scratch producer API and reproducible standalone check-only helper bundle. See [producer API](docs/SCRATCH-PRODUCER-API.md). No remote scratch dispatch, sudo installation or apply.
+
+Version 0.32.2 extends privileged-precheck and maintenance-check to the dedicated scratch candidate. See [scratch readiness](docs/SCRATCH-WORKFLOW-ACCEPTANCE.md). No privileged apply or production deployment.

@@ -137,3 +137,9 @@ Requires the separately accepted target check-only executable and narrow sudo bo
     playbookctl maintenance-check maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-maintenance-check
 
 One explicit check-only workflow with revalidation, shared time budget and independent baseline; not a cleanup or approval. See [APT-WORKFLOW-ACCEPTANCE.md](APT-WORKFLOW-ACCEPTANCE.md).
+
+## Scratch readiness (0.32.2)
+
+    playbookctl maintenance-check maintain/filesystem/tmp-scratch-cleanup lab01 -g --source-root . --confirm-maintenance-check
+
+The existing privileged-precheck also accepts this ID. The private workspace cannot be inspected by the ordinary precheck. Combined readiness uses independent pinned root measurements and a check-only helper. See [SCRATCH-WORKFLOW-ACCEPTANCE.md](SCRATCH-WORKFLOW-ACCEPTANCE.md). No apply.

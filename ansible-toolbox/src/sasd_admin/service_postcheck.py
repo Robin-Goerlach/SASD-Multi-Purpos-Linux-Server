@@ -115,6 +115,24 @@ def functional_status(raw):
 
 def run(target, constraints, timeout, *, host_key, revalidate,
         clock=time.monotonic, sleep=time.sleep):
+    """Controller transport adapter: only the exact pinned operations."""
+    observed = False
+
+    def read(operation, limit):
+        nonlocal observed
+        raw = native(remote.ansible_probe(target,operation,limit,host_key=host_key))
+        observed = True
+        return raw
+
+    result = observe_window(constraints, timeout, read=read, revalidate=revalidate,
+                            clock=clock, sleep=sleep)
+    result["data"].update(host_key_verified=observed,
+                          target_readiness="observed" if observed else "not_checked")
+    return result
+
+
+def observe_window(constraints, timeout, *, read, revalidate,
+                   clock=time.monotonic, sleep=time.sleep, expected_identity=None):
     """Three state/HTTP/state rounds under one deadline and policy snapshot.
 
     Fixed monotonic intervals between completed rounds; every native
@@ -126,8 +144,7 @@ def run(target, constraints, timeout, *, host_key, revalidate,
                       "Service postcheck timeout must be 30..120 seconds.")
     deadline = clock()+timeout
     samples = []
-    observed = False
-    identity = None
+    identity = expected_identity
     first_completed = None
     last_completed = None
     state_passed = None
@@ -141,15 +158,12 @@ def run(target, constraints, timeout, *, host_key, revalidate,
         return left
 
     def probe(operation):
-        nonlocal observed
         revalidate()
         # Round down so an individual transport cannot exceed the budget.
         left = math.floor(remaining())
         if left < 1:
             raise remote.RemoteError("Independent verification deadline.",6)
-        result = remote.ansible_probe(target,operation,min(30,left),host_key=host_key)
-        raw = native(result)
-        observed = True
+        raw = read(operation,min(30,left))
         revalidate()
         remaining()
         return raw
@@ -168,7 +182,6 @@ def run(target, constraints, timeout, *, host_key, revalidate,
                 "observed_window_ms":max(0,math.floor(elapsed*1000)),
                 "state_passed":state_passed,"functional_passed":functional_passed,
                 "stability_passed":stability_passed,"verification_passed":passed,
-                "host_key_verified":observed,"target_readiness":"observed" if observed else "not_checked",
                 "native_start_attempted":False,"repair_attributed":False,
                 "attempt_ledger_changed":False,"execution_enabled":False,
                 "approval_granted":False,"apply_enabled":False}}

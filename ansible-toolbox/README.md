@@ -132,3 +132,5 @@ Version 0.33.1 adds internal H14 target policy and persistent attempt accounting
 Version 0.33.2 adds a reproducible delegated H14 check-only helper, policy-pinned strict report validation and an internal disabled lab start candidate. See [service recovery helper](docs/SERVICE-RECOVERY-HELPER.md). No privileged service mutation is exposed.
 
 Version 0.33.3 adds a read-only H14 lab postcheck, checking fixed target-loopback HTTP and stable systemd invocation over three pinned observation rounds. See [service postcheck](docs/SERVICE-RECOVERY-POSTCHECK.md). No service start or attempt completion is exposed.
+
+Version 0.33.4 adds combined H14 readiness, fixture-tested same-attempt completion sequencing and a disposable Bookworm lab fixture and acceptance matrix. See [service recovery lab](docs/SERVICE-RECOVERY-LAB.md). Native apply remains disabled.

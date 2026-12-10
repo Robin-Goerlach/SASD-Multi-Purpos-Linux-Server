@@ -102,3 +102,7 @@ The standalone helper and pinned controller report validation now exist, with an
 ## 0.33.3 independent verification
 
 A separately invoked pinned lab postcheck now observes three state/HTTP/state rounds and validates stable invocation identity. No mutation or attempt completion. See [SERVICE-RECOVERY-POSTCHECK.md](SERVICE-RECOVERY-POSTCHECK.md).
+
+## 0.33.4 integration
+
+Combined readiness, fixture-tested internal completion under the same attempt lock, fixed lab fixture and disk-content review now exist. No native apply. See [SERVICE-RECOVERY-LAB.md](SERVICE-RECOVERY-LAB.md).

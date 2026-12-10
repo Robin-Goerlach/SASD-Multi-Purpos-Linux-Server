@@ -5,7 +5,7 @@ start is not released until reviewed unit/dependency and independent
 functional verification are implemented. Tests substitute dispatch.
 """
 import subprocess
-from . import apt_target as trust, service_helper, service_model, service_target
+from . import apt_target as trust, service_helper, service_model, service_target, service_postcheck, remote, inventory
 
 APPLY_ENABLED = False
 LAB_UNIT = "sasd-recovery-lab.service"
@@ -24,13 +24,15 @@ def native_start(unit):
                           timeout=20, check=False).returncode
 
 
-def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispatch):
+def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispatch,
+                    post_read=None, post_clock=None, post_sleep=None):
     """Internal sequencing for a future trusted helper, fixture-tested only.
 
     All callbacks are trusted internal functions, never remote inputs.
     review must independently establish configuration/dependency safety.
-    No successful native result is classified as verified. Caller must
-    hold the same lock through later independent verification/completion.
+    Optional post_read is an internal fresh observation adapter, not an
+    imported report. Caller must hold the same lock through completion.
+    No public entry point supplies this adapter; native apply remains gated.
     """
     trust.require(grant["unit"] == LAB_UNIT, "native_start_lab_only")
     intent = {"unit": LAB_UNIT, "action": "start-failed"}
@@ -38,6 +40,13 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
               "dispatch_attempted": False, "native_completed": None,
               "verification_passed": None, "changed": False}
     identity = None
+
+    def guard():
+        # Same internal lock guard used by the durable ledger itself.
+        ledger._check()
+        revalidate()
+        ledger._check()
+
     try:
         revalidate()
         trust.require(review() is True, "unit_review_not_established")
@@ -48,12 +57,12 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
         trust.require(first["decision"] == "candidate", "service_not_candidate")
         identity = ledger.reserve(grant, clock())
         result["attempt_reserved"] = True
-        revalidate()
+        guard()
         trust.require(review() is True, "unit_review_not_established")
         second = service_model.assess(observe(), intent)
         trust.require(second["decision"] == "candidate" and
                       second["observation"] == first["observation"], "service_state_changed")
-        revalidate()
+        guard()
         result.update(dispatch_attempted=True, changed=None)
         rc = dispatch(LAB_UNIT)
         trust.require(type(rc) is int, "invalid_native_result")
@@ -62,10 +71,37 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
             ledger.finish(identity, "failed", clock())
             result["decision"] = "native_failed"
         else:
-            # Remain reserved, with no reusable authorization token.
+            # Remain reserved unless the same locked call obtains fresh evidence.
             result["decision"] = "awaiting_independent_verification"
+            if post_read is not None:
+                guard()
+                trust.require(review() is True, "unit_review_not_established")
+                options = {}
+                if post_clock is not None:
+                    options["clock"] = post_clock
+                if post_sleep is not None:
+                    options["sleep"] = post_sleep
+                # Establish a fresh post-dispatch instance and require every
+                # subsequent sample to match it. No report supplied by a caller.
+                anchor = service_postcheck.healthy_identity(service_postcheck.decode_state(
+                    post_read(service_postcheck.STATE_OPERATION, 20)))
+                trust.require(anchor is not None, "post_start_instance_unavailable")
+                guard()
+                verified = service_postcheck.observe_window(intent, 120, read=post_read,
+                    revalidate=guard, expected_identity=anchor, **options)
+                guard()
+                trust.require(review() is True, "unit_review_not_established")
+                guard()
+                decision = verified["data"]["verification_passed"]
+                outcome = "verified" if decision is True else "failed" if decision is False else "unknown"
+                ledger.finish(identity, outcome, clock())
+                result["verification_passed"] = decision
+                result["decision"] = ("condition_verified" if decision is True else
+                                      "verification_failed" if decision is False else "unknown")
+                result["verification"] = verified["data"]
         return result
-    except (trust.Blocked, OSError, ValueError, TimeoutError, subprocess.TimeoutExpired):
+    except (trust.Blocked, OSError, ValueError, TimeoutError, subprocess.TimeoutExpired,
+            remote.RemoteError, inventory.InventoryError, TypeError, KeyError):
         if identity is not None:
             try:
                 ledger.finish(identity, "unknown", clock())

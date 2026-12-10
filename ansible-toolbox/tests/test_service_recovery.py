@@ -148,7 +148,11 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual(result["status"],"planned")
                 self.assertTrue(result["target_contacted"])
                 self.assertFalse(result["data"]["approval_granted"])
-                self.assertEqual(call("maintenance-check","--confirm-maintenance-check")["exit_code"],3)
+                with patch("sasd_admin.service_workflow.check",return_value={
+                        "status":"planned","exit_code":0,"data":{"decision":"candidate_only",
+                        "target_readiness":"observed"}}) as combined:
+                    self.assertEqual(call("maintenance-check","--confirm-maintenance-check")["exit_code"],0)
+                    combined.assert_called_once()
                 with patch("sasd_admin.service_privileged.run",return_value={
                         "status":"planned","exit_code":0,"data":{"decision":"candidate",
                         "target_readiness":"observed","privileged_check_completed":True}}) as delegated:

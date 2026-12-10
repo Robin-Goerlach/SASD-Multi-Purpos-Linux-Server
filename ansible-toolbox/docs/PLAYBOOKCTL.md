@@ -155,3 +155,9 @@ Requires the separately reviewed, exact check-only target helper and policy/ledg
     playbookctl postcheck maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-postcheck
 
 Read-only fixed lab HTTP and systemd stability observations under pinned SSH and current controller policy. See [SERVICE-RECOVERY-POSTCHECK.md](SERVICE-RECOVERY-POSTCHECK.md). No apply, attempt completion or proof of repair causality.
+
+## Combined service readiness (0.33.4)
+
+    playbookctl maintenance-check maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-maintenance-check
+
+Compares initial, delegated and final independent observation; candidate_only is not authorization. See [SERVICE-RECOVERY-LAB.md](SERVICE-RECOVERY-LAB.md). No apply.

@@ -1,4 +1,4 @@
-# Development status — 0.27.0
+# Development status — 0.28.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,8 +6,8 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.26.0: all six CI runs succeeded. 0.27.0 adds local previews and lab acceptance preparation.
-25 primary administration CLIs including inventory and sasdctl; 201 individual
+0.27.0: all six CI runs succeeded. 0.28.0 starts registered playbook discovery and validation.
+26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
 (24 diagnose, 2 maintain), all originally implemented-unverified. No
@@ -82,8 +82,9 @@ remain substantial.
 | 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI passed) |
 | 0.25 | local CLI-derived catalog and discovery (implemented; CI passed) |
 | 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI passed) |
-| 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI pending) |
-| next | registered playbook design and runner, original H hitlist mapping; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
+| 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI pending) |
+| next | diagnostic-only runner, maintenance authorization and Phase A implementation; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

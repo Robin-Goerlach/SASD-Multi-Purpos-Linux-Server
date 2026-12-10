@@ -37,6 +37,8 @@ mkdir "$HOME"
 "$tmp/venv/bin/cgroupctl" --version
 "$tmp/venv/bin/verifyctl" --version
 "$tmp/venv/bin/sasdctl" --version
+"$tmp/venv/bin/playbookctl" --version
+"$tmp/venv/bin/sasd-playbookctl" --source-root "$PWD" capabilities --format json >/dev/null
 "$tmp/venv/bin/sasdctl" show verify.https --format json >/dev/null
 "$tmp/venv/bin/sasdctl" catalog --format json >/dev/null
 "$tmp/venv/bin/sasd-verifyctl" --help >/dev/null
@@ -116,4 +118,6 @@ test ! -e "$tmp/venv/bin/sasd-cgroupctl"
 test ! -e "$tmp/venv/bin/verifyctl"
 test ! -e "$tmp/venv/bin/sasd-verifyctl"
 test ! -e "$tmp/venv/bin/sasdctl"
+test ! -e "$tmp/venv/bin/playbookctl"
+test ! -e "$tmp/venv/bin/sasd-playbookctl"
 test -f "$XDG_CONFIG_HOME/sasd-ansible/inventory/hosts.yml"

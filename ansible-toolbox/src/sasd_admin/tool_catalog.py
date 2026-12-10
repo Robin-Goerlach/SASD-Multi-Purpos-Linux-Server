@@ -193,6 +193,7 @@ def local_record(namespace, program, path, parser, doc):
 
 
 def build_catalog(catalog_parser):
+    from . import playbookctl
     operations = []
     for builder, doc in BUILDERS:
         namespace, parser = builder(describe=True)
@@ -202,9 +203,18 @@ def build_catalog(catalog_parser):
     helper_ns, helper = backup_evidence.main(describe=True)
     for namespace, parser, doc in (("inventory", inv, "INVENTORY.md"),
                                    (helper_ns, helper, "BACKUPCTL.md"),
-                                   ("catalog", catalog_parser, "SASDCTL.md")):
+                                   ("catalog", catalog_parser, "SASDCTL.md"),
+                                   ("playbook", playbookctl.command_parser(), "PLAYBOOKCTL.md")):
         for path, leaf in leaves(parser):
-            operations.append(local_record(namespace, parser.prog, path, leaf, doc))
+            record = local_record(namespace, parser.prog, path, leaf, doc)
+            if namespace == "playbook":
+                record.update(result_contract="playbook-local-v1", host_required=path==("validate",),
+                              uses_inventory_options=path==("validate",),
+                              prerequisites=["Explicit trusted ansible-toolbox source checkout"],
+                              side_effects=["Local syntax-check subprocess only"] if path==("syntax",) else ["Local metadata reads only"])
+                record["parameters"] += [p for p in parameters(playbookctl.common_parser()) if p["name"]=="source_root"]
+                record["parameters"][-1]["required_at_runtime"] = True
+            operations.append(record)
     operations.sort(key=lambda row: row["id"])
     if len({row["id"] for row in operations}) != len(operations):
         raise ValueError("Duplicate operation identifiers.")
@@ -230,7 +240,8 @@ def build_catalog(catalog_parser):
                 "inventory-local": {"format": "Existing inventory command-dependent text/YAML or JSON envelope"},
                 "inventory-export": {"format": "Raw native inventory YAML or JSON"},
                 "backup-evidence-v1": {"format": "Validated local evidence JSON; errors on stderr"},
-                "catalog-local-v1": {"format": "Local catalog JSON envelope or --version text"}},
+                "catalog-local-v1": {"format": "Local catalog JSON envelope or --version text"},
+                "playbook-local-v1": {"format": "Local playbook metadata or syntax envelope; no target execution"}},
             "limitations": ["Declared parser metadata only; additional runtime validation and authorization apply",
                             "Prerequisites are descriptive, not exhaustive or machine-verified",
                             "No target queries, execution dispatch, scheduler or playbook authorization",

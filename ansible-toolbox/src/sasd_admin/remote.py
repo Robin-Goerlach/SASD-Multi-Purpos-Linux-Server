@@ -32,7 +32,7 @@ class RemoteError(Exception):
         super().__init__(message)
         self.code = code
 
-def select_target(path, name):
+def select_target(path, name, *, required_group=None):
     """Resolve exactly one active host, never an Ansible pattern or plugin."""
     valid_name(name)
     raw, info = read_regular(path)
@@ -44,6 +44,9 @@ def select_target(path, name):
     root, inactive = parse_document(raw)
     require(name not in inactive, "Host is disabled.")
     require(name in root["hosts"], "Host not present in the selected inventory.")
+    if required_group is not None:
+        require(name in root["children"].get(required_group, {}).get("hosts", {}),
+                "Host is not a member of the required inventory group.")
     variables = root["hosts"][name]
     address = variables.get("ansible_host", name)
     require(valid_address(address), "Invalid target address.")

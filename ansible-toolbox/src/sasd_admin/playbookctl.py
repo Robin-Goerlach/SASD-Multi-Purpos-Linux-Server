@@ -120,13 +120,23 @@ def execute(options, args, envelope):
                             exit_code=0 if result["policy_matched"] else 3,
                             host=args.host,playbook_id=row["id"],playbook_sha256=row["sha256"],
                             catalog_sha256=catalog["catalog_sha256"])
+            # The public key is internal transport configuration, not result data.
+            host_key = result.pop("_host_key", None)
             if args.command == "policy-check" or not result["policy_matched"]:
                 return result
             inventory.require(row["id"] == apt_preflight.ID, "Only APT precheck is implemented.")
             inventory.require(type(args.timeout) is int and 1<=args.timeout<=120,
                               "Timeout must be 1..120 seconds.")
+            from .host_pin import decode
+            decode(host_key)
+            # Re-read the administrator policy before dispatch. Reject changes,
+            # including expiration, rather than automatically using new grants.
+            fresh_grants, fresh_digest = maintenance_policy.load(catalog)
+            fresh = maintenance_policy.evaluate(fresh_grants,fresh_digest,target,row,os.geteuid(),datetime.now(timezone.utc))
+            inventory.require(fresh_digest == digest and fresh == {**result,"_host_key":host_key},
+                              "Maintenance policy changed or expired before dispatch.")
             envelope.update(dispatch_attempted=True,target_contacted=None)
-            outcome=apt_preflight.run(target,result["constraints"],args.timeout)
+            outcome=apt_preflight.run(target,result["constraints"],args.timeout,host_key=host_key)
             envelope.update(status=outcome["status"],exit_code=outcome["exit_code"])
             if "observation" in outcome["data"]:
                 envelope["target_contacted"]=True

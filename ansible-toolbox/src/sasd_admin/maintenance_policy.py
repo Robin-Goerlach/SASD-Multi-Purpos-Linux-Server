@@ -11,7 +11,7 @@ import os
 import re
 import stat
 
-from . import inventory
+from . import inventory, host_pin
 
 POLICY_PATH = "/etc/sasd-ansible/maintenance-policy.json"
 MAX_BYTES = 256 * 1024
@@ -102,7 +102,7 @@ def parse(raw, catalog):
     except (ValueError, UnicodeError, RecursionError) as exc:
         raise inventory.InventoryError("Invalid maintenance policy JSON.") from exc
     require(isinstance(document, dict) and set(document) == {"schema_version", "grants"}
-            and type(document["schema_version"]) is int and document["schema_version"] == 1,
+            and type(document["schema_version"]) is int and document["schema_version"] == 2,
             "Unsupported maintenance policy schema.")
     grants = document["grants"]
     require(isinstance(grants, list) and len(grants) <= MAX_GRANTS, "Invalid maintenance grant count.")
@@ -113,7 +113,7 @@ def parse(raw, catalog):
         require(isinstance(grant, dict) and set(grant) == {
             "host", "address", "ssh_user", "ssh_port", "controller_uid",
             "playbook_id", "playbook_sha256", "approval_ref", "not_before_utc",
-            "expires_at_utc", "constraints"},
+            "expires_at_utc", "constraints", "ssh_host_ed25519"},
             "Invalid maintenance grant fields.")
         host = grant["host"]
         inventory.valid_name(host)
@@ -140,6 +140,7 @@ def parse(raw, catalog):
                 "Unregistered or unsupported maintenance operation.")
         require(isinstance(digest, str) and SHA256.fullmatch(digest)
                 and digest == rows[identity]["sha256"], "Stale or invalid maintenance playbook digest.")
+        host_pin.decode(grant["ssh_host_ed25519"])
         ref = grant["approval_ref"]
         require(isinstance(ref, str) and REFERENCE.fullmatch(ref) and ref not in references,
                 "Approval references must be exact and unique.")
@@ -181,7 +182,8 @@ def evaluate(grants, digest, target, row, uid, now):
     base = {"policy_sha256":digest,"policy_valid":True,"policy_matched":False,
             "approval_granted":False,"execution_enabled":False,
             "privileges_verified":False,"preconditions_verified":False,
-            "target_readiness":"not_checked","verification_passed":None}
+            "target_readiness":"not_checked","verification_passed":None,
+            "host_key_verified":False}
     if row["kind"] != "maintain" or row["id"] not in SUPPORTED:
         return {**base,"reason":"unsupported_operation"}
     if uid == 0:
@@ -198,4 +200,6 @@ def evaluate(grants, digest, target, row, uid, now):
         return {**base,"reason":"outside_validity_window"}
     return {**base,"policy_matched":True,"reason":"local_eligibility_only",
             "approval_ref":grant["approval_ref"],"expires_at_utc":grant["expires_at_utc"],
-            "constraints":dict(grant["constraints"])}
+            "constraints":dict(grant["constraints"]),
+            "host_key_fingerprint":host_pin.fingerprint(grant["ssh_host_ed25519"]),
+            "_host_key":grant["ssh_host_ed25519"]}

@@ -1,4 +1,5 @@
 """APT candidate observations, policy gate and future postcondition fixtures."""
+import base64
 import contextlib
 import io
 import json
@@ -11,6 +12,9 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 from sasd_admin import apt_preflight as apt, inventory, maintenance_policy, playbook_catalog, playbookctl, remote
 
+from sasd_admin import host_pin
+KEY=base64.b64encode(host_pin.WIRE_PREFIX+b"x"*32).decode("ascii")
+
 ROOT=Path(__file__).resolve().parents[1]
 CONSTRAINTS={"mount":"/","trigger_max_available_bytes":100,"required_min_available_bytes":200}
 OBS={"state":"observed","root_available_bytes":100,"root_filesystem":"ext4",
@@ -20,7 +24,7 @@ OBS={"state":"observed","root_available_bytes":100,"root_filesystem":"ext4",
 ROOT_MOUNT="25 1 8:1 / / rw,relatime - ext4 /dev/sda1 rw\n"
 GRANT={"policy_matched":True,"approval_granted":False,"execution_enabled":False,
        "privileges_verified":False,"preconditions_verified":False,"verification_passed":None,
-       "constraints":CONSTRAINTS}
+       "constraints":CONSTRAINTS,"_host_key":KEY,"host_key_verified":False}
 
 def outcome(data,code=0,stderr=""):
     return {"exit_code":code,"status":"ok" if code==0 else "failed",
@@ -118,7 +122,7 @@ class PreflightTests(unittest.TestCase):
 
     def test_cli_policy_and_failure(self):
         with patch.object(maintenance_policy,"load",return_value=([],"a"*64)), \
-             patch.object(maintenance_policy,"evaluate",return_value=GRANT), \
+             patch.object(maintenance_policy,"evaluate",side_effect=lambda *a:dict(GRANT)), \
              patch.object(remote,"ansible_probe",return_value=outcome(OBS)) as probe:
             args=["precheck",apt.ID,"lab01","-i",str(self.path),"--confirm-precheck"]
             result=self.call(*args)
@@ -129,6 +133,9 @@ class PreflightTests(unittest.TestCase):
             self.assertTrue(result["dispatch_attempted"])
             self.assertTrue(result["target_contacted"])
             probe.assert_called_once()
+            self.assertEqual(probe.call_args.kwargs["host_key"],KEY)
+            self.assertTrue(result["data"]["host_key_verified"])
+            self.assertNotIn(KEY,json.dumps(result))
             probe.reset_mock()
             self.assertEqual(self.call(*args,"--timeout","0")["exit_code"],3)
             self.assertEqual(self.call("precheck",apt.ID,"outside","-i",str(self.path),
@@ -144,7 +151,7 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(result["status"],"denied")
             self.assertFalse(result["dispatch_attempted"])
         with patch.object(remote,"ansible_probe",return_value=outcome(OBS,stderr="PRIVATE")):
-            result=apt.run({},CONSTRAINTS,30)
+            result=apt.run({},CONSTRAINTS,30,host_key=KEY)
             self.assertEqual(result["exit_code"],7)
             self.assertNotIn("PRIVATE",json.dumps(result))
 

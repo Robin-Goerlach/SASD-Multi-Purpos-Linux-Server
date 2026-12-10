@@ -77,8 +77,8 @@ def assess(data, constraints):
             "reclaimable_bytes_verified":False}
 
 
-def run(target, constraints, timeout):
-    result=remote.ansible_probe(target,"maintenance.apt-preflight",timeout)
+def run(target, constraints, timeout, *, host_key):
+    result=remote.ansible_probe(target,"maintenance.apt-preflight",timeout,host_key=host_key)
     if result["exit_code"]!=0:
         code=6 if result.get("data",{}).get("rc")==124 else result["exit_code"]
         return {"status":"error","exit_code":code,"data":{"decision":"unknown","blockers":["probe_failed"]}}
@@ -87,6 +87,7 @@ def run(target, constraints, timeout):
     if native.get("stderr","").strip():
         return {"status":"error","exit_code":7,"data":{"decision":"unknown","blockers":["native_warning"]}}
     data=assess(decode(native.get("stdout")),constraints)
+    data["host_key_verified"]=True
     decision=data["decision"]
     return {"status":"planned" if decision=="candidate" else "not_needed" if decision=="not_needed" else "blocked",
             "exit_code":0 if decision in {"candidate","not_needed"} else 5 if decision=="unknown" else 7,

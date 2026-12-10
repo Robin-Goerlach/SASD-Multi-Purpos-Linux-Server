@@ -135,13 +135,17 @@ def run_process(argv, timeout, cwd=None, env=None):
             "duration_ms": round((time.monotonic() - started) * 1000)}
 
 
-def prepare_ansible(directory, target):
+def prepare_ansible(directory, target, *, host_key=None):
     """Generate an isolated inventory snapshot; never load site plugins/vars."""
     inventory = directory / "hosts.json"
     inventory.write_text(json.dumps({"all": {"hosts": {"sasd_target": {
         "ansible_host": target["address"], "ansible_user": target["user"],
         "ansible_port": target["port"]}}}}), encoding="utf-8")
     inventory.chmod(0o600)
+    ssh_options = SSH_OPTIONS
+    if host_key is not None:
+        from .host_pin import options
+        ssh_options += options(directory,host_key)
     config = directory / "ansible.cfg"
     callback = Path(__file__).with_name("callbacks")
     # Path supplied by installed toolbox, not by an inventory or CLI argument.
@@ -153,7 +157,7 @@ def prepare_ansible(directory, target):
                       "retry_files_enabled = False\n"
                       "interpreter_python = auto_silent\n"
                       "[ssh_connection]\n"
-                      f"ssh_args = {' '.join(SSH_OPTIONS)}\n",
+                      f"ssh_args = {' '.join(ssh_options)}\n",
                       encoding="utf-8")
     config.chmod(0o600)
     env = clean_env()
@@ -751,7 +755,12 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
 def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_name=None,
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
-                  db_engine=None, db_port=None, cgroup=None):
+                  db_engine=None, db_port=None, cgroup=None, host_key=None):
+    if operation == "maintenance.apt-preflight":
+        from .host_pin import decode
+        decode(host_key)
+    else:
+        require(host_key is None, "Pinned SSH is reserved for maintenance probes.")
     module, arguments = operation_spec(operation, device, unit=unit, query_name=query_name,
                                        boot_index=boot_index, manager=manager, package_name=package_name,
                                        certificate_path=certificate_path, vm_name=vm_name,
@@ -760,9 +769,10 @@ def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_n
                                        db_engine=db_engine, db_port=db_port, cgroup=cgroup)
     ansible = executable("ansible")
     executable("ssh")
-    with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-") as work:
+    with tempfile.TemporaryDirectory(prefix="sasd-ad-hoc-", dir="/tmp" if host_key is not None else None) as work:
         directory = Path(work)
-        inventory, env = prepare_ansible(directory, target)
+        inventory, env = (prepare_ansible(directory, target, host_key=host_key)
+                          if host_key is not None else prepare_ansible(directory, target))
         # SSH only, explicit one-host alias, no become, no dynamic inventory.
         outcome = run_process([ansible, "sasd_target", "-i", str(inventory),
                                "-c", "ssh", "-f", "1", "-T", "5",

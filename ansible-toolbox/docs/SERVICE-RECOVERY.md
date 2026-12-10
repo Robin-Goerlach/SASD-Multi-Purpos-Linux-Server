@@ -90,3 +90,7 @@ systemd version before implementing the target helper.
 
 References: systemctl(1), systemd.unit(5), systemd.service(5);
 https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
+
+## 0.33.1 target-side foundations
+
+The internal target policy, host lock and durable attempt ledger now exist. No helper is installed or callable, and no service action is enabled. See [SERVICE-RECOVERY-TARGET.md](SERVICE-RECOVERY-TARGET.md) for the contract and remaining acceptance gates.

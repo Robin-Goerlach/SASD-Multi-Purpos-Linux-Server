@@ -126,3 +126,5 @@ Version 0.32.1 adds the local scratch producer API and reproducible standalone c
 Version 0.32.2 extends privileged-precheck and maintenance-check to the dedicated scratch candidate. See [scratch readiness](docs/SCRATCH-WORKFLOW-ACCEPTANCE.md). No privileged apply or production deployment.
 
 Version 0.33.0 adds the registered H14 failed-service recovery candidate and policy-pinned read-only `playbookctl precheck`. See [service recovery](docs/SERVICE-RECOVERY.md). No service mutation is exposed.
+
+Version 0.33.1 adds internal H14 target policy and persistent attempt accounting (host lock, durable reservation, cooldown, fail-closed completion). See [target recovery foundations](docs/SERVICE-RECOVERY-TARGET.md). No privileged entry point or service mutation is exposed.

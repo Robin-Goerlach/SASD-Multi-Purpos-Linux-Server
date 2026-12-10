@@ -95,3 +95,5 @@ Before enabling a real apply entry point:
 
 No deployment, production permission, monitoring scheduler or
 automatic recovery decision is supplied.
+
+0.31.5 composes the readiness chain and adds strict completion evidence validation. See [APT-WORKFLOW-ACCEPTANCE.md](APT-WORKFLOW-ACCEPTANCE.md). No apply entry point or integrated privileged mutation helper is released.

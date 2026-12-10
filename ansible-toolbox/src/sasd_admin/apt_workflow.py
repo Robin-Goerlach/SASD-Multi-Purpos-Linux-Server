@@ -15,9 +15,9 @@ def unsigned(value, maximum=MAX_BYTES):
 
 def measurement(data, minimum):
     """Reject missing, contradictory or unpinned evidence."""
-    need(isinstance(data,dict))
-    value=data.get("available_bytes")
-    if data.get("verification_passed") is None:
+    need(isinstance(data,dict) and {"available_bytes","verification_passed","exit_code"}<=set(data))
+    value=data["available_bytes"]
+    if data["verification_passed"] is None:
         need(value is None and type(data.get("exit_code")) is int and data["exit_code"]!=0)
         return None
     need(unsigned(value) and data.get("host_key_verified") is True
@@ -57,6 +57,7 @@ def check(target,constraints,timeout,*,host_key,revalidate):
             return finish("blocked",first["exit_code"],"unprivileged_check_failed")
         if first["data"]["decision"]=="not_needed":
             revalidate()
+            need(first["data"].get("host_key_verified") is True)
             return finish("not_needed",0,"above_controller_trigger")
         need(first["data"]["decision"]=="candidate" and first["data"].get("host_key_verified") is True)
         second=step("privileged",lambda t:apt_privileged.run(target,constraints,t,host_key=host_key))
@@ -111,6 +112,7 @@ def completion(cleanup, verification, minimum):
     attempted,removed,allocated=(cleanup[k] for k in ("attempted_count","confirmed_removed_count","confirmed_allocated_bytes_removed"))
     before,after=cleanup["before_available_bytes"],cleanup["after_available_bytes"]
     status=cleanup["status"]
+    need(isinstance(status,str))
     need(unsigned(attempted,4096) and unsigned(removed,attempted) and unsigned(allocated)
          and (removed>0 or allocated==0) and cleanup["verification_passed"] is None
          and cleanup["changed"] is (True if removed else None if attempted else False)

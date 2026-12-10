@@ -116,3 +116,5 @@ Version 0.31.2 requires a controller maintenance policy schema 2 with an indepen
 Version 0.31.3 adds `playbookctl privileged-precheck` for a separately reviewed check-only target helper via pinned SSH. Both policies constrain the result; no apply, automatic helper installation or sudo rule is supplied. See [delegated APT check](docs/APT-DELEGATED-CHECK.md).
 
 Version 0.31.4 adds an internal, release-gated APT archive cleanup candidate and independent pinned root free-space postcheck. Only temporary fixtures are removed in tests. No apply command or production privilege grant. See [APT cleanup candidate](docs/APT-CLEANUP-CANDIDATE.md).
+
+Version 0.31.5 adds `playbookctl maintenance-check` to compose APT readiness observations, plus a future completion contract and [lab handoff](docs/APT-WORKFLOW-ACCEPTANCE.md). Apply remains disabled.

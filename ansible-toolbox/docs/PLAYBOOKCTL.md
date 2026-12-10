@@ -131,3 +131,9 @@ Requires matching policy and explicit confirmation of a disposable target. This 
     playbookctl privileged-precheck maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-privileged-precheck
 
 Requires the separately accepted target check-only executable and narrow sudo boundary. See [APT-DELEGATED-CHECK.md](APT-DELEGATED-CHECK.md). No apply; only a lab candidate.
+
+## Combined APT maintenance readiness (0.31.5)
+
+    playbookctl maintenance-check maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-maintenance-check
+
+One explicit check-only workflow with revalidation, shared time budget and independent baseline; not a cleanup or approval. See [APT-WORKFLOW-ACCEPTANCE.md](APT-WORKFLOW-ACCEPTANCE.md).

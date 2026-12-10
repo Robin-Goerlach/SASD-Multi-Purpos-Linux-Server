@@ -79,3 +79,5 @@ and target resource/privacy acceptance remain open.
 0.31.3 implements a delegated check-only transport, strict helper evidence and the intersection of controller/target policy limits. Actual SSH/sudo and target lab acceptance remain open. No mutation. See APT-DELEGATED-CHECK.md.
 
 0.31.4 implements the gated archive-only cleanup core and independent pinned postcheck, with disposable unlink fixture tests. No apply dispatch; native SSH/sudo and Debian acceptance are still required. See APT-CLEANUP-CANDIDATE.md. H06 scratch candidate may proceed in parallel without claiming H05 accepted.
+
+0.31.5 composes APT readiness, tests the cleanup-to-completion contract on temporary fixtures and prepares the H05 laboratory handoff. Actual apply integration remains open; H06 development can proceed in parallel without claiming H05 accepted. See APT-WORKFLOW-ACCEPTANCE.md.

@@ -138,3 +138,5 @@ Version 0.33.4 adds combined H14 readiness, fixture-tested same-attempt completi
 Version 0.33.5 adds an internal lab-only selected effective systemd configuration, direct dependency/conflict and job review, plus a fixed local native postcheck adapter. See [manager review](docs/SERVICE-RECOVERY-MANAGER-REVIEW.md). No apply is exposed.
 
 Version 0.33.6 adds a reusable bounded systemd relationship graph, internal lab graph adapter and elapsed attempt budget. See [graph review](docs/SERVICE-RECOVERY-GRAPH.md). Native apply remains disabled.
+
+Version 0.33.7 adds internal listener-to-main-process evidence and an explicit deny-only H14 native-start release boundary. See [release gate and lab evidence](docs/SERVICE-RECOVERY-RELEASE-GATE.md). No apply is exposed; actual lab acceptance remains open.

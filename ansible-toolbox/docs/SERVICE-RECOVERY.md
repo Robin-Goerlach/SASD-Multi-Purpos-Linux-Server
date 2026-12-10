@@ -114,3 +114,7 @@ Internal lab-only selected effective property, direct dependency/conflict and jo
 ## 0.33.6 indirect relationship review
 
 Internal selected transitive graph, cycle/conflict analysis and shared elapsed attempt budget. No released apply. See [SERVICE-RECOVERY-GRAPH.md](SERVICE-RECOVERY-GRAPH.md).
+
+## 0.33.7 release boundary
+
+Internal bounded listener evidence and explicit native-start denial; H14 remains implemented-unverified while H15 development can proceed independently. See [SERVICE-RECOVERY-RELEASE-GATE.md](SERVICE-RECOVERY-RELEASE-GATE.md).

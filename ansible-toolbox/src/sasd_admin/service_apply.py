@@ -7,7 +7,7 @@ functional verification are implemented. Tests substitute dispatch.
 import subprocess
 import math
 import time
-from . import apt_target as trust, service_helper, service_model, service_target, service_postcheck, remote, inventory
+from . import apt_target as trust, service_helper, service_model, service_target, service_postcheck, remote, inventory, service_lab_gate
 
 APPLY_ENABLED = False
 LAB_UNIT = "sasd-recovery-lab.service"
@@ -17,6 +17,7 @@ TOTAL_TIMEOUT = 240
 def native_start(unit):
     """One exact lab unit, no restart/reset/enable, no caller options."""
     trust.require(APPLY_ENABLED, "apply_not_released")
+    service_lab_gate.require_release()
     trust.require(unit == LAB_UNIT, "native_start_lab_only")
     # Future native path; timeout cannot establish whether a queued job
     # completed. No automatic job cancellation or retry.

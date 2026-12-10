@@ -127,3 +127,7 @@ test matrix have not been executed on a real VM in this change.
 ## 0.33.5 follow-up
 
 Selected manager settings, direct pull-in dependencies, conflicts and pending jobs now have an internal lab-only reviewer. The fixed local native postcheck adapter is also implemented but not released or integrated into a privileged helper. See [SERVICE-RECOVERY-MANAGER-REVIEW.md](SERVICE-RECOVERY-MANAGER-REVIEW.md). Actual Bookworm property/edge acceptance and transitive review remain required.
+
+## 0.33.7 lab gate
+
+Internal listener-to-main-process evidence and explicit deny-only release boundary are available. See [SERVICE-RECOVERY-RELEASE-GATE.md](SERVICE-RECOVERY-RELEASE-GATE.md) for the eight open release gates and evidence sheet. No native apply is released or accepted.

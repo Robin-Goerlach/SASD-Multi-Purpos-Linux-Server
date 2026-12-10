@@ -149,7 +149,12 @@ class RecoveryTests(unittest.TestCase):
                 self.assertTrue(result["target_contacted"])
                 self.assertFalse(result["data"]["approval_granted"])
                 self.assertEqual(call("maintenance-check","--confirm-maintenance-check")["exit_code"],3)
-                self.assertEqual(call("privileged-precheck","--confirm-privileged-precheck")["exit_code"],3)
+                with patch("sasd_admin.service_privileged.run",return_value={
+                        "status":"planned","exit_code":0,"data":{"decision":"candidate",
+                        "target_readiness":"observed","privileged_check_completed":True}}) as delegated:
+                    privileged=call("privileged-precheck","--confirm-privileged-precheck")
+                    self.assertTrue(privileged["data"]["privileged_check_completed"])
+                    delegated.assert_called_once()
                 self.assertEqual(call("run","--confirm-diagnostic")["exit_code"],3)
                 self.assertEqual(probe.call_count,1)
             with patch.object(maintenance_policy,"read_policy",return_value=b'{"schema_version":2,"grants":[]}'), \

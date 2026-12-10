@@ -143,3 +143,9 @@ One explicit check-only workflow with revalidation, shared time budget and indep
     playbookctl maintenance-check maintain/filesystem/tmp-scratch-cleanup lab01 -g --source-root . --confirm-maintenance-check
 
 The existing privileged-precheck also accepts this ID. The private workspace cannot be inspected by the ordinary precheck. Combined readiness uses independent pinned root measurements and a check-only helper. See [SCRATCH-WORKFLOW-ACCEPTANCE.md](SCRATCH-WORKFLOW-ACCEPTANCE.md). No apply.
+
+## Delegated service recovery precheck (0.33.2)
+
+    playbookctl privileged-precheck maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-privileged-precheck
+
+Requires the separately reviewed, exact check-only target helper and policy/ledger. See [SERVICE-RECOVERY-HELPER.md](SERVICE-RECOVERY-HELPER.md). No apply or combined service maintenance-check yet.

@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -22,7 +22,7 @@ DESCRIPTIONS = {
     "policy-validate": "Validate the fixed administrator-owned local maintenance policy",
     "policy-check": "Check local maintenance eligibility for one exact host and playbook",
     "precheck": "Observe APT cache or one failed-service candidate after local policy match; no mutation",
-    "privileged-precheck": "Request an exact delegated APT or scratch check-only helper; no cleanup",
+    "privileged-precheck": "Request an exact delegated APT, scratch or service check-only helper; no mutation",
     "maintenance-check": "Run combined APT or scratch readiness checks; never apply maintenance",
 }
 
@@ -102,7 +102,7 @@ def execute(options, args, envelope):
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
                 "maintenance_runnable": 0, "maintenance_policy_check": True,
                 "apt_precheck": True, "apt_privileged_precheck": True, "apt_maintenance_check": True, "scratch_privileged_precheck": True,
-                "scratch_maintenance_check": True, "service_recovery_precheck": True,
+                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True,
                 "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
@@ -135,8 +135,8 @@ def execute(options, args, envelope):
                 return result
             inventory.require(row["id"] in {apt_preflight.ID,scratch_workflow.ID,service_recovery.ID}, "Unsupported maintenance check.")
             is_service=row["id"]==service_recovery.ID
-            inventory.require(not is_service or args.command=="precheck",
-                              "Service recovery supports read-only precheck only.")
+            inventory.require(not is_service or args.command in {"precheck","privileged-precheck"},
+                              "Service recovery supports read-only prechecks only.")
             is_scratch=row["id"]==scratch_workflow.ID
             inventory.require(not is_scratch or args.command!="precheck",
                               "Scratch workspace is private; use maintenance-check or privileged-precheck.")
@@ -156,7 +156,9 @@ def execute(options, args, envelope):
             revalidate()
             envelope.update(dispatch_attempted=True,target_contacted=None)
             if is_service:
-                outcome=service_recovery.run(target,result["constraints"],args.timeout,host_key=host_key)
+                probe=service_privileged.run if args.command=="privileged-precheck" else service_recovery.run
+                outcome=probe(target,result["constraints"],args.timeout,host_key=host_key)
+                revalidate()
             elif args.command=="maintenance-check":
                 workflow=scratch_workflow if is_scratch else apt_workflow
                 outcome=workflow.check(target,result["constraints"],args.timeout,

@@ -109,3 +109,7 @@ real root-owned fixture, concurrent processes/controllers, process kill
 at each transition, crash/reboot and storage durability, sudo boundary,
 unit/dependency/config review and independent functional verification.
 No production acceptance or service execution.
+
+## 0.33.2 follow-up
+
+The standalone check-only helper now reads policy and attempt eligibility under the host lock. It does not mutate the ledger. The internal start sequence remains gated off. See [SERVICE-RECOVERY-HELPER.md](SERVICE-RECOVERY-HELPER.md).

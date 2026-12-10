@@ -19,7 +19,7 @@ import uuid
 from typing import NamedTuple
 
 from . import apt_target as trust
-from .service_recovery import SUPPORTED_UNITS
+from .service_model import SUPPORTED_UNITS
 
 POLICY = "/etc/sasd-maintenance/service-recovery.json"
 STATE_DIRECTORY = "/var/lib/sasd-maintenance/service-recovery"
@@ -83,7 +83,7 @@ def parse_policy(raw, now):
     return validate_grant(document["grant"], now)
 
 
-def load_grant(caller, constraints, now):
+def load_local_grant(caller, now):
     """Match root-owned local policy, actual local account and controller intent.
 
     Caller is the identity established by the future exact delegated helper,
@@ -96,10 +96,15 @@ def load_grant(caller, constraints, now):
             and caller == (grant["account"], grant["uid"]), "delegated_account_mismatch")
     accounts = trust.local_accounts(trust.read_trusted("/etc/passwd", 256*1024))
     require(accounts.get(grant["account"]) == grant["uid"], "target_account_mismatch")
+    return grant, hashlib.sha256(raw).hexdigest()
+
+
+def load_grant(caller, constraints, now):
+    grant, digest = load_local_grant(caller, now)
     require(isinstance(constraints, dict)
             and constraints == {"unit": grant["unit"], "action": grant["action"]},
             "controller_target_policy_mismatch")
-    return grant, hashlib.sha256(raw).hexdigest()
+    return grant, digest
 
 
 def revalidate_grant(snapshot, caller, constraints, now):

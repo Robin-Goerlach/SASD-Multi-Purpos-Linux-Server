@@ -3,30 +3,15 @@
 No service change, approval, sudo, arbitrary command or scheduler.
 The same native observation is intended for a later independent postcheck.
 """
-from . import inventory, remote, svcctl
+from . import inventory, remote, service_model
+from .service_model import PROPERTIES, SUPPORTED_UNITS
 
 ID = "maintain/services/failed-service-recovery"
 OPERATION = "maintenance.service-recovery-observe"
-# Deliberately small first scope. PostgreSQL aggregate/cluster units, Pi-hole,
-# SSH, firewall and network services require separate dependency/console review.
-SUPPORTED_UNITS = frozenset({
-    "sasd-recovery-lab.service", "apache2.service", "httpd.service",
-    "nginx.service", "mariadb.service",
-})
-PROPERTIES = ("Id", "LoadState", "ActiveState", "SubState", "UnitFileState",
-              "Result", "MainPID", "NRestarts", "Type", "CanStart",
-              "RefuseManualStart", "NeedDaemonReload", "Restart")
-
 
 def validate_constraints(constraints):
-    """One exact unit and one future action; no wildcard or supplied argv."""
-    inventory.require(isinstance(constraints, dict)
-                      and set(constraints) == {"unit", "action"}
-                      and isinstance(constraints["unit"], str)
-                      and constraints["unit"] in SUPPORTED_UNITS
-                      and constraints["action"] == "start-failed",
+    inventory.require(service_model.valid_constraints(constraints),
                       "Unsupported failed-service recovery constraints.")
-
 
 def observation_spec(unit):
     validate_constraints({"unit": unit, "action": "start-failed"})
@@ -43,61 +28,18 @@ def need(condition):
 
 
 def decode(stdout, unit):
-    """Strict single manager observation; no raw journal or environment."""
-    need(isinstance(stdout, str) and 0 < len(stdout) <= 8192 and stdout.isascii())
-    values = {}
-    for line in stdout.splitlines():
-        if not line:
-            continue
-        key, sep, value = line.partition("=")
-        need(sep and key in PROPERTIES and key not in values
-             and 0 < len(value) <= 255 and value.isprintable())
-        values[key] = value
-    need(set(values) == set(PROPERTIES))
-    # Alias resolution is not an authorization to act on a different unit.
-    need(values["Id"] == unit)
-    for field in ("CanStart", "RefuseManualStart", "NeedDaemonReload"):
-        need(values[field] in {"yes", "no"})
-    for field in ("MainPID", "NRestarts"):
-        number = svcctl.as_counter(values[field])
-        need(number is not None)
-        values[field] = number
-    need(values["MainPID"] <= 2**31 - 1)
-    return values
+    try:
+        return service_model.decode(stdout, unit)
+    except service_model.EvidenceError as exc:
+        raise remote.RemoteError(str(exc)) from exc
 
 
 def assess(observation, constraints):
-    """Candidate means a narrow observed failure, never permission to start."""
     validate_constraints(constraints)
-    need(isinstance(observation, dict) and observation.get("Id") == constraints["unit"])
-    blockers = []
-    for key, expected in (("LoadState", "loaded"), ("UnitFileState", "enabled"),
-                          ("CanStart", "yes"), ("RefuseManualStart", "no"),
-                          ("NeedDaemonReload", "no"), ("Restart", "no"),
-                          ("NRestarts", 0)):
-        if observation.get(key) != expected:
-            blockers.append(key)
-    if observation.get("Type") not in {"simple", "exec", "forking", "notify"}:
-        blockers.append("Type")
-    if blockers:
-        decision = "blocked"
-    elif (observation.get("ActiveState"), observation.get("SubState")) == ("active", "running"):
-        decision = "not_needed" if observation.get("MainPID", 0) > 0 else "blocked"
-        if decision == "blocked":
-            blockers.append("MainPID")
-    elif (observation.get("ActiveState"), observation.get("SubState"),
-          observation.get("Result"), observation.get("MainPID")) == ("failed", "failed", "exit-code", 0):
-        decision = "candidate"
-    else:
-        # Inactive, transitional, start-limit, OOM, signal/core-dump and
-        # unexplained failures must be investigated, not started blindly.
-        decision = "blocked"
-        blockers.append("failure_state_not_supported")
-    return {"decision": decision, "blockers": blockers, "observation": observation,
-            "unit": constraints["unit"], "proposed_action": constraints["action"],
-            "approval_granted": False, "execution_enabled": False,
-            "preconditions_verified": False, "privileges_verified": False,
-            "verification_passed": None}
+    try:
+        return service_model.assess(observation, constraints)
+    except service_model.EvidenceError as exc:
+        raise remote.RemoteError(str(exc)) from exc
 
 
 def run(target, constraints, timeout, *, host_key):

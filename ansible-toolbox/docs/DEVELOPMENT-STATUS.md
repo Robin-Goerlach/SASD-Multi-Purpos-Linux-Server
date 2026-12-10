@@ -1,4 +1,4 @@
-# Development status — 0.33.1
+# Development status — 0.33.2
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0: all six CI runs succeeded; no apply.
+0.32.1: all six CI runs succeeded. 0.32.2, 0.33.0 and 0.33.1: all six CI runs succeeded; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 27 playbooks
@@ -96,8 +96,9 @@ remain substantial.
 | 0.32.1 | shared workspace guard, producer API, reproducible standalone check-only bundle (implemented; CI passed) |
 | 0.32.2 | H06 pinned delegated check and combined independent root baseline (implemented; CI passed) |
 | 0.33.0 | H14 registered failed-service start candidate, exact policy unit, pinned read-only observation, independent postcondition classifier (implemented; CI passed) |
-| 0.33.1 | H14 internal target policy, host-wide flock, persistent attempt reservation, conservative cooldown/reboot handling and completion recording (implemented; CI pending; no helper/apply) |
-| next | H14 configuration/dependency review, narrowly delegated check-only helper, policy intersection, guarded native start and pinned functional/stability verification; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.33.1 | H14 internal target policy, host-wide flock, persistent attempt reservation, conservative cooldown/reboot handling and completion recording (implemented; CI passed; no helper/apply) |
+| 0.33.2 | H14 reproducible delegated check-only helper, strict pinned report validation, internal gated lab start sequencing (implemented; CI pending; no apply) |
+| next | H14 actual configuration/dependency review, combined readiness, pinned functional/stability verification and completion integration; controlled lab acceptance before enabling native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

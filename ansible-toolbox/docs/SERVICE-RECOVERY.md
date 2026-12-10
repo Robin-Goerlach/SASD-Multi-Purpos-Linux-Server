@@ -94,3 +94,7 @@ https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 ## 0.33.1 target-side foundations
 
 The internal target policy, host lock and durable attempt ledger now exist. No helper is installed or callable, and no service action is enabled. See [SERVICE-RECOVERY-TARGET.md](SERVICE-RECOVERY-TARGET.md) for the contract and remaining acceptance gates.
+
+## 0.33.2 delegated check-only helper
+
+The standalone helper and pinned controller report validation now exist, with an internal gated lab start candidate excluded from the bundle. No apply. See [SERVICE-RECOVERY-HELPER.md](SERVICE-RECOVERY-HELPER.md).

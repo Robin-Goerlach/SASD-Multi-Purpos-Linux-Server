@@ -27,8 +27,8 @@ workspace data. Producers write work-IDENTIFIER.tmp; when genuinely
 finished and safe to discard, close all file handles, rename to
 discard-IDENTIFIER.tmp while holding the lock, and never subsequently
 use the disposable file as input. A name alone cannot prove lifecycle
-semantics; the producer contract is required. No producer integration
-has been implemented or accepted yet. A noncooperating root process
+semantics; the producer contract is required. No application producer integration
+has been accepted yet; 0.32.1 supplies the local API. A noncooperating root process
 or external cleanup policy defeats the assumptions.
 
 Only plain root-owned 0600 single-link regular files, on the root
@@ -108,3 +108,5 @@ remains to be implemented.
 
 H05 APT laboratory/privileged apply gates remain open in parallel.
 No automatic scheduler, retry, repair decision or production deployment.
+
+0.32.1 adds the explicit work_file/release API and standalone reproducible check-only bundle. See [SCRATCH-PRODUCER-API.md](SCRATCH-PRODUCER-API.md). Remote dispatch and apply remain disabled.

@@ -83,3 +83,5 @@ and target resource/privacy acceptance remain open.
 0.31.5 composes APT readiness, tests the cleanup-to-completion contract on temporary fixtures and prepares the H05 laboratory handoff. Actual apply integration remains open; H06 development can proceed in parallel without claiming H05 accepted. See APT-WORKFLOW-ACCEPTANCE.md.
 
 0.32.0 adds the H06 dedicated scratch internal candidate, producer lifecycle contract, cooperative lock and fixture-tested cleanup. Legacy scratch become apply is disabled and the example no longer contains a cleanup age. See SCRATCH-MAINTENANCE.md. Producer integration, check-only transport and native acceptance remain open.
+
+0.32.1 provides a shared locked workspace, producer work_file/release API, standalone check-only scratch bundle and fixture tests. No remote scratch dispatch or apply. See SCRATCH-PRODUCER-API.md.

@@ -139,6 +139,7 @@ def plan(directory,dev,now_ns):
     eligible=[]
     active=recent=0
     reserved=set()
+    identifiers=set()
     with os.scandir(directory) as scan:
         for index,entry in enumerate(scan):
             require(index<MAX_ENTRIES,"scratch_entry_limit")
@@ -149,6 +150,9 @@ def plan(directory,dev,now_ns):
                 continue
             match=NAME.fullmatch(entry.name)
             require(match is not None,"unexpected_scratch_entry")
+            identifier=entry.name.split("-",1)[1][:-4]
+            require(identifier not in identifiers,"duplicate_scratch_identifier")
+            identifiers.add(identifier)
             if match[1]=="work":
                 active+=1
             elif not old(info,now_ns):
@@ -223,6 +227,7 @@ def locked_workspace():
                 require(identity(os.stat("/",follow_symlinks=False))==root_id
                         and identity(os.stat("/tmp",follow_symlinks=False))==parent_id
                         and identity(os.stat("sasd-remediation",dir_fd=parent,follow_symlinks=False))==original
+                        and trust.trusted(os.fstat(root))
                         and trust.trusted(os.fstat(directory),0o700)
                         and os.fstat(parent).st_uid==0 and stat.S_IMODE(os.fstat(parent).st_mode)==0o1777,
                         "scratch_directory_changed")

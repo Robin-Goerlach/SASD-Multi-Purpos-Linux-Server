@@ -40,18 +40,18 @@ class PlaybookTests(unittest.TestCase):
 
     def test_existing_catalog(self):
         catalog,blobs=playbook_catalog.load(ROOT)
-        self.assertEqual(len(blobs),26)
+        self.assertEqual(len(blobs),27)
         rows=catalog["playbooks"]
         self.assertEqual(sum(row["kind"]=="diagnose" for row in rows),24)
-        self.assertEqual(sum(row["kind"]=="maintain" for row in rows),2)
+        self.assertEqual(sum(row["kind"]=="maintain" for row in rows),3)
         for row in rows:
             self.assertEqual(row["sha256"],playbook_catalog.digest(blobs[row["id"]]))
             self.assertEqual(row["status"],"implemented-unverified")
             self.assertEqual(row["execution_enabled"],row["kind"]=="diagnose")
-        self.assertEqual(self.call("capabilities")["data"]["registered"],26)
+        self.assertEqual(self.call("capabilities")["data"]["registered"],27)
         self.assertEqual(self.call("capabilities")["data"]["diagnostic_runnable"],24)
         self.assertEqual(self.call("capabilities")["data"]["maintenance_runnable"],0)
-        self.assertEqual(len(self.call("list","--kind","maintain")["data"]["playbooks"]),2)
+        self.assertEqual(len(self.call("list","--kind","maintain")["data"]["playbooks"]),3)
         self.assertEqual(self.call("show",MAINTAIN)["data"]["opt_in"],"sasd_allow_apt_cache_cleanup")
         self.assertGreater(len(self.call("search","filesystem")["data"]["playbooks"]),0)
         self.assertEqual(self.call("show","../etc/passwd")["exit_code"],3)

@@ -133,3 +133,5 @@ will require separate explicit invocation and laboratory acceptance.
 0.31.2 requires schema 2 with an independently verified Ed25519 host public key per grant. Schema 1 is rejected; no automatic migration. See [MAINTENANCE-SSH-TRUST.md](MAINTENANCE-SSH-TRUST.md). The precheck now pins SSH to the policy key and revalidates the policy immediately before dispatch. No privileged execution is enabled.
 
 0.32.0 disables the remaining legacy scratch apply path and changes its YAML digest. Existing scratch grants must be reviewed, not automatically renewed. The internal scratch target policy is separate; no privileged scratch command is exposed. See SCRATCH-MAINTENANCE.md.
+
+0.33.0 extends schema 2 to the registered `maintain/services/failed-service-recovery` candidate with the exact constraint object `{"unit":"sasd-recovery-lab.service","action":"start-failed"}` (illustration only). The original storage thresholds remain unchanged for H05/H06. Only one unit per host/operation/controller grant; the exact supported list and read-only precheck are described in [SERVICE-RECOVERY.md](SERVICE-RECOVERY.md). No privileged execution or approval token is enabled.

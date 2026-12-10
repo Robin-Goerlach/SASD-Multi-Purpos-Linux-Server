@@ -1,4 +1,4 @@
-# Development status — 0.32.2
+# Development status — 0.33.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.32.1: all six CI runs succeeded. 0.32.2 integrates pinned scratch readiness; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 26 playbooks
-(24 diagnose, 2 maintain), all originally implemented-unverified. No
+the local backup evidence helper excluded. Existing catalog: 27 playbooks
+(24 diagnose, 3 maintain), all originally implemented-unverified. No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-26 existing playbooks are not a 26/74 completion ratio: one package may
+27 existing playbooks are not a 27/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -95,7 +95,8 @@ remain substantial.
 | 0.32 | H06 dedicated scratch lifecycle, bounded planning and gated cleanup core; legacy apply disabled (implemented; CI passed) |
 | 0.32.1 | shared workspace guard, producer API, reproducible standalone check-only bundle (implemented; CI passed) |
 | 0.32.2 | H06 pinned delegated check and combined independent root baseline (implemented; CI pending) |
-| next | H14 controlled service restart candidate; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.33.0 | H14 registered failed-service start candidate, exact policy unit, pinned read-only observation, independent postcondition classifier (implementation; CI pending) |
+| next | H14 target-side allowlist, configuration/dependency review, durable attempt budget, narrowly delegated helper and pinned functional/stability verification; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

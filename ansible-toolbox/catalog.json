@@ -184,6 +184,14 @@
       "kind": "maintain",
       "status": "implemented-unverified",
       "opt_in": "sasd_allow_scratch_cleanup"
+    },
+    {
+      "id": "maintain/services/failed-service-recovery",
+      "path": "playbooks/maintain/services/failed-service-recovery.yml",
+      "description": "Kontrollierte Wiederherstellung ausgefallener systemd-Dienste; nur Vorprüfung, keine Mutation",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_failed_service_recovery"
     }
   ]
 }

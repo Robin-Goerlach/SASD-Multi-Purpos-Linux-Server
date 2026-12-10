@@ -1,0 +1,18 @@
+---
+- name: "Failed systemd service recovery candidate — apply disabled"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require exactly one inventory target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+    - name: Reject all application until scoped privileges are accepted
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode
+        fail_msg: "Service changes disabled. Use playbookctl precheck for read-only evidence."
+    - name: Explain the supported observation path
+      ansible.builtin.debug:
+        msg: "This candidate cannot start or restart a service."

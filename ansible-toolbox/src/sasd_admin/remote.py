@@ -732,6 +732,10 @@ def operation_spec(operation, device=None, *, unit=None, query_name=None, boot_i
         require(device is None and unit is None, "Device/unit not allowed for DNS.")
         return network_name_spec(query_name)
     require(query_name is None, "DNS name is not supported for this operation.")
+    if operation == "maintenance.service-recovery-observe":
+        require(device is None, "Device argument is not supported for recovery observation.")
+        from .service_recovery import observation_spec
+        return observation_spec(unit)
     if operation in SERVICE_UNIT_OPERATIONS:
         require(device is None, "Device argument is not supported for service operations.")
         return service_operation_spec(operation, unit)
@@ -764,7 +768,7 @@ def ansible_probe(target, operation, timeout, device=None, *, unit=None, query_n
                   boot_index=None, manager=None, package_name=None, certificate_path=None, vm_name=None,
                   engine=None, container_id=None, dns_server=None, record_type=None, web_binary=None,
                   db_engine=None, db_port=None, cgroup=None, host_key=None):
-    if operation in {"maintenance.apt-preflight","maintenance.apt-privileged-check","maintenance.apt-postcheck","maintenance.scratch-privileged-check"}:
+    if operation in {"maintenance.apt-preflight","maintenance.apt-privileged-check","maintenance.apt-postcheck","maintenance.scratch-privileged-check","maintenance.service-recovery-observe"}:
         from .host_pin import decode
         decode(host_key)
     else:

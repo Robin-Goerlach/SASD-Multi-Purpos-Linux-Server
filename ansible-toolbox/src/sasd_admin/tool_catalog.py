@@ -209,8 +209,8 @@ def build_catalog(catalog_parser):
             record = local_record(namespace, parser.prog, path, leaf, doc)
             if namespace == "playbook":
                 record.update(result_contract="playbook-diagnostic-v1" if path==("run",) else "playbook-local-v1",
-                              host_required=path in {("validate",),("run",),("policy-check",),("precheck",),("privileged-precheck",)},
-                              uses_inventory_options=path in {("validate",),("run",),("policy-check",),("precheck",),("privileged-precheck",)},
+                              host_required=path in {("validate",),("run",),("policy-check",),("precheck",),("privileged-precheck",),("maintenance-check",)},
+                              uses_inventory_options=path in {("validate",),("run",),("policy-check",),("precheck",),("privileged-precheck",),("maintenance-check",)},
                               prerequisites=["Explicit trusted ansible-toolbox source checkout"],
                               side_effects=["Local syntax-check subprocess only"] if path==("syntax",) else ["Local metadata reads only"])
                 if path in {("policy-validate",),("policy-check",)}:
@@ -226,6 +226,11 @@ def build_catalog(catalog_parser):
                                   result_contract="playbook-precheck-v1",
                                   prerequisites=["Matching pinned controller policy", "Separately approved target policy and exact check-only sudo rule", "Reviewed installed helper"],
                                   side_effects=["Temporarily acquires native package-manager locks; no deletion or package changes"])
+                if path==("maintenance-check",):
+                    record.update(backend="ansible-ad-hoc",perspective="target",
+                                  result_contract="playbook-precheck-v1",
+                                  prerequisites=["Matching pinned controller and target policies", "Reviewed installed check-only helper and exact sudo rule"],
+                                  side_effects=["Sequential read-only observations, temporary native locks; no mutation"])
                 if path==("run",):
                     record.update(backend="ansible-playbook",perspective="target",
                                   prerequisites=["Trusted checkout matching reviewed diagnostic SHA-256", "Active exact host in sasd_targets", "Ansible Core, OpenSSH and verified host key", "Target Python and native tools"],

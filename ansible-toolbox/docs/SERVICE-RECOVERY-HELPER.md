@@ -88,3 +88,7 @@ boundary in disposable VM, then Debian 13, Rocky and openSUSE; reviewed
 unit/dependency/incident and configuration evidence, independent pinned
 functional verification, stability window, power-loss and concurrent
 process tests before releasing a real apply operation.
+
+## 0.33.3 follow-up
+
+Independent pinned lab functional/stability observation is now implemented separately. It is not yet attempt-bound completion. See [SERVICE-RECOVERY-POSTCHECK.md](SERVICE-RECOVERY-POSTCHECK.md). The check bundle and disabled native start boundary are unchanged.

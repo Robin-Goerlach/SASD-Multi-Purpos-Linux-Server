@@ -149,3 +149,9 @@ The existing privileged-precheck also accepts this ID. The private workspace can
     playbookctl privileged-precheck maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-privileged-precheck
 
 Requires the separately reviewed, exact check-only target helper and policy/ledger. See [SERVICE-RECOVERY-HELPER.md](SERVICE-RECOVERY-HELPER.md). No apply or combined service maintenance-check yet.
+
+## Independent lab service postcheck (0.33.3)
+
+    playbookctl postcheck maintain/services/failed-service-recovery lab01 -g --source-root . --confirm-postcheck
+
+Read-only fixed lab HTTP and systemd stability observations under pinned SSH and current controller policy. See [SERVICE-RECOVERY-POSTCHECK.md](SERVICE-RECOVERY-POSTCHECK.md). No apply, attempt completion or proof of repair causality.

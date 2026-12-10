@@ -155,11 +155,18 @@ class RecoveryTests(unittest.TestCase):
                     privileged=call("privileged-precheck","--confirm-privileged-precheck")
                     self.assertTrue(privileged["data"]["privileged_check_completed"])
                     delegated.assert_called_once()
+                with patch("sasd_admin.service_postcheck.run",return_value={
+                        "status":"ok","exit_code":0,"data":{"decision":"condition_observed",
+                        "verification_passed":True,"target_readiness":"observed"}}) as postcheck:
+                    observed=call("postcheck","--confirm-postcheck")
+                    self.assertTrue(observed["data"]["verification_passed"])
+                    postcheck.assert_called_once()
                 self.assertEqual(call("run","--confirm-diagnostic")["exit_code"],3)
                 self.assertEqual(probe.call_count,1)
             with patch.object(maintenance_policy,"read_policy",return_value=b'{"schema_version":2,"grants":[]}'), \
                  patch.object(remote,"ansible_probe",side_effect=AssertionError("no grant")):
                 self.assertEqual(call("precheck","--confirm-precheck")["status"],"denied")
+                self.assertEqual(call("postcheck","--confirm-postcheck")["status"],"denied")
 
 
 if __name__ == "__main__":

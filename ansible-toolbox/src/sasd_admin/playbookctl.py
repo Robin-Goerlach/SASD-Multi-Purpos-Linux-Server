@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -24,6 +24,7 @@ DESCRIPTIONS = {
     "precheck": "Observe APT cache or one failed-service candidate after local policy match; no mutation",
     "privileged-precheck": "Request an exact delegated APT, scratch or service check-only helper; no mutation",
     "maintenance-check": "Run combined APT or scratch readiness checks; never apply maintenance",
+    "postcheck": "Independently observe the reviewed lab service function and stability; no repair",
 }
 
 def common_parser():
@@ -43,9 +44,9 @@ def command_parser(common=None):
             child.add_argument("--kind", choices=("diagnose", "maintain"))
         elif name == "search":
             child.add_argument("query")
-        elif name in {"show", "validate", "syntax", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check"}:
+        elif name in {"show", "validate", "syntax", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check", "postcheck"}:
             child.add_argument("id")
-            if name in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check"}:
+            if name in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check", "postcheck"}:
                 child.add_argument("host")
             if name == "run":
                 child.add_argument("--confirm-diagnostic", action="store_true", required=True)
@@ -58,6 +59,9 @@ def command_parser(common=None):
                 child.add_argument("--timeout", type=int, default=45)
             if name == "maintenance-check":
                 child.add_argument("--confirm-maintenance-check", action="store_true", required=True)
+                child.add_argument("--timeout", type=int, default=120)
+            if name == "postcheck":
+                child.add_argument("--confirm-postcheck", action="store_true", required=True)
                 child.add_argument("--timeout", type=int, default=120)
             if name == "syntax":
                 child.add_argument("--timeout", type=int, default=30)
@@ -84,7 +88,7 @@ def syntax(blob, timeout):
 
 def execute(options, args, envelope):
     inventory.require(options.source_root is not None, "Explicit --source-root is required.")
-    if args.command not in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check"}:
+    if args.command not in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check", "postcheck"}:
         inventory.require(all(getattr(options, key) is None for key in ("scope","inventory","profile","provider")),
                           "Inventory options apply only to validate, run and maintenance checks.")
     catalog, blobs = playbook_catalog.load(options.source_root)
@@ -102,7 +106,7 @@ def execute(options, args, envelope):
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
                 "maintenance_runnable": 0, "maintenance_policy_check": True,
                 "apt_precheck": True, "apt_privileged_precheck": True, "apt_maintenance_check": True, "scratch_privileged_precheck": True,
-                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True,
+                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True, "service_lab_postcheck": True,
                 "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
@@ -117,12 +121,12 @@ def execute(options, args, envelope):
         return row
     if args.command == "syntax":
         return {"playbook":row, **syntax(blobs[args.id], args.timeout)}
-    if args.command in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check"}:
+    if args.command in {"validate", "run", "policy-check", "precheck", "privileged-precheck", "maintenance-check", "postcheck"}:
         if options.inventory is not None:
             options.scope = "explicit"
         path = inventory.resolve_path(options)
         target = remote.select_target(path, args.host, required_group="sasd_targets")
-        if args.command in {"policy-check","precheck","privileged-precheck", "maintenance-check"}:
+        if args.command in {"policy-check","precheck","privileged-precheck", "maintenance-check", "postcheck"}:
             grants, digest = maintenance_policy.load(catalog)
             result = maintenance_policy.evaluate(grants,digest,target,row,os.geteuid(),datetime.now(timezone.utc))
             envelope.update(status="planned" if result["policy_matched"] else "denied",
@@ -135,7 +139,12 @@ def execute(options, args, envelope):
                 return result
             inventory.require(row["id"] in {apt_preflight.ID,scratch_workflow.ID,service_recovery.ID}, "Unsupported maintenance check.")
             is_service=row["id"]==service_recovery.ID
-            inventory.require(not is_service or args.command in {"precheck","privileged-precheck"},
+            inventory.require(args.command!="postcheck" or is_service, "Postcheck supports the lab service only.")
+            if args.command=="postcheck":
+                service_postcheck.validate_constraints(result["constraints"])
+                inventory.require(type(args.timeout) is int and service_postcheck.MIN_TIMEOUT<=args.timeout<=120,
+                                  "Service postcheck timeout must be 30..120 seconds.")
+            inventory.require(not is_service or args.command in {"precheck","privileged-precheck","postcheck"},
                               "Service recovery supports read-only prechecks only.")
             is_scratch=row["id"]==scratch_workflow.ID
             inventory.require(not is_scratch or args.command!="precheck",
@@ -155,7 +164,9 @@ def execute(options, args, envelope):
                                   "Maintenance policy changed or expired before dispatch.")
             revalidate()
             envelope.update(dispatch_attempted=True,target_contacted=None)
-            if is_service:
+            if args.command=="postcheck":
+                outcome=service_postcheck.run(target,result["constraints"],args.timeout,host_key=host_key,revalidate=revalidate)
+            elif is_service:
                 probe=service_privileged.run if args.command=="privileged-precheck" else service_recovery.run
                 outcome=probe(target,result["constraints"],args.timeout,host_key=host_key)
                 revalidate()
@@ -193,7 +204,7 @@ def main(argv=None):
     args = command_parser(common).parse_args(rest)
     started=time.monotonic()
     result = {"schema_version":1,"toolbox_version":__version__,"tool_id":"playbook."+args.command,
-              "execution_mode":"diagnostic" if args.command=="run" else "maintenance-readiness" if args.command=="maintenance-check" else "maintenance-privileged-precheck" if args.command=="privileged-precheck" else "maintenance-precheck" if args.command=="precheck" else "local-syntax" if args.command=="syntax" else "local-only",
+              "execution_mode":"diagnostic" if args.command=="run" else "maintenance-postcheck" if args.command=="postcheck" else "maintenance-readiness" if args.command=="maintenance-check" else "maintenance-privileged-precheck" if args.command=="privileged-precheck" else "maintenance-precheck" if args.command=="precheck" else "local-syntax" if args.command=="syntax" else "local-only",
               "target_contacted":False,"changed":False,"execution_enabled":False,
               "dispatch_attempted":False,"request_id":str(uuid.uuid4()),
               "started_at_utc":datetime.now(timezone.utc).isoformat()}

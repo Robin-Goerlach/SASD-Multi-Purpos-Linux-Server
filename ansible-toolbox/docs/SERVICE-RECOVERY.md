@@ -98,3 +98,7 @@ The internal target policy, host lock and durable attempt ledger now exist. No h
 ## 0.33.2 delegated check-only helper
 
 The standalone helper and pinned controller report validation now exist, with an internal gated lab start candidate excluded from the bundle. No apply. See [SERVICE-RECOVERY-HELPER.md](SERVICE-RECOVERY-HELPER.md).
+
+## 0.33.3 independent verification
+
+A separately invoked pinned lab postcheck now observes three state/HTTP/state rounds and validates stable invocation identity. No mutation or attempt completion. See [SERVICE-RECOVERY-POSTCHECK.md](SERVICE-RECOVERY-POSTCHECK.md).

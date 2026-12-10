@@ -77,7 +77,10 @@ def postcondition(unit, after, *, native_completed, functional_passed):
     if after is None:
         state_passed = None
     else:
-        need(isinstance(after, dict) and after.get("Id") == unit)
+        try:
+            service_model.validate_observation(after, unit)
+        except service_model.EvidenceError as exc:
+            raise remote.RemoteError(str(exc)) from exc
         state_passed = (after.get("LoadState"), after.get("ActiveState"),
                         after.get("SubState")) == ("loaded", "active", "running")
         pid = after.get("MainPID")

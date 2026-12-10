@@ -1,4 +1,4 @@
-# Maintenance policy — 0.30.0, local eligibility only
+# Maintenance policy — schema 2 (0.31.2), local eligibility
 
 The policy is an administrator-maintained allowlist, not a monitoring
 decision engine. Default deny. No maintenance execution, approval token,
@@ -39,12 +39,13 @@ SHA-256 from playbookctl show after reviewing the actual file. Verify
 the target account and host key independently at the target console.
 
     {
-      "schema_version": 1,
+      "schema_version": 2,
       "grants": [{
         "host": "lab01",
         "address": "192.0.2.10",
         "ssh_user": "ops",
         "ssh_port": 22,
+        "ssh_host_ed25519": "<canonical 68-character public key blob>",
         "controller_uid": 1001,
         "playbook_id": "maintain/filesystem/apt-cache-cleanup",
         "playbook_sha256": "<64 lowercase hexadecimal digits>",
@@ -128,3 +129,5 @@ policy, clock, account or target changes after checking. Any real apply
 will require separate explicit invocation and laboratory acceptance.
 
 0.31 adds a separately confirmed read-only APT precheck after the local policy match. The APT YAML digest changed; administrators must not automatically renew old grants. See APT-CACHE-MAINTENANCE.md.
+
+0.31.2 requires schema 2 with an independently verified Ed25519 host public key per grant. Schema 1 is rejected; no automatic migration. See [MAINTENANCE-SSH-TRUST.md](MAINTENANCE-SSH-TRUST.md). The precheck now pins SSH to the policy key and revalidates the policy immediately before dispatch. No privileged execution is enabled.

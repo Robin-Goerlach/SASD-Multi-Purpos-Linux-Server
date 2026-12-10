@@ -12,7 +12,7 @@ release gates. The monitoring server remains a separate caller.
 | 0.29 | diagnostic-only native runner (implemented, CI passed) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
 | 0.30 | maintenance contract and local eligibility policy (implemented, CI passed) | separately approved host/operation, typed parameters, explicit apply, least privilege, check-mode and independent postcondition, no global sudo grant |
 | 0.31 | APT policy-gated read-only preflight; legacy become apply disabled (implemented, CI passed) | native and synthetic precheck tests; target helper and actual apply still open |
-| 0.31.1 | standalone root-side check helper; separate target policy, native lock checks (implemented, CI pending) | no apply, no sudoers; actual target lab and caller binding open |
+| 0.31.1 | standalone root-side check helper; separate target policy, native lock checks (implemented, CI passed) | no apply, no sudoers; actual target lab and caller binding open |
 | next | Phase A common incidents | review existing 24 diagnosis and 2 maintenance files first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
@@ -73,3 +73,5 @@ and target resource/privacy acceptance remain open.
 0.31 introduces precheck and postcondition classification for H05, but no actual privileged action. Follow APT-CACHE-MAINTENANCE.md to complete host-key binding, target-side privilege enforcement, native lock checks and disposable-VM acceptance before enabling apply.
 
 0.31.1 adds the check-only target helper; apply remains disabled. See APT-TARGET-HELPER.md for console invocation, native lock limitations and outstanding privilege/host-key binding gates.
+
+0.31.2 introduces policy schema 2 and exact Ed25519 host-key pinning for APT precheck, plus revalidation of the controller policy before dispatch. See MAINTENANCE-SSH-TRUST.md. Real SSH handshake and target-side caller authorization remain unaccepted; no apply is enabled.

@@ -155,6 +155,21 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(result["exit_code"],7)
             self.assertNotIn("PRIVATE",json.dumps(result))
 
+    def test_changed_policy_never_dispatches(self):
+        args=["precheck",apt.ID,"lab01","-i",str(self.path),"--confirm-precheck"]
+        with patch.object(maintenance_policy,"load",side_effect=[([],"a"*64),([],"b"*64)]), \
+             patch.object(maintenance_policy,"evaluate",side_effect=lambda *a:dict(GRANT)), \
+             patch.object(remote,"ansible_probe",side_effect=AssertionError("no dispatch")):
+            result=self.call(*args)
+        self.assertEqual(result["exit_code"],3)
+        self.assertFalse(result["dispatch_attempted"])
+        with patch.object(maintenance_policy,"load",return_value=([],"a"*64)), \
+             patch.object(maintenance_policy,"evaluate",side_effect=[dict(GRANT),{"policy_matched":False}]), \
+             patch.object(remote,"ansible_probe",side_effect=AssertionError("no dispatch")):
+            result=self.call(*args)
+        self.assertEqual(result["exit_code"],3)
+        self.assertFalse(result["dispatch_attempted"])
+
     def test_postcondition_and_legacy_gate(self):
         self.assertEqual(apt.postcondition(100,200,200,True)["result"],"condition_met")
         self.assertEqual(apt.postcondition(100,150,200,True)["result"],"insufficient_improvement")

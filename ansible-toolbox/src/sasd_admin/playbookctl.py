@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -19,6 +19,8 @@ DESCRIPTIONS = {
     "validate": "Validate exact playbook and active inventory host locally",
     "syntax": "Run native Ansible syntax-check on isolated copied YAML only",
     "run": "Execute one reviewed diagnostic playbook on one explicitly confirmed host",
+    "policy-validate": "Validate the fixed administrator-owned local maintenance policy",
+    "policy-check": "Check local maintenance eligibility for one exact host and playbook",
 }
 
 def common_parser():
@@ -38,9 +40,9 @@ def command_parser(common=None):
             child.add_argument("--kind", choices=("diagnose", "maintain"))
         elif name == "search":
             child.add_argument("query")
-        elif name in {"show", "validate", "syntax", "run"}:
+        elif name in {"show", "validate", "syntax", "run", "policy-check"}:
             child.add_argument("id")
-            if name in {"validate", "run"}:
+            if name in {"validate", "run", "policy-check"}:
                 child.add_argument("host")
             if name == "run":
                 child.add_argument("--confirm-diagnostic", action="store_true", required=True)
@@ -70,11 +72,14 @@ def syntax(blob, timeout):
 
 def execute(options, args, envelope):
     inventory.require(options.source_root is not None, "Explicit --source-root is required.")
-    if args.command not in {"validate", "run"}:
+    if args.command not in {"validate", "run", "policy-check"}:
         inventory.require(all(getattr(options, key) is None for key in ("scope","inventory","profile","provider")),
-                          "Inventory options apply only to validate or run.")
+                          "Inventory options apply only to validate, run or policy-check.")
     catalog, blobs = playbook_catalog.load(options.source_root)
     rows = catalog["playbooks"]
+    if args.command == "policy-validate":
+        grants, digest = maintenance_policy.load(catalog)
+        return maintenance_policy.summarize(grants,digest,datetime.now(timezone.utc))
     if args.command == "catalog":
         return catalog
     if args.command == "capabilities":
@@ -83,7 +88,8 @@ def execute(options, args, envelope):
                 "maintain": sum(row["kind"] == "maintain" for row in rows),
                 "execution_enabled": catalog["execution_enabled"],
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
-                "maintenance_runnable": 0, "target_readiness": "not_checked",
+                "maintenance_runnable": 0, "maintenance_policy_check": True,
+                "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
         return {"playbooks": [row for row in rows if args.kind is None or row["kind"] == args.kind]}
@@ -97,11 +103,19 @@ def execute(options, args, envelope):
         return row
     if args.command == "syntax":
         return {"playbook":row, **syntax(blobs[args.id], args.timeout)}
-    if args.command in {"validate", "run"}:
+    if args.command in {"validate", "run", "policy-check"}:
         if options.inventory is not None:
             options.scope = "explicit"
         path = inventory.resolve_path(options)
         target = remote.select_target(path, args.host, required_group="sasd_targets")
+        if args.command == "policy-check":
+            grants, digest = maintenance_policy.load(catalog)
+            result = maintenance_policy.evaluate(grants,digest,target,row,os.geteuid(),datetime.now(timezone.utc))
+            envelope.update(status="planned" if result["policy_matched"] else "denied",
+                            exit_code=0 if result["policy_matched"] else 3,
+                            host=args.host,playbook_id=row["id"],playbook_sha256=row["sha256"],
+                            catalog_sha256=catalog["catalog_sha256"])
+            return result
         if args.command == "run":
             inventory.require(row["execution_enabled"] and row["kind"]=="diagnose",
                               "Only reviewed diagnostic playbooks may execute; maintenance is disabled.")

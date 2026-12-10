@@ -1,4 +1,4 @@
-# playbookctl 0.29.0 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.30.0 — diagnostic runner and local maintenance eligibility
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -20,7 +20,7 @@ Run these examples from ansible-toolbox/. The host is a placeholder.
 list/show/search/catalog/capabilities/validate are purely local metadata
 operations. validate also reads the selected private static inventory
 and requires one exact active non-root SSH account in sasd_targets.
-Inventory scope flags before/after command, only for validate and run.
+Inventory scope flags before/after command, only for validate, run and policy-check.
 No free-form playbook path, extra vars, shell, tags, groups as targets,
 arbitrary Ansible options or privilege escalation. No user-defined
 playbook parameters in this stage. Validation alone grants no approval or execution authorization.
@@ -112,3 +112,10 @@ Maintenance next requires a separate host-specific authorization and
 privilege design, explicit apply, independent postcheck and lab evidence.
 See PLAYBOOK-DEVELOPMENT.md and LAB-ACCEPTANCE.md. Native local tests do
 not establish actual SSH, physical storage or production acceptance.
+
+## Maintenance eligibility (local only)
+
+    playbookctl policy-validate --source-root .
+    playbookctl policy-check maintain/filesystem/apt-cache-cleanup lab01 -g --source-root .
+
+See [MAINTENANCE-POLICY.md](MAINTENANCE-POLICY.md). No apply, remote maintenance check, policy write or privilege grant. A matching local policy is not an approval.

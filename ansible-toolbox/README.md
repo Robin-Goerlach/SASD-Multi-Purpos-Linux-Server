@@ -105,3 +105,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 [Playbookctl](docs/PLAYBOOKCTL.md) starts 0.28.0 with local registered playbook discovery, exact target validation and native syntax-only checking. Remote execution remains disabled. [Playbook development plan](docs/PLAYBOOK-DEVELOPMENT.md) maps Phase A to existing primitives and gates the runner and maintenance authorization separately.
 
 Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 reviewed SHA-256-pinned diagnostic files. Maintenance stays disabled. See docs/PLAYBOOKCTL.md for confirmation, result semantics and lab-only constraints.
+
+Version 0.30.0 adds local `playbookctl policy-validate` and `policy-check` against a fixed root-owned deny-by-default policy. Both maintenance playbooks remain disabled. See [maintenance policy](docs/MAINTENANCE-POLICY.md).

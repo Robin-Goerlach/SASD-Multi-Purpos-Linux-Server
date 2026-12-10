@@ -209,10 +209,13 @@ def build_catalog(catalog_parser):
             record = local_record(namespace, parser.prog, path, leaf, doc)
             if namespace == "playbook":
                 record.update(result_contract="playbook-diagnostic-v1" if path==("run",) else "playbook-local-v1",
-                              host_required=path in {("validate",),("run",)},
-                              uses_inventory_options=path in {("validate",),("run",)},
+                              host_required=path in {("validate",),("run",),("policy-check",)},
+                              uses_inventory_options=path in {("validate",),("run",),("policy-check",)},
                               prerequisites=["Explicit trusted ansible-toolbox source checkout"],
                               side_effects=["Local syntax-check subprocess only"] if path==("syntax",) else ["Local metadata reads only"])
+                if path in {("policy-validate",),("policy-check",)}:
+                    record.update(prerequisites=["Trusted checkout", "Readable root-owned /etc/sasd-ansible/maintenance-policy.json", "Non-root controller UID for eligibility"],
+                                  side_effects=["Local policy and inventory reads only; no approval or execution"])
                 if path==("run",):
                     record.update(backend="ansible-playbook",perspective="target",
                                   prerequisites=["Trusted checkout matching reviewed diagnostic SHA-256", "Active exact host in sasd_targets", "Ansible Core, OpenSSH and verified host key", "Target Python and native tools"],

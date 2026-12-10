@@ -1,4 +1,4 @@
-.TH PLAYBOOKCTL 1 "December 2026" "SASD 0.29.0" "User Commands"
+.TH PLAYBOOKCTL 1 "December 2026" "SASD 0.30.0" "User Commands"
 .SH NAME
 playbookctl \- registered playbook discovery, validation and diagnosis
 .SH SYNOPSIS
@@ -6,7 +6,8 @@ playbookctl \- registered playbook discovery, validation and diagnosis
 .RI --source-root " PATH command [arguments]"
 .SH COMMANDS
 list [--kind diagnose|maintain], show ID, search QUERY, catalog,
-capabilities, validate ID HOST, syntax ID, run ID HOST --confirm-diagnostic.
+capabilities, validate ID HOST, syntax ID, run ID HOST --confirm-diagnostic,
+policy-validate, policy-check ID HOST.
 .SH OPTIONS
 .B \-\-source-root PATH
 Reviewed ansible-toolbox checkout; required.
@@ -14,8 +15,11 @@ Reviewed ansible-toolbox checkout; required.
 Compact JSON.
 .B \-\-timeout SECONDS
 Syntax or run, 1..120 (defaults 30 and 90 respectively).
-Inventory scope options apply to validate and run.
+Inventory scope options apply to validate, run and policy-check.
 .SH SECURITY
 Only hash-pinned reviewed diagnostics may run; maintenance disabled.
 Syntax check is not a sandbox. Local validation is not authorization,
 verification or target readiness. Require exit 0 and diagnosis_complete true.
+
+Policy checks read only /etc/sasd-ansible/maintenance-policy.json;
+a match is local eligibility, not permission to execute maintenance.

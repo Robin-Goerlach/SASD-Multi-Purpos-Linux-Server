@@ -9,8 +9,8 @@ release gates. The monitoring server remains a separate caller.
 | Stage | Deliverable | Gate |
 | --- | --- | --- |
 | 0.28 | registered playbook discovery, local target validation, syntax | no remote dispatch |
-| 0.29 | diagnostic-only native runner (implemented, CI pending) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
-| next | maintenance contract and local policy | separately approved host/operation, typed parameters, explicit apply, least privilege, check-mode and independent postcondition, no global sudo grant |
+| 0.29 | diagnostic-only native runner (implemented, CI passed) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
+| 0.30 | maintenance contract and local eligibility policy (implemented, CI pending) | separately approved host/operation, typed parameters, explicit apply, least privilege, check-mode and independent postcondition, no global sudo grant |
 | next | Phase A common incidents | review existing 24 diagnosis and 2 maintenance files first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
@@ -65,3 +65,5 @@ The 0.29 runner pins reviewed diagnostic bytes and validates the expected
 four-task structure, per-probe evidence and native recap. Maintenance
 is still disabled. Native local integration is covered by CI; actual SSH
 and target resource/privacy acceptance remain open.
+
+0.30 implements a fixed root-owned local policy reader and typed exact-host eligibility checks. Both maintenance playbooks remain non-runnable. Next: replace the broad become path for the APT-cache candidate with a scoped target-side privilege design, lab prechecks and post-verification; no blanket sudo. See MAINTENANCE-POLICY.md.

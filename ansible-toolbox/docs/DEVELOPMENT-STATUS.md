@@ -1,4 +1,4 @@
-# Development status — 0.30.0
+# Development status — 0.31.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.29.0: all six CI runs succeeded. 0.30.0 implements local maintenance eligibility; no mutation.
+0.30.0: all six CI runs succeeded. 0.31.0 implements the read-only APT precheck and disables the historical APT apply path.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 26 playbooks
@@ -85,8 +85,9 @@ remain substantial.
 | 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
 | 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
 | 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI passed) |
-| 0.30 | fixed administrator-owned maintenance policy and local eligibility checks (implemented; CI pending) |
-| next | scoped target privilege design and first APT maintenance implementation; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.30 | fixed administrator-owned maintenance policy and local eligibility checks (implemented; CI passed) |
+| 0.31 | policy-gated APT precheck, postcondition classification, legacy apply disabled (implemented; CI pending) |
+| next | implement and accept target helper, host-key binding and independent verification for APT apply; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

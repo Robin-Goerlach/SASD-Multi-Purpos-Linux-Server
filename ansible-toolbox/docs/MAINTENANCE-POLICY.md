@@ -109,8 +109,9 @@ directly with its existing rights; it is not the final enforcement
 boundary. Target-side least privilege must be enforced independently.
 Do not add unrestricted sudo, grant shell/Python/module execution as
 root, or treat Ansible become as a constrained command allowlist.
-The existing two maintenance playbooks still contain become tasks;
-their direct native use is not authorized by this policy. Before
+The original maintenance playbooks contained become tasks. In 0.31 the APT
+apply path is disabled; the scratch candidate still contains become tasks.
+Their direct native use is not authorized by this policy. Before
 enabling the first apply operation, replace or isolate that path
 using a narrowly scoped, administrator-installed target helper with
 fixed behavior, trusted configuration, independent preconditions,
@@ -125,3 +126,5 @@ and distinguish no effect, partial completion and unknown outcome.
 A local check is not a durable authorization or guarantee against
 policy, clock, account or target changes after checking. Any real apply
 will require separate explicit invocation and laboratory acceptance.
+
+0.31 adds a separately confirmed read-only APT precheck after the local policy match. The APT YAML digest changed; administrators must not automatically renew old grants. See APT-CACHE-MAINTENANCE.md.

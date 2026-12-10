@@ -10,9 +10,8 @@ Controller: ansible-core (Entwicklungsziel 2.19–2.21), unterstützte Python-Ve
 cd ansible-toolbox
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
-ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
-# Only after approval and host-specific opt-in:
-ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost -e '{"sasd_apply":true}'
+# Only after a matching administrator-owned policy and confirmed lab target:
+playbookctl precheck maintain/filesystem/apt-cache-cleanup testhost -i /secure/site-inventory.yml --source-root . --confirm-precheck
 ```
 
 Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
@@ -21,10 +20,10 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-- apt-cache-cleanup: nur heruntergeladene Pakete entfernen; kein autoremove, update oder upgrade. Opt-in: sasd_allow_apt_cache_cleanup. Kann Offline-Installationen erschweren. Check-Modus zeigt Mounts und Belegung, führt keine Löschung aus.
+- apt-cache-cleanup: 0.31.0 unterstützt eine lesende Vorprüfung. Die bisherige become-Variante ist deaktiviert, auch bei direktem Ansible-Aufruf. Keine Bereinigung bis zur Freigabe des begrenzten Ziel-Helpers. Siehe docs/APT-CACHE-MAINTENANCE.md.
 - tmp-scratch-cleanup: ausschließlich /tmp/sasd-remediation; keine allgemeine Bereinigung von /tmp oder /var/tmp. Ein Administrator muss das private root-eigene Arbeitsverzeichnis und die exakt passende root-eigene lokale tmpfiles-Regel vorher einrichten und für löschbare Daten reservieren. Beispiel unter examples/. Keine fremden Anwendungsdateien oder laufenden Jobs dort speichern; Anwendung muss Lebensdauer/Löschung ausdrücklich unterstützen. Prüft Root-Mount, Rechte, Regelinhalt und sichtbare Submounts; bei Abweichung Abbruch. Altersregel von sieben Tagen nutzt die systemd-tmpfiles-Semantik; Check-Modus ist Vorbedingungsprüfung, keine exakte Liste der zu löschenden Dateien. Löschung nicht rückgängig machbar. Nicht als generische /tmp-Reparatur einsetzen.
 
-Beide Wartungsplaybooks melden Belegung vor/nach der Maßnahme; changed markiert einen ausgeführten Wartungsversuch und garantiert keine Freigabe von Bytes. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
+Keine Wartungsoperation ist über playbookctl ausführbar. Das vorhandene Scratch-Playbook ist eine nicht abgenommene Altimplementierung mit become; direkter Einsatz ist nicht freigegeben. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
 
 ## Katalog und Status
 
@@ -107,3 +106,5 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 reviewed SHA-256-pinned diagnostic files. Maintenance stays disabled. See docs/PLAYBOOKCTL.md for confirmation, result semantics and lab-only constraints.
 
 Version 0.30.0 adds local `playbookctl policy-validate` and `policy-check` against a fixed root-owned deny-by-default policy. Both maintenance playbooks remain disabled. See [maintenance policy](docs/MAINTENANCE-POLICY.md).
+
+Version 0.31.0 adds policy-gated APT cache preflight, a pure future postcondition classifier and disables the old APT become apply path. No privileged action is enabled. [APT maintenance candidate](docs/APT-CACHE-MAINTENANCE.md).

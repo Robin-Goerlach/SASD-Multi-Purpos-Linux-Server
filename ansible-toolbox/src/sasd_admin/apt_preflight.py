@@ -67,7 +67,8 @@ def observe():
     if len(release)>16384:
         raise ValueError()
     lines=release.decode("ascii").splitlines()
-    if "ID=debian" not in lines or not any(x in lines for x in ('VERSION_ID="12"','VERSION_ID="13"')):
+    if not any(x in lines for x in ("ID=debian", 'ID="debian"')) or not any(
+            x in lines for x in ('VERSION_ID="12"','VERSION_ID="13"',"VERSION_ID=12","VERSION_ID=13")):
         return {"state":"unsupported"}
     with open("/proc/self/mountinfo","rb") as stream:
         raw=stream.read(MAX_MOUNTINFO+1)
@@ -128,8 +129,8 @@ def decode(raw):
         data=json.loads(raw,object_pairs_hook=inventory.unique_json)
     except (ValueError,RecursionError,inventory.InventoryError) as exc:
         raise remote.RemoteError("Invalid APT preflight evidence.") from exc
-    need(isinstance(data,dict))
-    if data.get("state") in {"unsupported","unavailable"}:
+    need(isinstance(data,dict) and isinstance(data.get("state"),str))
+    if data["state"] in {"unsupported","unavailable"}:
         need(set(data)=={"state"})
         return data
     need(set(data)==FIELDS and data["state"]=="observed")

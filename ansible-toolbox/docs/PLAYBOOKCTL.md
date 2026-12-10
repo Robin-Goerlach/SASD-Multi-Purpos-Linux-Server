@@ -1,4 +1,4 @@
-# playbookctl 0.30.0 — diagnostic runner and local maintenance eligibility
+# playbookctl 0.31.0 — diagnostic runner and APT maintenance precheck
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -20,7 +20,7 @@ Run these examples from ansible-toolbox/. The host is a placeholder.
 list/show/search/catalog/capabilities/validate are purely local metadata
 operations. validate also reads the selected private static inventory
 and requires one exact active non-root SSH account in sasd_targets.
-Inventory scope flags before/after command, only for validate, run and policy-check.
+Inventory scope flags before/after command, only for validate, run, policy-check and precheck.
 No free-form playbook path, extra vars, shell, tags, groups as targets,
 arbitrary Ansible options or privilege escalation. No user-defined
 playbook parameters in this stage. Validation alone grants no approval or execution authorization.
@@ -60,7 +60,7 @@ verification_passed null. Exit 3 invalid metadata/target/arguments;
 7 syntax/other execution failure. argparse syntax errors remain exit 2.
 Local command envelopes still have execution_enabled false (no dispatch);
 the catalog row or capabilities payload describes diagnostic eligibility.
-No remote maintenance check or apply. Direct native playbook use remains
+No remote maintenance apply; 0.31 adds the separate read-only APT precheck described below. Direct native playbook use remains
 subject to repository safety rules.
 
 ## Native diagnostic execution (development candidate)
@@ -118,4 +118,10 @@ not establish actual SSH, physical storage or production acceptance.
     playbookctl policy-validate --source-root .
     playbookctl policy-check maintain/filesystem/apt-cache-cleanup lab01 -g --source-root .
 
-See [MAINTENANCE-POLICY.md](MAINTENANCE-POLICY.md). No apply, remote maintenance check, policy write or privilege grant. A matching local policy is not an approval.
+See [MAINTENANCE-POLICY.md](MAINTENANCE-POLICY.md). No apply, policy write or privilege grant. A matching local policy is not an approval.
+
+## APT cache precheck
+
+    playbookctl precheck maintain/filesystem/apt-cache-cleanup lab01 -g --source-root . --confirm-precheck
+
+Requires matching policy and explicit confirmation of a disposable target. This read-only probe is not apply, authorization, or verified repair. See [APT-CACHE-MAINTENANCE.md](APT-CACHE-MAINTENANCE.md).

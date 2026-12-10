@@ -5,10 +5,13 @@ start is not released until reviewed unit/dependency and independent
 functional verification are implemented. Tests substitute dispatch.
 """
 import subprocess
+import math
+import time
 from . import apt_target as trust, service_helper, service_model, service_target, service_postcheck, remote, inventory
 
 APPLY_ENABLED = False
 LAB_UNIT = "sasd-recovery-lab.service"
+TOTAL_TIMEOUT = 240
 
 
 def native_start(unit):
@@ -25,7 +28,8 @@ def native_start(unit):
 
 
 def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispatch,
-                    post_read=None, post_clock=None, post_sleep=None):
+                    post_read=None, post_clock=None, post_sleep=None,
+                    elapsed_clock=time.monotonic):
     """Internal sequencing for a future trusted helper, fixture-tested only.
 
     All callbacks are trusted internal functions, never remote inputs.
@@ -40,21 +44,32 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
               "dispatch_attempted": False, "native_completed": None,
               "verification_passed": None, "changed": False}
     identity = None
+    deadline = elapsed_clock()+TOTAL_TIMEOUT
+
+    def remaining():
+        left=math.floor(deadline-elapsed_clock())
+        trust.require(left>=1,"total_attempt_deadline")
+        return left
 
     def guard():
         # Same internal lock guard used by the durable ledger itself.
+        remaining()
         ledger._check()
         revalidate()
         ledger._check()
+        remaining()
 
     try:
+        remaining()
         revalidate()
         trust.require(review() is True, "unit_review_not_established")
+        remaining()
         first = service_model.assess(observe(), intent)
         if first["decision"] == "not_needed":
             result["decision"] = "not_needed"
             return result
         trust.require(first["decision"] == "candidate", "service_not_candidate")
+        remaining()
         identity = ledger.reserve(grant, clock())
         result["attempt_reserved"] = True
         guard()
@@ -63,10 +78,12 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
         trust.require(second["decision"] == "candidate" and
                       second["observation"] == first["observation"], "service_state_changed")
         guard()
+        trust.require(remaining()>=20,"insufficient_native_start_budget")
         result.update(dispatch_attempted=True, changed=None)
         rc = dispatch(LAB_UNIT)
         trust.require(type(rc) is int, "invalid_native_result")
         result["native_completed"] = rc == 0
+        remaining()
         if rc != 0:
             ledger.finish(identity, "failed", clock())
             result["decision"] = "native_failed"
@@ -83,11 +100,18 @@ def execute_attempt(ledger, grant, *, clock, revalidate, review, observe, dispat
                     options["sleep"] = post_sleep
                 # Establish a fresh post-dispatch instance and require every
                 # subsequent sample to match it. No report supplied by a caller.
+                def bounded_post_read(operation,limit):
+                    raw=post_read(operation,min(limit,remaining()))
+                    remaining()
+                    return raw
+
                 anchor = service_postcheck.healthy_identity(service_postcheck.decode_state(
-                    post_read(service_postcheck.STATE_OPERATION, 20)))
+                    bounded_post_read(service_postcheck.STATE_OPERATION, 20)))
                 trust.require(anchor is not None, "post_start_instance_unavailable")
                 guard()
-                verified = service_postcheck.observe_window(intent, 120, read=post_read,
+                window=min(120,remaining())
+                trust.require(window>=service_postcheck.MIN_TIMEOUT,"insufficient_verification_budget")
+                verified = service_postcheck.observe_window(intent, window, read=bounded_post_read,
                     revalidate=guard, expected_identity=anchor, **options)
                 guard()
                 trust.require(review() is True, "unit_review_not_established")

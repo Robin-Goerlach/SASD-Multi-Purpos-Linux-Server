@@ -110,3 +110,7 @@ Combined readiness, fixture-tested internal completion under the same attempt lo
 ## 0.33.5 effective manager review
 
 Internal lab-only selected effective property, direct dependency/conflict and job checks plus fixed native postcheck adapter. No apply. See [SERVICE-RECOVERY-MANAGER-REVIEW.md](SERVICE-RECOVERY-MANAGER-REVIEW.md).
+
+## 0.33.6 indirect relationship review
+
+Internal selected transitive graph, cycle/conflict analysis and shared elapsed attempt budget. No released apply. See [SERVICE-RECOVERY-GRAPH.md](SERVICE-RECOVERY-GRAPH.md).

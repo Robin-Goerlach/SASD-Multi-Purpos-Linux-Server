@@ -1,4 +1,4 @@
-# Development status — 0.33.5
+# Development status — 0.33.6
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.32.1: all six CI runs succeeded. 0.32.2, 0.33.0, 0.33.1, 0.33.2 and 0.33.3: all six CI runs succeeded; no apply.
+0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0–0.33.5: all six CI runs succeeded for each version; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 27 playbooks
@@ -100,8 +100,9 @@ remain substantial.
 | 0.33.2 | H14 reproducible delegated check-only helper, strict pinned report validation, internal gated lab start sequencing (implemented; CI passed; no apply) |
 | 0.33.3 | H14 independent pinned lab state/HTTP/state observations, three rounds and instance identity stability, strict postcheck CLI (implemented; CI passed; no apply/ledger completion) |
 | 0.33.4 | H14 combined readiness, internal attempt-bound completion sequence, fixed lab fixture/disk review and acceptance matrix (implemented; CI passed; native apply disabled) |
-| 0.33.5 | H14 selected effective manager configuration and direct dependency/conflict/job review, fixed local postcheck adapter (implemented; CI pending; no released apply) |
-| next | H14 actual Bookworm property/edge acceptance, transitive effects, endpoint ownership, incident review, trusted privileged packaging and total apply deadline before enabling native start; H15 log reopening research/implementation may proceed independently; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.33.5 | H14 selected effective manager configuration and direct dependency/conflict/job review, fixed local postcheck adapter (implemented; CI passed; no released apply) |
+| 0.33.6 | H14 bounded selected transitive graph, cycle/conflict/side-effect analysis, local graph adapter and internal elapsed attempt budget (implemented; CI pending; no released apply) |
+| next | H14 actual Bookworm property/edge acceptance, unmodeled transitive effects, endpoint ownership, incident review, trusted privileged packaging and outer deadline before enabling native start; H15 log reopening research/implementation may proceed independently; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

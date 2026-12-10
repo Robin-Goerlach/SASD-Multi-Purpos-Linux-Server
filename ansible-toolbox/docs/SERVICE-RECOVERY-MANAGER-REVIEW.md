@@ -86,3 +86,7 @@ transitive dependencies, an active conflict, pending jobs, mode changes
 and a configuration reload between checks. Preserve evidence privately.
 Only then evaluate the remaining native apply gates; do not enable apply
 from this release. Later repeat for Debian 13, Rocky and openSUSE.
+
+## 0.33.6 follow-up
+
+A separate bounded graph reviewer traverses selected indirect activation edges and distinguishes ordering cycles, conflicts and boundary observations. It does not establish a safe complete transaction or change the prior direct reviewer. See [SERVICE-RECOVERY-GRAPH.md](SERVICE-RECOVERY-GRAPH.md).

@@ -148,3 +148,5 @@ Version 0.34.1 adds the disposable H15 lab fixture, fixed delegated check-only h
 Version 0.34.2 adds bounded selected cross-process FD/mmap reference evidence for H15 and blocks candidates with extra references. See [holder observation](docs/DELETED-OPEN-LOG-HOLDERS.md). No apply; not proof of all kernel references.
 
 Version 0.34.3 adds the H15 disposable fixture's one-shot reopen preparation and a separate deny-only strategy review. See [fixture-specific reopen](docs/DELETED-OPEN-LOG-REOPEN.md). No toolbox signal dispatch or apply.
+
+Version 0.34.4 adds an internal H15 baseline and two-round independent selected postcheck, including prior inode reference evidence, synthetic replacement and signed availability delta. See [postcheck](docs/DELETED-OPEN-LOG-POSTCHECK.md). No native dispatch or release.

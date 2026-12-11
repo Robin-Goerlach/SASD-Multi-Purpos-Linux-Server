@@ -98,3 +98,7 @@ new inode and writes, disappearance of the prior selected references,
 and filesystem allocation delta. Distinguish observed conditions
 from causal recovery and require a durable attempt boundary before
 any future native dispatch. No automatic retry.
+
+## 0.34.4 follow-up
+
+Internal fresh baseline and independent two-round selected postcheck are implemented, including old inode reference scans and separate signed filesystem delta. See [DELETED-OPEN-LOG-POSTCHECK.md](DELETED-OPEN-LOG-POSTCHECK.md). No native dispatch, durable completion or release.

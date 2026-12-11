@@ -1,4 +1,4 @@
-# Development status — 0.34.3
+# Development status — 0.34.4
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0–0.33.7 and 0.34.0–0.34.2: all six CI runs succeeded for each version; no apply.
+0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0–0.33.7 and 0.34.0–0.34.3: all six CI runs succeeded for each version; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 28 playbooks
@@ -106,8 +106,9 @@ remain substantial.
 | 0.34.0 | H15 pinned exact lab deleted-open log candidate, deduplicated allocated/logical byte observation (implemented; CI passed; no apply) |
 | 0.34.1 | H15 synthetic fixture, bounded native reader, scoped check-only bundle, independent target policy and pinned delegated report validation (implemented; CI passed; no apply) |
 | 0.34.2 | H15 bounded visible process leader FD/mmap observation, double snapshot, strict report and extra-reference block (implemented; CI passed; no apply) |
-| 0.34.3 | H15 one-shot lab fixture reopen preparation, exclusive creation, evidence/intent strategy and deny-only release boundary (implemented; CI pending; no native dispatch) |
-| next | H15 independent filesystem baseline, stable-instance/new-inode and prior-reference postcheck, durable attempt boundary; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.34.3 | H15 one-shot lab fixture reopen preparation, exclusive creation, evidence/intent strategy and deny-only release boundary (implemented; CI passed; no native dispatch) |
+| 0.34.4 | H15 internal independent baseline and two-round selected postcheck, old inode reference scan, synthetic replacement and signed filesystem delta (implemented; CI pending; no native dispatch) |
+| next | H15 durable attempt boundary, integration and lab acceptance preparation; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

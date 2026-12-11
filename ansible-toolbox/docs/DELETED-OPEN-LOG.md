@@ -65,3 +65,7 @@ Delegated precheck now includes bounded cross-process FD and mmap evidence. The 
 ## 0.34.3 follow-up
 
 The disposable fixture implements a one-shot reopen mechanism and a separate internal planning model reviews evidence disposition and exact strategy. No native dispatch is released. See [DELETED-OPEN-LOG-REOPEN.md](DELETED-OPEN-LOG-REOPEN.md).
+
+## 0.34.4 follow-up
+
+Independent internal baseline and selected postconditions for the synthetic replacement are implemented. See [DELETED-OPEN-LOG-POSTCHECK.md](DELETED-OPEN-LOG-POSTCHECK.md). No released postcheck CLI or apply.

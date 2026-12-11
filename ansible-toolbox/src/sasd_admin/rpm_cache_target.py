@@ -11,6 +11,8 @@ import re
 import stat
 import sys
 import time
+import selectors
+import subprocess
 
 PROFILES={
     "dnf":("rocky",("8","9","10"),"/var/cache/dnf"),
@@ -172,6 +174,198 @@ def scan(fd,provider,device,deadline,clock=time.monotonic):
             "unexpected_entries":unexpected,"entries_examined":count},files
 
 
+DNF_CONFIG="/etc/dnf/dnf.conf"
+DNF_LAUNCHER="/usr/bin/dnf"
+DNF_SCRIPTS={"/usr/bin/dnf","/usr/bin/dnf-3","/usr/bin/dnf4"}
+DNF_PYTHON={"/usr/bin/python3","/usr/libexec/platform-python"}
+DNF_ENV={"PATH":"/usr/bin:/bin","LC_ALL":"C","HOME":"/"}
+DNF_CHILD=r"""
+import json
+import os
+import re
+import sys
+if os.getuid()==0 or os.geteuid()==0 or not sys.flags.isolated:
+    raise SystemExit(3)
+import dnf
+from dnf.conf import Conf
+version=dnf.__version__
+if not isinstance(version,str) or not re.fullmatch(r"4\.[0-9]{1,3}\.[0-9]{1,3}",version):
+    raise SystemExit(3)
+conf=Conf()
+conf.read("/etc/dnf/dnf.conf")
+if not all(type(getattr(conf,key)) is bool for key in ("plugins","keepcache","cacheonly")):
+    raise SystemExit(3)
+print(json.dumps({
+    "api_version":version,
+    "main_config_standard":conf.config_file_path=="/etc/dnf/dnf.conf",
+    "cache_standard":conf.cachedir=="/var/cache/dnf",
+    "system_cache_standard":conf.system_cachedir=="/var/cache/dnf",
+    "installroot_standard":conf.installroot=="/",
+    "persistdir_standard":conf.persistdir=="/var/lib/dnf",
+    "reposdir_standard":list(conf.reposdir)==["/etc/yum.repos.d"],
+    "plugins_enabled":conf.plugins,
+    "keepcache":conf.keepcache,
+    "cacheonly":conf.cacheonly
+},ensure_ascii=True,allow_nan=False))
+"""
+DNF_FIELDS={"api_version","main_config_standard","cache_standard","system_cache_standard",
+            "installroot_standard","persistdir_standard","reposdir_standard",
+            "plugins_enabled","keepcache","cacheonly"}
+
+
+def trusted_read(path,device,limit):
+    parent,name=path.rsplit("/",1)
+    with directory(parent,device) as fd:
+        streamfd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+        with os.fdopen(streamfd,"rb") as stream:
+            info=os.fstat(stream.fileno())
+            need(stat.S_ISREG(info.st_mode) and info.st_uid==0
+                 and not info.st_mode&0o022 and info.st_nlink==1 and info.st_dev==device)
+            raw=stream.read(limit+1)
+            need(0<len(raw)<=limit and info.st_size==len(raw)
+                 and fingerprint(info)==fingerprint(os.fstat(stream.fileno()))
+                 and fingerprint(info)==fingerprint(os.stat(name,dir_fd=fd,follow_symlinks=False)))
+            return raw,fingerprint(info)
+
+
+def dnf_main_profile(raw):
+    """Narrow static gate before native Conf.read, not a general INI parser.
+
+    Accept one [main] section with simple single-line options. No include,
+    continuation, expansion in cache-critical paths, or duplicate keys.
+    Values are never returned, logged, executed or used as native argv.
+    """
+    need(isinstance(raw,bytes) and 0<len(raw)<=16384)
+    keys={}
+    section=False
+    for line in raw.decode("ascii").splitlines():
+        stripped=line.strip()
+        if not stripped or stripped.startswith(("#",";")):
+            continue
+        need(line==line.lstrip())
+        if stripped=="[main]":
+            need(not section)
+            section=True
+            continue
+        key,sep,value=stripped.partition("=")
+        key=key.strip()
+        value=value.strip()
+        need(section and sep and re.fullmatch(r"[a-z][a-z0-9_]{0,63}",key)
+             and key not in keys and key!="include" and not value.endswith("\\")
+             and all(32<=ord(c)<127 for c in value))
+        keys[key]=value
+    need(section)
+    for key in ("cachedir","system_cachedir","installroot","persistdir","reposdir",
+                "config_file_path","pluginpath","pluginconfpath","varsdir"):
+        if key in keys:
+            need(re.fullmatch(r"[a-zA-Z0-9_./ ,:-]{1,256}",keys[key]))
+    return True
+
+
+def dnf_launcher(device):
+    """Observe trusted on-disk wrapper, never run it or infer from OS alone."""
+    with directory("/usr/bin",device) as fd:
+        entry=os.stat("dnf",dir_fd=fd,follow_symlinks=False)
+        need(entry.st_uid==0)
+        if stat.S_ISLNK(entry.st_mode):
+            link=os.readlink("dnf",dir_fd=fd)
+            path=link if link.startswith("/") else "/usr/bin/"+link
+        else:
+            path=DNF_LAUNCHER
+        if path not in DNF_SCRIPTS:
+            return None
+        raw,info=trusted_read(path,device,32768)
+        need(info[2]&0o111)
+        need(fingerprint(entry)==fingerprint(os.stat("dnf",dir_fd=fd,follow_symlinks=False)))
+    first=raw.split(b"\n",1)[0]
+    # Only the known Python launcher family, not a shell or DNF5 ELF.
+    if not first.startswith(b"#!"):
+        return None
+    interpreter=first[2:].decode("ascii").strip()
+    if interpreter not in DNF_PYTHON or b"dnf.cli" not in raw:
+        return None
+    # Interpreter path may be an OS-owned symlink. Restrict its resolved
+    # location to the standard system binary directories and trust owner.
+    resolved=os.path.realpath(interpreter)
+    need(re.fullmatch(r"/usr/(?:bin/python3(?:\.[0-9]+)?|libexec/platform-python(?:[0-9.]*)?)",resolved))
+    with directory(resolved.rsplit("/",1)[0],device) as parent:
+        executable=os.stat(resolved.rsplit("/",1)[1],dir_fd=parent,follow_symlinks=False)
+        need(stat.S_ISREG(executable.st_mode) and executable.st_uid==0
+             and not executable.st_mode&0o022 and executable.st_mode&0o111)
+    return interpreter,(fingerprint(entry),info,fingerprint(executable))
+
+
+def dnf_native(interpreter,deadline,clock):
+    """Only unprivileged Conf construction/read; no Base, repo or plugin init.
+
+    Isolated interpreter with system site-packages enabled for distro DNF
+    bindings; suppress bytecode writes. Installed OS code remains trusted.
+    """
+    need(interpreter in DNF_PYTHON and os.getuid()!=0 and os.geteuid()!=0)
+    end=min(deadline,clock()+4)
+    output=bytearray()
+    child=subprocess.Popen([interpreter,"-IB","-c",DNF_CHILD],cwd="/",env=DNF_ENV,
+                           stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    try:
+        with selectors.DefaultSelector() as sel:
+            os.set_blocking(child.stdout.fileno(),False)
+            sel.register(child.stdout,selectors.EVENT_READ)
+            while True:
+                left=end-clock()
+                need(left>0 and sel.select(left))
+                try:
+                    chunk=os.read(child.stdout.fileno(),4097-len(output))
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    break
+                output.extend(chunk)
+                need(len(output)<=4096)
+        need(child.wait(timeout=max(0,end-clock()))==0 and clock()<end)
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.wait(timeout=0.5)
+        child.stdout.close()
+    return decode_dnf_native(bytes(output))
+
+
+def unique(pairs):
+    result={}
+    for key,value in pairs:
+        need(key not in result)
+        result[key]=value
+    return result
+
+
+def decode_dnf_native(raw):
+    need(isinstance(raw,bytes) and 0<len(raw)<=4096)
+    data=json.loads(raw.decode("ascii"),object_pairs_hook=unique)
+    need(isinstance(data,dict) and set(data)==DNF_FIELDS
+         and isinstance(data["api_version"],str)
+         and re.fullmatch(r"4\.[0-9]{1,3}\.[0-9]{1,3}",data["api_version"])
+         and all(type(data[k]) is bool for k in DNF_FIELDS-{"api_version"}))
+    return data
+
+
+def dnf_configuration(device,deadline,clock):
+    """Observe selected library values twice, bracketed by trusted files."""
+    try:
+        need(clock()<deadline)
+        launcher=dnf_launcher(device)
+        if launcher is None:
+            return {"state":"unsupported_launcher"},None
+        raw,identity=trusted_read(DNF_CONFIG,device,16384)
+        dnf_main_profile(raw)
+        interpreter=launcher[0]
+        observed=dnf_native(interpreter,deadline,clock)
+        need(trusted_read(DNF_CONFIG,device,16384)==(raw,identity)
+             and dnf_launcher(device)==launcher and clock()<deadline)
+        return {"state":"observed",**observed},(launcher,identity,raw)
+    except (OSError,ValueError,TypeError,OverflowError,RecursionError,subprocess.TimeoutExpired):
+        return {"state":"unavailable"},None
+
+
 def observe(provider,*,clock=time.monotonic):
     need(provider in PROFILES)
     expected,versions,path=PROFILES[provider]
@@ -186,6 +380,7 @@ def observe(provider,*,clock=time.monotonic):
     if not same or not writable:
         return {"schema_version":1,"provider":provider,"state":"layout_blocked"}
     dev=os.stat("/").st_dev
+    config=dnf_configuration(dev,deadline,clock) if provider=="dnf" else None
     with directory(path,dev) as fd:
         first_stat=fingerprint(os.fstat(fd))
         a=scan(fd,provider,dev,deadline,clock)
@@ -199,13 +394,18 @@ def observe(provider,*,clock=time.monotonic):
              and root.f_frsize>0 and 0<=root.f_bavail<=root.f_blocks)
         available=root.f_bavail*root.f_frsize
         need(0<=available<=MAX_BYTES)
+    if provider=="dnf":
+        need(dnf_configuration(dev,deadline,clock)==config)
     need(clock()<deadline and os.stat("/").st_dev==dev
          and read("/proc/self/mountinfo",512*1024)==mounts
          and read("/etc/os-release",16384)==first)
-    return {"schema_version":1,"provider":provider,"state":"observed",
+    report={"schema_version":1,"provider":provider,"state":"observed",
             "root_filesystem":fs,"root_available_bytes":available,**a[0],
             "fixed_path_observed":True,"effective_configuration_verified":False,
             "native_lock_verified":False,"reclaimable_bytes_verified":False}
+    if provider=="dnf":
+        report["dnf_configuration"]=config[0]
+    return report
 
 
 def main():

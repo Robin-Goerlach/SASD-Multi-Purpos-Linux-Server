@@ -154,3 +154,5 @@ Version 0.34.4 adds an internal H15 baseline and two-round independent selected 
 Version 0.34.5 adds an internal one-shot durable H15 attempt boundary and fixture integration rehearsal. See [H15 release boundary](docs/DELETED-OPEN-LOG-RELEASE-GATE.md). No native dispatch, actual lab acceptance or released apply.
 
 Version 0.35.0 introduces shared DNF/Zypper fixed-path metadata-only cache observation and two registered policy-pinned prechecks. See [RPM cache maintenance](docs/RPM-CACHE-MAINTENANCE.md). APT is unchanged; no RPM cleanup or native package-manager invocation.
+
+Version 0.35.1 adds selected DNF4 native main-configuration evidence and conservative provider/launcher checks. See [DNF configuration review](docs/DNF-CACHE-CONFIGURATION.md). No DNF CLI or cleanup; effective privileged configuration remains unverified.

@@ -18,7 +18,7 @@ def need(condition):
 def operation_spec(operation):
     inventory.require(operation in OPERATIONS,"Unsupported RPM cache operation.")
     source=Path(native.__file__).read_text(encoding="utf-8")
-    inventory.require(0<len(source)<=16384,"Invalid fixed RPM cache probe.")
+    inventory.require(0<len(source.encode("utf-8"))<=24576,"Invalid fixed RPM cache probe.")
     return remote.bounded_command("/usr/bin/python3","-IS","-c",source,OPERATIONS[operation],seconds=20)
 
 
@@ -37,7 +37,8 @@ def decode(raw,provider):
         return data
     counts={"package_count","package_allocated_bytes","unexpected_entries",
             "entries_examined","root_available_bytes"}
-    need(data["state"]=="observed" and set(data)==base|counts|{
+    extra={"dnf_configuration"} if provider=="dnf" else set()
+    need(data["state"]=="observed" and set(data)==base|counts|extra|{
         "root_filesystem","fixed_path_observed","effective_configuration_verified",
         "native_lock_verified","reclaimable_bytes_verified"})
     need(isinstance(data["root_filesystem"],str)
@@ -49,6 +50,17 @@ def decode(raw,provider):
          and data["package_count"]+data["unexpected_entries"]<=data["entries_examined"]<=native.MAX_ENTRIES
          and data["package_allocated_bytes"]%512==0
          and (data["package_count"]>0 or data["package_allocated_bytes"]==0))
+    if provider=="dnf":
+        config=data["dnf_configuration"]
+        need(isinstance(config,dict) and isinstance(config.get("state"),str))
+        if config["state"] in {"unavailable","unsupported_launcher"}:
+            need(set(config)=={"state"})
+        else:
+            need(config["state"]=="observed")
+            try:
+                native.decode_dnf_native(json.dumps({k:v for k,v in config.items() if k!="state"}).encode("ascii"))
+            except (ValueError,TypeError,UnicodeError) as exc:
+                raise remote.RemoteError("Invalid DNF configuration evidence.") from exc
     return data
 
 
@@ -71,6 +83,20 @@ def assess(data,constraints):
         blockers.append("filesystem_not_accepted_for_cleanup")
     if data["unexpected_entries"]:
         blockers.append("unexpected_package_entries")
+    if data["provider"]=="dnf":
+        config=data["dnf_configuration"]
+        if config["state"]!="observed":
+            blockers.append("dnf_configuration_"+config["state"])
+        else:
+            for key in ("main_config_standard","cache_standard","system_cache_standard",
+                        "installroot_standard","persistdir_standard","reposdir_standard"):
+                if not config[key]:
+                    blockers.append("dnf_"+key+"_not_established")
+            if config["plugins_enabled"]:
+                blockers.append("dnf_plugin_effects_unreviewed")
+        result["dnf_library_configuration_observed"]=config["state"]=="observed"
+        result["dnf_repository_configuration_verified"]=False
+        result["dnf_cli_effective_configuration_verified"]=False
     result.update(blockers=blockers,estimated_visible_allocated_bytes=data["package_allocated_bytes"],
                   required_min_available_bytes=constraints["required_min_available_bytes"])
     if blockers:

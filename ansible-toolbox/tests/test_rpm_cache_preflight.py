@@ -22,6 +22,18 @@ REPORT={"schema_version":1,"provider":"dnf","state":"observed",
         "entries_examined":3,"fixed_path_observed":True,
         "effective_configuration_verified":False,"native_lock_verified":False,
         "reclaimable_bytes_verified":False}
+CONFIG={"state":"observed","api_version":"4.14.0",
+        "main_config_standard":True,"cache_standard":True,"system_cache_standard":True,
+        "installroot_standard":True,"persistdir_standard":True,"reposdir_standard":True,
+        "plugins_enabled":False,"keepcache":True,"cacheonly":False}
+REPORT["dnf_configuration"]=CONFIG
+
+def report(provider):
+    value={**REPORT,"provider":provider}
+    if provider=="zypper":
+        value.pop("dnf_configuration")
+    return value
+
 MOUNT=b"1 0 8:1 / / rw - ext4 /dev/test rw\n"
 
 
@@ -111,7 +123,7 @@ class TargetTests(unittest.TestCase):
 class ControllerTests(unittest.TestCase):
     def test_provider_specific_strict_reports(self):
         for provider in ("dnf","zypper"):
-            data=rpm.decode(json.dumps({**REPORT,"provider":provider}),provider)
+            data=rpm.decode(json.dumps(report(provider)),provider)
             value=rpm.assess(data,CONSTRAINTS)
             self.assertEqual(value["decision"],"review_candidate_only")
             self.assertFalse(value["apply_enabled"])
@@ -121,6 +133,24 @@ class ControllerTests(unittest.TestCase):
                     {"entries_examined":0},{"path":"/private"}):
             with self.assertRaises(remote.RemoteError):
                 rpm.decode(json.dumps({**REPORT,**bad}),"dnf")
+
+    def test_dnf_configuration_blocks_unreviewed_profiles(self):
+        for config in ({"state":"unavailable"},{"state":"unsupported_launcher"},
+                       {**CONFIG,"plugins_enabled":True},{**CONFIG,"cache_standard":False},
+                       {**CONFIG,"installroot_standard":False},{**CONFIG,"system_cache_standard":False}):
+            value=rpm.assess(rpm.decode(json.dumps({**REPORT,"dnf_configuration":config}),"dnf"),
+                             CONSTRAINTS)
+            self.assertEqual(value["decision"],"blocked")
+            self.assertFalse(value["effective_configuration_verified"])
+            self.assertFalse(value["dnf_cli_effective_configuration_verified"])
+        for config in ({**CONFIG,"api_version":"5.2.0"},{**CONFIG,"keepcache":1},
+                       {**CONFIG,"path":"/secret"},{"state":"unavailable","path":"/secret"}):
+            with self.assertRaises(remote.RemoteError):
+                rpm.decode(json.dumps({**REPORT,"dnf_configuration":config}),"dnf")
+        old=REPORT.copy()
+        del old["dnf_configuration"]
+        with self.assertRaises(remote.RemoteError):
+            rpm.decode(json.dumps(old),"dnf")
 
     def test_conservative_classification(self):
         for change,decision in (({"root_filesystem":"btrfs"},"blocked"),
@@ -146,7 +176,7 @@ class ControllerTests(unittest.TestCase):
                 with self.assertRaises(inventory.InventoryError):
                     remote.ansible_probe(TARGET,op,30)
             result={"exit_code":0,"data":{"rc":0,"stderr":"",
-                "stdout":json.dumps({**REPORT,"provider":provider})}}
+                "stdout":json.dumps(report(provider))}}
             with patch.object(remote,"ansible_probe",return_value=result) as call:
                 value=rpm.run(TARGET,identity,CONSTRAINTS,30,host_key=KEY)
                 self.assertEqual(value["status"],"planned")

@@ -95,3 +95,7 @@ or proof that a future cleanup will meet its threshold.
 Tests use synthetic metadata, local temporary trees, policy and mocked
 dispatch. Actual host/provider tests and all cleanup actions remain open.
 No production deployment.
+
+## 0.35.1 follow-up
+
+DNF adds selected unprivileged DNF4 Conf.read, launcher and API version review. Unknown configuration, nonstandard settings or enabled plugins block the candidate. See [DNF-CACHE-CONFIGURATION.md](DNF-CACHE-CONFIGURATION.md). Effective privileged CLI and repo configuration remain unverified. Zypper and APT unchanged.

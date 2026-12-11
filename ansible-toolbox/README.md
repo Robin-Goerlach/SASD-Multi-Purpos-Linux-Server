@@ -162,3 +162,5 @@ Version 0.35.2 adds selected Zypper/libzypp static configuration review, distinc
 Version 0.35.3 adds shared RPM delegated check-only lock hint evidence, strict policy/identity validation and a reproducible helper. See [RPM lock evidence](docs/RPM-CACHE-LOCKS.md). No native acquisition or cleanup.
 
 Version 0.35.4 adds internal RPM package-only strategy descriptions and independent selected protected metadata and space postconditions. See [RPM postcheck](docs/RPM-CACHE-POSTCHECK.md). No native dispatch or cleanup release.
+
+Version 0.35.5 completes the current internal RPM candidate block with shared H15/RPM one-shot storage, test-substituted integration and a 30-case lab acceptance matrix. See [RPM release gate](docs/RPM-CACHE-RELEASE-GATE.md). No native cleanup, real VM acceptance or production release.

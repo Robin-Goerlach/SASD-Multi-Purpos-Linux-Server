@@ -111,3 +111,7 @@ Both RPM IDs now support exact delegated privileged-precheck for selected lock h
 ## 0.35.4 follow-up
 
 Internal package-only profiles and independent selected protected metadata/package subset/space postconditions are implemented. See [RPM-CACHE-POSTCHECK.md](RPM-CACHE-POSTCHECK.md). No native command dispatch, public postcheck or apply.
+
+## 0.35.5 follow-up
+
+Current internal RPM candidate development block is complete, not accepted. Shared H15/RPM durable one-shot storage and internal integration rehearsal are implemented, outside the delegated check-only bundle. See [RPM-CACHE-RELEASE-GATE.md](RPM-CACHE-RELEASE-GATE.md) and [lab matrix](../lab/rpm-cache/acceptance-matrix.md). No native cleanup release.

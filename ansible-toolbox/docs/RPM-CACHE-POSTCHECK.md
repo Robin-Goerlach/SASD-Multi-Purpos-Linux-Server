@@ -100,3 +100,7 @@ evidence and root boundary. No native operation or actual VM test.
 Next: internal attempt-bound integration and durable one-shot
 accounting, lab acceptance checklist, and remaining native lock,
 scope, configuration and packaging gates. Do not release cleanup.
+
+## 0.35.5 follow-up
+
+The selected postcheck is connected to an internal test-substituted rehearsal with durable reservation/completion and policy/lock revalidation. See [RPM-CACHE-RELEASE-GATE.md](RPM-CACHE-RELEASE-GATE.md). No native adapter, released CLI or apply.

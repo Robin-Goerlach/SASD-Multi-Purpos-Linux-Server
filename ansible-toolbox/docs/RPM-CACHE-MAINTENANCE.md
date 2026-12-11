@@ -107,3 +107,7 @@ Zypper adds selected static system/vendor configuration evidence, separate packa
 ## 0.35.3 follow-up
 
 Both RPM IDs now support exact delegated privileged-precheck for selected lock hints. No lock acquisition or release. See [RPM-CACHE-LOCKS.md](RPM-CACHE-LOCKS.md). The earlier precheck-only restriction applies to versions 0.35.0–0.35.2. No maintenance-check/postcheck/apply.
+
+## 0.35.4 follow-up
+
+Internal package-only profiles and independent selected protected metadata/package subset/space postconditions are implemented. See [RPM-CACHE-POSTCHECK.md](RPM-CACHE-POSTCHECK.md). No native command dispatch, public postcheck or apply.

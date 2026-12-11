@@ -168,3 +168,5 @@ Version 0.35.5 completes the current internal RPM candidate block with shared H1
 Version 0.36.0 adds registered inactive-service activation review for the synthetic lab unit, explicit desired runtime state and policy-pinned precheck. See [service activation](docs/SERVICE-ACTIVATION.md). No native activation or boot-policy change.
 
 Version 0.36.1 adds independent activation target intent, mandatory explicit administrative hold and a reproducible delegated check-only helper. See [activation intent](docs/SERVICE-ACTIVATION-INTENT.md). No native activation or automatic hold release.
+
+Version 0.36.2 adds internal activation-specific selected manager/dependency/condition review reusing H14 parsers and graph traversal. See [activation graph](docs/SERVICE-ACTIVATION-GRAPH.md). No native activation or new privileged route.

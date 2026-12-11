@@ -1,4 +1,4 @@
-# Development status — 0.36.1
+# Development status — 0.36.2
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -6,7 +6,7 @@ reference; do not count a CLI operation as a completed H package.
 
 ## Observed repository baseline
 
-0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0–0.33.7 and 0.34.0–0.34.5 and 0.35.0–0.35.5 and 0.36.0: all six CI runs succeeded for each version; no apply.
+0.32.1: all six CI runs succeeded. 0.32.2 and 0.33.0–0.33.7 and 0.34.0–0.34.5 and 0.35.0–0.35.5 and 0.36.0–0.36.1: all six CI runs succeeded for each version; no apply.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 31 playbooks
@@ -116,8 +116,9 @@ remain substantial.
 | 0.35.4 | internal RPM package-only strategy, bounded independent baseline and protected metadata/package subset/space postconditions (implemented; CI passed; no native dispatch) |
 | 0.35.5 | common H15/RPM one-shot storage, shared RPM host attempt budget, internal rehearsal and 30-case lab acceptance matrix (implemented; CI passed; no native dispatch) |
 | 0.36.0 | exact lab inactive-service activation review, explicit desired runtime state, pinned precheck and fail-closed classification (implemented; CI passed; no apply) |
-| 0.36.1 | independent activation grant/mandatory hold, explicit stop disposition and delegated check-only bundle (implemented; CI pending; no apply) |
-| next | service activation effective configuration, conditions/dependency/trigger review and shared service-operation boundary; RPM actual acceptance and native release gates remain open; actual native lock acquisition semantics remain unverified; Zypper native version and effective CLI/repository evidence, DNF repository/privileged CLI evidence remain open; H15 actual lab acceptance and native release gates remain open; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.36.1 | independent activation grant/mandatory hold, explicit stop disposition and delegated check-only bundle (implemented; CI passed; no apply) |
+| 0.36.2 | activation-specific selected manager/graph review, typed empty condition/assert arrays, runtime and intent bracketing (implemented; CI pending; no apply) |
+| next | shared service-operation boundary and durable attempt accounting; RPM actual acceptance and native release gates remain open; actual native lock acquisition semantics remain unverified; Zypper native version and effective CLI/repository evidence, DNF repository/privileged CLI evidence remain open; H15 actual lab acceptance and native release gates remain open; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

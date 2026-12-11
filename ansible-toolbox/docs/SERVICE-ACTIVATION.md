@@ -92,3 +92,7 @@ synthetic controller/model/policy/CLI only, no systemd host acceptance.
 ## 0.36.1 follow-up
 
 Independent target grant and mandatory explicit administrative hold are now available via exact delegated privileged-precheck. See [SERVICE-ACTIVATION-INTENT.md](SERVICE-ACTIVATION-INTENT.md). The earlier precheck-only restriction applies to 0.36.0. H14 does not yet consume this hold; neither scenario permits native start.
+
+## 0.36.2 follow-up
+
+Internal selected manager/graph review now reuses H14 profile and graph checks, binds the inactive root and observes empty Conditions/Asserts arrays, runtime and administrative intent twice. See [SERVICE-ACTIVATION-GRAPH.md](SERVICE-ACTIVATION-GRAPH.md). No public route, native start or shared operation lock.

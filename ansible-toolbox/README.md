@@ -152,3 +152,5 @@ Version 0.34.3 adds the H15 disposable fixture's one-shot reopen preparation and
 Version 0.34.4 adds an internal H15 baseline and two-round independent selected postcheck, including prior inode reference evidence, synthetic replacement and signed availability delta. See [postcheck](docs/DELETED-OPEN-LOG-POSTCHECK.md). No native dispatch or release.
 
 Version 0.34.5 adds an internal one-shot durable H15 attempt boundary and fixture integration rehearsal. See [H15 release boundary](docs/DELETED-OPEN-LOG-RELEASE-GATE.md). No native dispatch, actual lab acceptance or released apply.
+
+Version 0.35.0 introduces shared DNF/Zypper fixed-path metadata-only cache observation and two registered policy-pinned prechecks. See [RPM cache maintenance](docs/RPM-CACHE-MAINTENANCE.md). APT is unchanged; no RPM cleanup or native package-manager invocation.

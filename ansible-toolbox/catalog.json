@@ -200,6 +200,22 @@
       "kind": "maintain",
       "status": "implemented-unverified",
       "opt_in": "sasd_allow_deleted_open_log"
+    },
+    {
+      "id": "maintain/filesystem/dnf-cache-cleanup",
+      "path": "playbooks/maintain/filesystem/dnf-cache-cleanup.yml",
+      "description": "DNF-Paketcache am Standardpfad beobachten; nur Vorprüfung",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_dnf_cache_cleanup"
+    },
+    {
+      "id": "maintain/filesystem/zypper-cache-cleanup",
+      "path": "playbooks/maintain/filesystem/zypper-cache-cleanup.yml",
+      "description": "ZYPPER-Paketcache am Standardpfad beobachten; nur Vorprüfung",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_zypper_cache_cleanup"
     }
   ]
 }

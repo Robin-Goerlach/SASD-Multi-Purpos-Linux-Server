@@ -173,3 +173,9 @@ Exact lab unit, policy-pinned read-only allocation observation. See [DELETED-OPE
     playbookctl privileged-precheck maintain/logging/deleted-open-log lab01 -g --source-root . --confirm-privileged-precheck
 
 Requires the exact reviewed check-only helper and matching independent target policy; see [DELETED-OPEN-LOG-HELPER.md](DELETED-OPEN-LOG-HELPER.md). No apply.
+
+## RPM cache observation (0.35.0)
+
+    playbookctl precheck maintain/filesystem/dnf-cache-cleanup lab01 -g --source-root . --confirm-precheck
+
+The corresponding zypper-cache-cleanup ID selects the Zypper scope. Both are pinned policy prechecks only. See [RPM-CACHE-MAINTENANCE.md](RPM-CACHE-MAINTENANCE.md). No apply.

@@ -22,6 +22,8 @@ SUPPORTED = {
     "maintain/filesystem/tmp-scratch-cleanup": "dedicated-sasd-scratch",
     service_recovery.ID: "failed-service-start",
     log_reopen.ID: "deleted-open-log",
+    "maintain/filesystem/dnf-cache-cleanup": "dnf-download-cache",
+    "maintain/filesystem/zypper-cache-cleanup": "zypper-download-cache",
 }
 REFERENCE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}\Z")
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")

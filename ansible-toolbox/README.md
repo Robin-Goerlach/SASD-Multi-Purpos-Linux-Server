@@ -175,6 +175,6 @@ Version 0.36.3 adds internal shared service-operation coordination for H14 and i
 
 Version 0.36.4 adds common internal attempt-bound service baseline and three-round independent selected functional/stability postcheck. See [service operation postcheck](docs/SERVICE-OPERATION-POSTCHECK.md). No native dispatch or new helper route.
 
-## Proposed project boundary (0.36.5)
+## Project boundary — return to the original plan
 
-The scope has grown beyond the initial Ansible library into an administration CLI and an unreleased controlled-remediation core. See [product boundary proposal](docs/PRODUCT-BOUNDARY-PROPOSAL.md). This is a proposal, not an approved repository migration or native operation release. Stabilization takes priority over new scenarios.
+The owner decided on 2026-12-11 to retain the existing administration CLI and experimental controlled-remediation code in place at the stabilized 0.36.5 baseline, defer further runtime feature development and later extract that work into a separate repository. Development here resumes the original individually callable Ansible playbook backlog. See [the scope decision and work order](docs/ORIGINAL-SCOPE-RETURN.md). The earlier [product boundary proposal](docs/PRODUCT-BOUNDARY-PROPOSAL.md) is historical; no migration or native operation release is approved now. Existing maintenance and safety gates remain intact.

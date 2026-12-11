@@ -1,6 +1,6 @@
 # Was-wäre-wenn-Katalog
 
-Die in catalog.json registrierten 26 Erstimplementierungen sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
+Die in catalog.json registrierten 31 Erstimplementierungen sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
 
 | Ereignis | Vorzubereitende Werkzeuge | Klasse |
 |---|---|---|
@@ -61,6 +61,8 @@ Die in catalog.json registrierten 26 Erstimplementierungen sind vom folgenden Au
 | Core-Dump-Spool voll | coredumpctl list, Größe, Aufbewahrung, Beweissicherung | D/F |
 
 ## Reihenfolge
+
+Die [Entscheidung vom 11.12.2026](docs/ORIGINAL-SCOPE-RETURN.md) bestätigt diesen Katalog erneut als aktive Arbeitsgrundlage. Bestehende experimentelle Wiederherstellungslogik bleibt unverändert erhalten; weitere Entwicklung und spätere Extraktion erfolgen getrennt. Bestehende gesperrte Wartungsaktionen bleiben gesperrt.
 
 1. Diagnose auf Debian-Labormaschine prüfen (auch fehlende Tools und Rechte).
 2. APT-Cache und exklusiven Scratch-Ordner in Wegwerf-VM mit Check-Modus, Vorbedingungen und Negativtests prüfen.

@@ -87,3 +87,7 @@ and target resource/privacy acceptance remain open.
 0.32.1 provides a shared locked workspace, producer work_file/release API, standalone check-only scratch bundle and fixture tests. No remote scratch dispatch or apply. See SCRATCH-PRODUCER-API.md.
 
 0.32.2 integrates H06 delegated and combined readiness with pinned SSH, helper digest validation and independent root baseline. See SCRATCH-WORKFLOW-ACCEPTANCE.md. H05/H06 apply and native acceptance remain open; H14 controlled service restart candidate can proceed in parallel.
+
+## Scope decision — 2026-12-11
+
+Retain all existing work; further remediation-framework development is deferred at the 0.36.5 source baseline, with extraction into another repository planned later. Resume the original Phase A gap review and Phase B–D individually callable Ansible playbook backlog, as described in [ORIGINAL-SCOPE-RETURN.md](ORIGINAL-SCOPE-RETURN.md). H05/H06/H14/H15 and RPM apply gates are unchanged. Existing CLI/ad-hoc functionality is retained, no new framework or dispatcher required for new playbooks. Real-machine acceptance remains open. This supersedes the later runtime expansion sequence, not the original safety requirements.

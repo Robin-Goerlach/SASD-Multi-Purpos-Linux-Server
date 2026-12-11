@@ -1,8 +1,11 @@
 # Architecture decision proposal: toolbox, Ansible and controlled remediation
 
-Status: PROPOSED — owner decision required. No repository creation,
-source move, rename, release, dependency change or production rollout
-is authorized by this document.
+Status: HISTORICAL PROPOSAL — superseded by the owner's 2026-12-11
+[return to original scope decision](ORIGINAL-SCOPE-RETURN.md). Retain
+all existing code and defer extraction and further remediation runtime
+features. The original Ansible backlog is active again. No repository
+creation, source move, rename, release, dependency change or production
+rollout is authorized. The future repository name and boundary remain open.
 
 ## Context and scope drift
 

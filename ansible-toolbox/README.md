@@ -164,3 +164,5 @@ Version 0.35.3 adds shared RPM delegated check-only lock hint evidence, strict p
 Version 0.35.4 adds internal RPM package-only strategy descriptions and independent selected protected metadata and space postconditions. See [RPM postcheck](docs/RPM-CACHE-POSTCHECK.md). No native dispatch or cleanup release.
 
 Version 0.35.5 completes the current internal RPM candidate block with shared H15/RPM one-shot storage, test-substituted integration and a 30-case lab acceptance matrix. See [RPM release gate](docs/RPM-CACHE-RELEASE-GATE.md). No native cleanup, real VM acceptance or production release.
+
+Version 0.36.0 adds registered inactive-service activation review for the synthetic lab unit, explicit desired runtime state and policy-pinned precheck. See [service activation](docs/SERVICE-ACTIVATION.md). No native activation or boot-policy change.

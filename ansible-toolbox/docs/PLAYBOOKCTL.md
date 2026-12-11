@@ -183,3 +183,7 @@ The corresponding zypper-cache-cleanup ID selects the Zypper scope. Both are pin
 ## RPM lock hint privileged precheck (0.35.3)
 
 The DNF and Zypper cache IDs also accept privileged-precheck with the existing explicit confirmation and matching controller/target policies. The exact delegated check-only helper must be separately reviewed and installed on a disposable target. See [RPM-CACHE-LOCKS.md](RPM-CACHE-LOCKS.md). Both hint classifications remain blocked; no native lock acquisition or apply.
+
+## Inactive service activation review (0.36.0)
+
+The exact maintain/services/inactive-service-activation ID supports policy-pinned precheck only. Required constraints are the existing synthetic H14 lab unit, action review-activation and desired_state running/stopped/on-demand. See [SERVICE-ACTIVATION.md](SERVICE-ACTIVATION.md). No start, stop, boot configuration change or privileged operation.

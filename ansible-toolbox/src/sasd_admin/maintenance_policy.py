@@ -11,7 +11,7 @@ import os
 import re
 import stat
 
-from . import inventory, host_pin, service_recovery, log_reopen
+from . import inventory, host_pin, service_recovery, log_reopen, service_activation
 
 POLICY_PATH = "/etc/sasd-ansible/maintenance-policy.json"
 MAX_BYTES = 256 * 1024
@@ -21,6 +21,7 @@ SUPPORTED = {
     "maintain/filesystem/apt-cache-cleanup": "apt-download-cache",
     "maintain/filesystem/tmp-scratch-cleanup": "dedicated-sasd-scratch",
     service_recovery.ID: "failed-service-start",
+    service_activation.ID: "inactive-service-activation-review",
     log_reopen.ID: "deleted-open-log",
     "maintain/filesystem/dnf-cache-cleanup": "dnf-download-cache",
     "maintain/filesystem/zypper-cache-cleanup": "zypper-download-cache",
@@ -158,6 +159,9 @@ def parse(raw, catalog):
         constraints = grant["constraints"]
         if identity == log_reopen.ID:
             log_reopen.validate_constraints(constraints)
+            continue
+        if identity == service_activation.ID:
+            service_activation.validate_constraints(constraints)
             continue
         if identity == service_recovery.ID:
             service_recovery.validate_constraints(constraints)

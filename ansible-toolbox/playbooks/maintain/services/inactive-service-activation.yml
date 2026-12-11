@@ -1,0 +1,18 @@
+---
+- name: Inactive systemd lab service activation review - apply disabled
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require exactly one inventory target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+    - name: Deny application
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode
+        fail_msg: "Service activation is disabled. Use playbookctl precheck."
+    - name: Explain observation only
+      ansible.builtin.debug:
+        msg: "No service runtime or boot configuration is modified."

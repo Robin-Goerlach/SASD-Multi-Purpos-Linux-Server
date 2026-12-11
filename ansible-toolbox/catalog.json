@@ -216,6 +216,14 @@
       "kind": "maintain",
       "status": "implemented-unverified",
       "opt_in": "sasd_allow_zypper_cache_cleanup"
+    },
+    {
+      "id": "maintain/services/inactive-service-activation",
+      "path": "playbooks/maintain/services/inactive-service-activation.yml",
+      "description": "Sollzustand des inaktiven systemd-Labordienstes prüfen; keine Aktivierung",
+      "kind": "maintain",
+      "status": "implemented-unverified",
+      "opt_in": "sasd_allow_inactive_service_activation"
     }
   ]
 }

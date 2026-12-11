@@ -166,3 +166,5 @@ Version 0.35.4 adds internal RPM package-only strategy descriptions and independ
 Version 0.35.5 completes the current internal RPM candidate block with shared H15/RPM one-shot storage, test-substituted integration and a 30-case lab acceptance matrix. See [RPM release gate](docs/RPM-CACHE-RELEASE-GATE.md). No native cleanup, real VM acceptance or production release.
 
 Version 0.36.0 adds registered inactive-service activation review for the synthetic lab unit, explicit desired runtime state and policy-pinned precheck. See [service activation](docs/SERVICE-ACTIVATION.md). No native activation or boot-policy change.
+
+Version 0.36.1 adds independent activation target intent, mandatory explicit administrative hold and a reproducible delegated check-only helper. See [activation intent](docs/SERVICE-ACTIVATION-INTENT.md). No native activation or automatic hold release.

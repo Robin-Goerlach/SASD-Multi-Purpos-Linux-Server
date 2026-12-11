@@ -88,3 +88,7 @@ before any dispatch. Separate cooldown/attempt policy and no automatic
 retry. No boot-policy change even if runtime differs. Lab on
 Bookworm first; then Debian 13, Rocky and openSUSE. Tests here are
 synthetic controller/model/policy/CLI only, no systemd host acceptance.
+
+## 0.36.1 follow-up
+
+Independent target grant and mandatory explicit administrative hold are now available via exact delegated privileged-precheck. See [SERVICE-ACTIVATION-INTENT.md](SERVICE-ACTIVATION-INTENT.md). The earlier precheck-only restriction applies to 0.36.0. H14 does not yet consume this hold; neither scenario permits native start.

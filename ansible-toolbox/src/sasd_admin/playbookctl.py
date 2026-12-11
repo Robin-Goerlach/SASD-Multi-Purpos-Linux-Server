@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow, log_reopen, log_reopen_privileged, rpm_cache_preflight, rpm_cache_privileged, service_activation
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow, log_reopen, log_reopen_privileged, rpm_cache_preflight, rpm_cache_privileged, service_activation, service_activation_privileged
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -106,7 +106,7 @@ def execute(options, args, envelope):
                 "diagnostic_runnable": sum(row["execution_enabled"] for row in rows),
                 "maintenance_runnable": 0, "maintenance_policy_check": True,
                 "apt_precheck": True, "apt_privileged_precheck": True, "apt_maintenance_check": True, "scratch_privileged_precheck": True,
-                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True, "service_lab_postcheck": True, "service_maintenance_check": True, "deleted_open_log_precheck": True, "deleted_open_log_privileged_precheck": True, "dnf_cache_precheck": True, "zypper_cache_precheck": True, "service_activation_precheck": True,
+                "scratch_maintenance_check": True, "service_recovery_precheck": True, "service_privileged_precheck": True, "service_lab_postcheck": True, "service_maintenance_check": True, "deleted_open_log_precheck": True, "deleted_open_log_privileged_precheck": True, "dnf_cache_precheck": True, "zypper_cache_precheck": True, "service_activation_precheck": True, "service_activation_privileged_precheck": True,
                 "target_readiness": "not_checked",
                 "catalog_sha256": catalog["catalog_sha256"]}
     if args.command == "list":
@@ -139,7 +139,7 @@ def execute(options, args, envelope):
                 return result
             inventory.require(row["id"] in ({apt_preflight.ID,scratch_workflow.ID,service_recovery.ID,log_reopen.ID,service_activation.ID}|set(rpm_cache_preflight.IDS)), "Unsupported maintenance check.")
             is_activation=row["id"]==service_activation.ID
-            inventory.require(not is_activation or args.command=="precheck", "Service activation supports read-only precheck only.")
+            inventory.require(not is_activation or args.command in {"precheck","privileged-precheck"}, "Service activation supports read-only prechecks only.")
             is_rpm=row["id"] in rpm_cache_preflight.IDS
             inventory.require(not is_rpm or args.command in {"precheck","privileged-precheck"}, "RPM cache supports read-only prechecks only.")
             is_service=row["id"]==service_recovery.ID
@@ -169,7 +169,8 @@ def execute(options, args, envelope):
             revalidate()
             envelope.update(dispatch_attempted=True,target_contacted=None)
             if is_activation:
-                outcome=service_activation.run(target,result["constraints"],args.timeout,host_key=host_key)
+                probe=service_activation_privileged.run if args.command=="privileged-precheck" else service_activation.run
+                outcome=probe(target,result["constraints"],args.timeout,host_key=host_key)
                 revalidate()
             elif is_rpm:
                 probe=rpm_cache_privileged.run if args.command=="privileged-precheck" else rpm_cache_preflight.run

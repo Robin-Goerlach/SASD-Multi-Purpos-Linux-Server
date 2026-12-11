@@ -187,3 +187,7 @@ The DNF and Zypper cache IDs also accept privileged-precheck with the existing e
 ## Inactive service activation review (0.36.0)
 
 The exact maintain/services/inactive-service-activation ID supports policy-pinned precheck only. Required constraints are the existing synthetic H14 lab unit, action review-activation and desired_state running/stopped/on-demand. See [SERVICE-ACTIVATION.md](SERVICE-ACTIVATION.md). No start, stop, boot configuration change or privileged operation.
+
+## Activation intent privileged precheck (0.36.1)
+
+The inactive-service-activation ID also supports exact delegated privileged-precheck for target policy and administrative hold. Both completed intent decisions remain blocked/7. See [SERVICE-ACTIVATION-INTENT.md](SERVICE-ACTIVATION-INTENT.md). No manager operation, shared service lock or apply.

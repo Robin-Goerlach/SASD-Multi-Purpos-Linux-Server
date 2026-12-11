@@ -160,9 +160,15 @@ class ActivationTests(unittest.TestCase):
                 self.assertEqual(value["status"],"planned")
                 self.assertTrue(value["target_contacted"])
                 self.assertFalse(value["data"]["approval_granted"])
-                for command in ("privileged-precheck","maintenance-check","postcheck","run"):
+                for command in ("maintenance-check","postcheck","run"):
                     flag="--confirm-diagnostic" if command=="run" else "--confirm-"+command
                     self.assertNotEqual(call(command,flag)["exit_code"],0)
+                with patch("sasd_admin.service_activation_privileged.run",return_value={
+                        "status":"blocked","exit_code":7,"data":{"decision":"administrative_block",
+                        "target_readiness":"observed","approval_granted":False}}) as privileged:
+                    value=call("privileged-precheck","--confirm-privileged-precheck")
+                    self.assertEqual(value["data"]["decision"],"administrative_block")
+                    privileged.assert_called_once()
                 probe.assert_called_once()
 
 

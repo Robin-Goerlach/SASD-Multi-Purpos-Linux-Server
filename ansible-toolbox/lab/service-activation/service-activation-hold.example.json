@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "unit": "sasd-recovery-lab.service",
+  "mode": "maintenance",
+  "review_ref": "EXAMPLE-NOT-A-GRANT",
+  "not_before_utc": "2000-01-01T00:00:00Z",
+  "expires_at_utc": "2000-01-02T00:00:00Z"
+}

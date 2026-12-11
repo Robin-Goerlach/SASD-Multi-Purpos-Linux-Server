@@ -8,7 +8,7 @@ import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
-from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow, log_reopen, log_reopen_privileged, rpm_cache_preflight
+from . import __version__, inventory, remote, playbook_catalog, playbook_runner, maintenance_policy, apt_preflight, apt_privileged, apt_workflow, scratch_workflow, service_recovery, service_privileged, service_postcheck, service_workflow, log_reopen, log_reopen_privileged, rpm_cache_preflight, rpm_cache_privileged
 
 DESCRIPTIONS = {
     "list": "List registered playbooks by kind",
@@ -22,7 +22,7 @@ DESCRIPTIONS = {
     "policy-validate": "Validate the fixed administrator-owned local maintenance policy",
     "policy-check": "Check local maintenance eligibility for one exact host and playbook",
     "precheck": "Observe APT/DNF/Zypper cache, a failed-service candidate or a deleted-open lab log; no mutation",
-    "privileged-precheck": "Request an exact delegated APT, scratch, service or log check-only helper; no mutation",
+    "privileged-precheck": "Request an exact delegated APT, RPM, scratch, service or log check-only helper; no mutation",
     "maintenance-check": "Run combined APT, scratch or service readiness checks; never apply maintenance",
     "postcheck": "Independently observe the reviewed lab service function and stability; no repair",
 }
@@ -139,7 +139,7 @@ def execute(options, args, envelope):
                 return result
             inventory.require(row["id"] in ({apt_preflight.ID,scratch_workflow.ID,service_recovery.ID,log_reopen.ID}|set(rpm_cache_preflight.IDS)), "Unsupported maintenance check.")
             is_rpm=row["id"] in rpm_cache_preflight.IDS
-            inventory.require(not is_rpm or args.command=="precheck", "RPM cache supports read-only precheck only.")
+            inventory.require(not is_rpm or args.command in {"precheck","privileged-precheck"}, "RPM cache supports read-only prechecks only.")
             is_service=row["id"]==service_recovery.ID
             is_log=row["id"]==log_reopen.ID
             inventory.require(not is_log or args.command in {"precheck","privileged-precheck"}, "Deleted-open log supports read-only prechecks only.")
@@ -167,7 +167,8 @@ def execute(options, args, envelope):
             revalidate()
             envelope.update(dispatch_attempted=True,target_contacted=None)
             if is_rpm:
-                outcome=rpm_cache_preflight.run(target,row["id"],result["constraints"],args.timeout,host_key=host_key)
+                probe=rpm_cache_privileged.run if args.command=="privileged-precheck" else rpm_cache_preflight.run
+                outcome=probe(target,row["id"],result["constraints"],args.timeout,host_key=host_key)
                 revalidate()
             elif is_log:
                 probe=log_reopen_privileged.run if args.command=="privileged-precheck" else log_reopen.run

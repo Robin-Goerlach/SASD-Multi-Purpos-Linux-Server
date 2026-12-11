@@ -103,3 +103,7 @@ DNF adds selected unprivileged DNF4 Conf.read, launcher and API version review. 
 ## 0.35.2 follow-up
 
 Zypper adds selected static system/vendor configuration evidence, separate package/raw/solver paths, conservative drop-in/client/environment and retention-marker blockers. See [ZYPPER-CACHE-CONFIGURATION.md](ZYPPER-CACHE-CONFIGURATION.md). No native Zypper/libzypp invocation, native version verification or cleanup. DNF and APT behavior unchanged.
+
+## 0.35.3 follow-up
+
+Both RPM IDs now support exact delegated privileged-precheck for selected lock hints. No lock acquisition or release. See [RPM-CACHE-LOCKS.md](RPM-CACHE-LOCKS.md). The earlier precheck-only restriction applies to versions 0.35.0–0.35.2. No maintenance-check/postcheck/apply.

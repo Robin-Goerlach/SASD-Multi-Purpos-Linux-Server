@@ -158,3 +158,5 @@ Version 0.35.0 introduces shared DNF/Zypper fixed-path metadata-only cache obser
 Version 0.35.1 adds selected DNF4 native main-configuration evidence and conservative provider/launcher checks. See [DNF configuration review](docs/DNF-CACHE-CONFIGURATION.md). No DNF CLI or cleanup; effective privileged configuration remains unverified.
 
 Version 0.35.2 adds selected Zypper/libzypp static configuration review, distinct cache roles and configuration-layer/retention blockers. See [Zypper configuration review](docs/ZYPPER-CACHE-CONFIGURATION.md). No Zypper execution or cleanup; effective privileged configuration remains unverified.
+
+Version 0.35.3 adds shared RPM delegated check-only lock hint evidence, strict policy/identity validation and a reproducible helper. See [RPM lock evidence](docs/RPM-CACHE-LOCKS.md). No native acquisition or cleanup.

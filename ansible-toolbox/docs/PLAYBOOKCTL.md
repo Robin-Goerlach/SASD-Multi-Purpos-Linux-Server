@@ -179,3 +179,7 @@ Requires the exact reviewed check-only helper and matching independent target po
     playbookctl precheck maintain/filesystem/dnf-cache-cleanup lab01 -g --source-root . --confirm-precheck
 
 The corresponding zypper-cache-cleanup ID selects the Zypper scope. Both are pinned policy prechecks only. See [RPM-CACHE-MAINTENANCE.md](RPM-CACHE-MAINTENANCE.md). No apply.
+
+## RPM lock hint privileged precheck (0.35.3)
+
+The DNF and Zypper cache IDs also accept privileged-precheck with the existing explicit confirmation and matching controller/target policies. The exact delegated check-only helper must be separately reviewed and installed on a disposable target. See [RPM-CACHE-LOCKS.md](RPM-CACHE-LOCKS.md). Both hint classifications remain blocked; no native lock acquisition or apply.

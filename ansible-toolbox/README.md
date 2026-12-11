@@ -172,3 +172,5 @@ Version 0.36.1 adds independent activation target intent, mandatory explicit adm
 Version 0.36.2 adds internal activation-specific selected manager/dependency/condition review reusing H14 parsers and graph traversal. See [activation graph](docs/SERVICE-ACTIVATION-GRAPH.md). No native activation or new privileged route.
 
 Version 0.36.3 adds internal shared service-operation coordination for H14 and inactive activation, reusing the existing H14 lock and durable one-shot storage. See [service operation boundary](docs/SERVICE-OPERATION-BOUNDARY.md). No native dispatch or migration of existing attempt history.
+
+Version 0.36.4 adds common internal attempt-bound service baseline and three-round independent selected functional/stability postcheck. See [service operation postcheck](docs/SERVICE-OPERATION-POSTCHECK.md). No native dispatch or new helper route.

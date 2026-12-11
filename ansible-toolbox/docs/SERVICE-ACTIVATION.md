@@ -100,3 +100,7 @@ Internal selected manager/graph review now reuses H14 profile and graph checks, 
 ## 0.36.3 follow-up
 
 Internal common service-operation lock and durable one-shot records now cover the new failed-recovery and inactive-activation scenario paths. Both require positive administrative intent and hold review. Legacy H14 history blocks new reservation; old H14 check/rehearsal is unchanged and must not be used as a fallback. See [SERVICE-OPERATION-BOUNDARY.md](SERVICE-OPERATION-BOUNDARY.md). Native apply remains denied.
+
+## 0.36.4 follow-up
+
+Internal attempt-bound independent functional/stability observation is implemented for both lab start scenarios. See [SERVICE-OPERATION-POSTCHECK.md](SERVICE-OPERATION-POSTCHECK.md). No public postcheck route or native activation.

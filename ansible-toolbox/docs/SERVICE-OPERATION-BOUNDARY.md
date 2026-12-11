@@ -97,3 +97,7 @@ revocation, partial fsync, completion identity/boot/time and
 unconditional release denial. Next: activation-specific independent
 functional/stability observations, then integrate the common
 boundary in test-substituted sequences and prepare VM acceptance.
+
+## 0.36.4 follow-up
+
+Both scenarios now have a common internal reservation-bound pre-action baseline and independent selected new invocation/listener/HTTP postcheck. See [SERVICE-OPERATION-POSTCHECK.md](SERVICE-OPERATION-POSTCHECK.md). No completion or native action by the postcheck; integration remains open.

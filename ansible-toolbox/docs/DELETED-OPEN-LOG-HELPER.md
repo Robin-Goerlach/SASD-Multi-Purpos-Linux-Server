@@ -141,3 +141,7 @@ review a service-specific reopen mechanism and independent postcheck.
 ## 0.34.2 follow-up
 
 The delegated helper now adds bounded selected process-leader FD/mmap evidence and blocks candidates with additional references. Rebuild and review the new artifact; older digest/version is rejected. See [DELETED-OPEN-LOG-HOLDERS.md](DELETED-OPEN-LOG-HOLDERS.md). No apply or all-holder proof.
+
+## 0.34.3 follow-up
+
+The fixture application now implements a one-shot manual reopen request; the original description of no signal handler applies to 0.34.1 only. The delegated helper remains read-only. Rebuild and review the new digest/version. See [DELETED-OPEN-LOG-REOPEN.md](DELETED-OPEN-LOG-REOPEN.md). No native signal dispatch or apply.

@@ -18,7 +18,7 @@ def build():
     entries={"__main__.py":ENTRY}
     for name in MODULES:
         # Freeze bundle package identity independently of later controller bumps.
-        raw=(b'"""Shared SASD administration toolbox."""\n__version__ = "0.34.2"\n'
+        raw=(b'"""Shared SASD administration toolbox."""\n__version__ = "0.34.3"\n'
              if name=="__init__.py" else (folder/name).read_bytes())
         if len(raw)>128*1024:
             raise ValueError("Bundle source oversized")

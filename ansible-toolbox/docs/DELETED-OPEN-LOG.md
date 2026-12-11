@@ -61,3 +61,7 @@ A disposable static-user fixture and check-only delegated helper now exist. No d
 ## 0.34.2 follow-up
 
 Delegated precheck now includes bounded cross-process FD and mmap evidence. The unprivileged report is unchanged. See [DELETED-OPEN-LOG-HOLDERS.md](DELETED-OPEN-LOG-HOLDERS.md).
+
+## 0.34.3 follow-up
+
+The disposable fixture implements a one-shot reopen mechanism and a separate internal planning model reviews evidence disposition and exact strategy. No native dispatch is released. See [DELETED-OPEN-LOG-REOPEN.md](DELETED-OPEN-LOG-REOPEN.md).

@@ -96,3 +96,7 @@ Independent target grant and mandatory explicit administrative hold are now avai
 ## 0.36.2 follow-up
 
 Internal selected manager/graph review now reuses H14 profile and graph checks, binds the inactive root and observes empty Conditions/Asserts arrays, runtime and administrative intent twice. See [SERVICE-ACTIVATION-GRAPH.md](SERVICE-ACTIVATION-GRAPH.md). No public route, native start or shared operation lock.
+
+## 0.36.3 follow-up
+
+Internal common service-operation lock and durable one-shot records now cover the new failed-recovery and inactive-activation scenario paths. Both require positive administrative intent and hold review. Legacy H14 history blocks new reservation; old H14 check/rehearsal is unchanged and must not be used as a fallback. See [SERVICE-OPERATION-BOUNDARY.md](SERVICE-OPERATION-BOUNDARY.md). Native apply remains denied.

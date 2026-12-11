@@ -107,3 +107,7 @@ H14 remains implemented-unverified, with no production apply route.
 The next development increment may begin H15 (deleted but still open
 log files) as read-only observation and a reviewed recovery candidate.
 Do not infer H14 release or deploy permission from progress on H15.
+
+## Common service-operation boundary (0.36.3)
+
+Before any future native H14 dispatch, replace the legacy-only attempt entry with the common H14/activation boundary. It shares the existing flock, requires current administrative hold and a matching H14 grant, and denies any nonempty legacy history. See [SERVICE-OPERATION-BOUNDARY.md](SERVICE-OPERATION-BOUNDARY.md). Existing check-only and synthetic legacy rehearsal remain unchanged and do not enforce the new persisted reservation. No native release.

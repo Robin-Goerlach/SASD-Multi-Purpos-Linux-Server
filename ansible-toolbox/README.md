@@ -170,3 +170,5 @@ Version 0.36.0 adds registered inactive-service activation review for the synthe
 Version 0.36.1 adds independent activation target intent, mandatory explicit administrative hold and a reproducible delegated check-only helper. See [activation intent](docs/SERVICE-ACTIVATION-INTENT.md). No native activation or automatic hold release.
 
 Version 0.36.2 adds internal activation-specific selected manager/dependency/condition review reusing H14 parsers and graph traversal. See [activation graph](docs/SERVICE-ACTIVATION-GRAPH.md). No native activation or new privileged route.
+
+Version 0.36.3 adds internal shared service-operation coordination for H14 and inactive activation, reusing the existing H14 lock and durable one-shot storage. See [service operation boundary](docs/SERVICE-OPERATION-BOUNDARY.md). No native dispatch or migration of existing attempt history.

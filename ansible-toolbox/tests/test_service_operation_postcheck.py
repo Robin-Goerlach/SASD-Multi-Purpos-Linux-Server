@@ -166,8 +166,24 @@ class PostcheckTests(unittest.TestCase):
         for other in (replace(baseline,attempt_id="c"*32),
                       replace(baseline,boot_id="22222222-2222-4222-8222-222222222222"),
                       replace(baseline,time_namespace=(1,4)),
-                      replace(baseline,captured_us=1)):
-            self.assertEqual(self.verify(other)["decision"],"unknown")
+                      replace(baseline,captured_us=0),
+                      replace(baseline,captured_us=True),
+                      replace(baseline,captured_us=int(self.clock()*1_000_000)+1)):
+            with self.subTest(baseline=other):
+                self.assertEqual(self.verify(other)["decision"],"unknown")
+
+    def test_baseline_age_boundary(self):
+        baseline=self.capture()
+        # A timestamp of 1 us is not necessarily stale on a young boot.
+        # Advance the fake monotonic clock past the actual 120 s limit.
+        self.clock.now=baseline.captured_us/1_000_000+check.MAX_BASELINE_AGE+1
+        self.reader.reset_mock()
+        result=self.verify(baseline)
+        self.assertEqual(result["decision"],"unknown")
+        self.assertEqual(result["samples_completed"],0)
+        self.reader.assert_not_called()
+        self.clock.now=baseline.captured_us/1_000_000+check.MAX_BASELINE_AGE
+        self.assertEqual(self.verify(baseline)["decision"],"selected_conditions_observed")
 
     def test_selected_configuration_or_jobs_or_conditions_change(self):
         baseline=self.capture()

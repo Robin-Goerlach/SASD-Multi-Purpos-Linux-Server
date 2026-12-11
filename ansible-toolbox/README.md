@@ -174,3 +174,7 @@ Version 0.36.2 adds internal activation-specific selected manager/dependency/con
 Version 0.36.3 adds internal shared service-operation coordination for H14 and inactive activation, reusing the existing H14 lock and durable one-shot storage. See [service operation boundary](docs/SERVICE-OPERATION-BOUNDARY.md). No native dispatch or migration of existing attempt history.
 
 Version 0.36.4 adds common internal attempt-bound service baseline and three-round independent selected functional/stability postcheck. See [service operation postcheck](docs/SERVICE-OPERATION-POSTCHECK.md). No native dispatch or new helper route.
+
+## Proposed project boundary (0.36.5)
+
+The scope has grown beyond the initial Ansible library into an administration CLI and an unreleased controlled-remediation core. See [product boundary proposal](docs/PRODUCT-BOUNDARY-PROPOSAL.md). This is a proposal, not an approved repository migration or native operation release. Stabilization takes priority over new scenarios.

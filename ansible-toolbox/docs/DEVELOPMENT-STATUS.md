@@ -1,4 +1,4 @@
-# Development status — 0.36.4
+# Development status — 0.36.5 (stabilization)
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -119,8 +119,9 @@ remain substantial.
 | 0.36.1 | independent activation grant/mandatory hold, explicit stop disposition and delegated check-only bundle (implemented; CI passed; no apply) |
 | 0.36.2 | activation-specific selected manager/graph review, typed empty condition/assert arrays, runtime and intent bracketing (implemented; CI passed; no apply) |
 | 0.36.3 | common H14/activation lock and one-shot accounting model, administrative policy intersection and legacy-history gate (implemented; CI passed; no native dispatch) |
-| 0.36.4 | common attempt-bound independent baseline and three-round new invocation/listener/HTTP/stability observations (implemented; CI pending; no native dispatch) |
-| next | integrate both service scenarios into the common boundary and prepare lab acceptance; RPM actual acceptance and native release gates remain open; actual native lock acquisition semantics remain unverified; Zypper native version and effective CLI/repository evidence, DNF repository/privileged CLI evidence remain open; H15 actual lab acceptance and native release gates remain open; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.36.4 | common attempt-bound independent baseline and three-round new invocation/listener/HTTP/stability observations (implemented; CI 4/6, Inventory CLI failed twice on an incorrect stale-baseline fixture; no native dispatch) |
+| 0.36.5 | baseline test age correction and strict timestamp type/positivity, architecture boundary proposal (CI pending; no native dispatch) |
+| next | owner review of [product boundary proposal](PRODUCT-BOUNDARY-PROPOSAL.md), stabilize CI and prioritize first usable Bookworm lab workflow; planned common service integration remains deferred pending scope decision; RPM actual acceptance and native release gates remain open; actual native lock acquisition semantics remain unverified; Zypper native version and effective CLI/repository evidence, DNF repository/privileged CLI evidence remain open; H15 actual lab acceptance and native release gates remain open; H14 remains implemented-unverified, with actual Bookworm acceptance, transitive/incident review, endpoint evidence, trusted privileged packaging, outer deadline and crash/concurrency acceptance required before any native start; producer lab integration; actual SSH/sudo, target helper lab acceptance and reviewed H05/H06 apply integration; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

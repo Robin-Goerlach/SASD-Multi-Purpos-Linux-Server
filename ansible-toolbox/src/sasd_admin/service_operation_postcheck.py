@@ -176,7 +176,9 @@ def verify(ledger,scenario,caller,attempt_id,baseline,*,clock=time.monotonic,
             "approval_granted":False,"apply_enabled":False}
     try:
         require(isinstance(baseline,Baseline) and baseline.scenario==scenario
-                and baseline.attempt_id==attempt_id,"service_baseline_mismatch")
+                and baseline.attempt_id==attempt_id
+                and type(baseline.captured_us) is int and baseline.captured_us>0,
+                "service_baseline_mismatch")
         reader=Reader(ledger,scenario,caller,attempt_id,clock,wall,WINDOW_SECONDS,deadline)
         require(reader.boot==baseline.boot_id and reader.namespace==baseline.time_namespace
                 and 0<=int(clock()*1_000_000)-baseline.captured_us<=MAX_BASELINE_AGE*1_000_000,

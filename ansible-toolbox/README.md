@@ -156,3 +156,5 @@ Version 0.34.5 adds an internal one-shot durable H15 attempt boundary and fixtur
 Version 0.35.0 introduces shared DNF/Zypper fixed-path metadata-only cache observation and two registered policy-pinned prechecks. See [RPM cache maintenance](docs/RPM-CACHE-MAINTENANCE.md). APT is unchanged; no RPM cleanup or native package-manager invocation.
 
 Version 0.35.1 adds selected DNF4 native main-configuration evidence and conservative provider/launcher checks. See [DNF configuration review](docs/DNF-CACHE-CONFIGURATION.md). No DNF CLI or cleanup; effective privileged configuration remains unverified.
+
+Version 0.35.2 adds selected Zypper/libzypp static configuration review, distinct cache roles and configuration-layer/retention blockers. See [Zypper configuration review](docs/ZYPPER-CACHE-CONFIGURATION.md). No Zypper execution or cleanup; effective privileged configuration remains unverified.

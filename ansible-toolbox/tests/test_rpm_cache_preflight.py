@@ -27,11 +27,16 @@ CONFIG={"state":"observed","api_version":"4.14.0",
         "installroot_standard":True,"persistdir_standard":True,"reposdir_standard":True,
         "plugins_enabled":False,"keepcache":True,"cacheonly":False}
 REPORT["dnf_configuration"]=CONFIG
+ZYPP_CONFIG={"state":"observed","main_source":"system",
+             **dict.fromkeys(native.ZYPP_FLAGS,True),
+             "client_settings_present":False,"environment_override_present":False,
+             "retention_marker_present":False,"native_version_verified":False}
 
 def report(provider):
     value={**REPORT,"provider":provider}
     if provider=="zypper":
         value.pop("dnf_configuration")
+        value["zypper_configuration"]=ZYPP_CONFIG
     return value
 
 MOUNT=b"1 0 8:1 / / rw - ext4 /dev/test rw\n"
@@ -151,6 +156,31 @@ class ControllerTests(unittest.TestCase):
         del old["dnf_configuration"]
         with self.assertRaises(remote.RemoteError):
             rpm.decode(json.dumps(old),"dnf")
+
+    def test_zypp_layers_and_retention_block_review(self):
+        for config in ({"state":"unavailable"},{"state":"unsupported_launcher"},
+                       {"state":"unreviewed_layers"},
+                       {**ZYPP_CONFIG,"packagesdir_standard":False},
+                       {**ZYPP_CONFIG,"metadatadir_standard":False},
+                       {**ZYPP_CONFIG,"client_settings_present":True},
+                       {**ZYPP_CONFIG,"environment_override_present":True},
+                       {**ZYPP_CONFIG,"retention_marker_present":True}):
+            value=rpm.assess(rpm.decode(json.dumps({**report("zypper"),
+                        "zypper_configuration":config}),"zypper"),CONSTRAINTS)
+            self.assertEqual(value["decision"],"blocked")
+            self.assertFalse(value["effective_configuration_verified"])
+            self.assertFalse(value["zypper_native_version_verified"])
+        for config in ({**ZYPP_CONFIG,"main_source":"/private"},
+                       {**ZYPP_CONFIG,"native_version_verified":True},
+                       {**ZYPP_CONFIG,"cachedir_standard":1},
+                       {**ZYPP_CONFIG,"path":"/private"},
+                       {"state":"unreviewed_layers","names":["private"]}):
+            with self.assertRaises(remote.RemoteError):
+                rpm.decode(json.dumps({**report("zypper"),"zypper_configuration":config}),"zypper")
+        old=report("zypper")
+        del old["zypper_configuration"]
+        with self.assertRaises(remote.RemoteError):
+            rpm.decode(json.dumps(old),"zypper")
 
     def test_conservative_classification(self):
         for change,decision in (({"root_filesystem":"btrfs"},"blocked"),

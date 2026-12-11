@@ -99,3 +99,7 @@ No production deployment.
 ## 0.35.1 follow-up
 
 DNF adds selected unprivileged DNF4 Conf.read, launcher and API version review. Unknown configuration, nonstandard settings or enabled plugins block the candidate. See [DNF-CACHE-CONFIGURATION.md](DNF-CACHE-CONFIGURATION.md). Effective privileged CLI and repo configuration remain unverified. Zypper and APT unchanged.
+
+## 0.35.2 follow-up
+
+Zypper adds selected static system/vendor configuration evidence, separate package/raw/solver paths, conservative drop-in/client/environment and retention-marker blockers. See [ZYPPER-CACHE-CONFIGURATION.md](ZYPPER-CACHE-CONFIGURATION.md). No native Zypper/libzypp invocation, native version verification or cleanup. DNF and APT behavior unchanged.

@@ -366,6 +366,158 @@ def dnf_configuration(device,deadline,clock):
         return {"state":"unavailable"},None
 
 
+ZYPP_MAIN=("/etc/zypp/zypp.conf","/usr/etc/zypp/zypp.conf")
+ZYPP_CLIENT=("/etc/zypp/zypper.conf","/usr/etc/zypp/zypper.conf")
+ZYPP_DROPINS=("/etc/zypp/zypp.conf.d","/usr/etc/zypp/zypp.conf.d",
+              "/etc/zypp/zypper.conf.d","/usr/etc/zypp/zypper.conf.d")
+ZYPP_DEFAULTS={"cachedir":"/var/cache/zypp","metadatadir":"/var/cache/zypp/raw",
+               "solvfilesdir":"/var/cache/zypp/solv","packagesdir":"/var/cache/zypp/packages",
+               "configdir":"/etc/zypp","reposdir":"/etc/zypp/repos.d",
+               "servicesdir":"/etc/zypp/services.d","varsdir":"/etc/zypp/vars.d",
+               "vendordir":"/etc/zypp/vendors.d"}
+ZYPP_FLAGS={key+"_standard" for key in ZYPP_DEFAULTS}
+ZYPP_CONFIG_LIMIT=64*1024
+ZYPP_DROPIN_LIMIT=64
+
+
+def zypp_parse(raw,*,main_only):
+    """Selected static INI profile, not a replacement for libzypp parsing.
+
+    No expansion, includes, duplicate keys, inline comments or multiline
+    settings. Unrelated well-formed main values are not interpreted.
+    """
+    need(isinstance(raw,bytes) and 0<len(raw)<=ZYPP_CONFIG_LIMIT)
+    sections={}
+    current=None
+    for line in raw.decode("utf-8").splitlines():
+        stripped=line.strip()
+        if not stripped or stripped.startswith(("#",";")):
+            continue
+        need(line==line.lstrip())
+        if re.fullmatch(r"\[[A-Za-z0-9_.-]{1,64}\]",stripped):
+            current=stripped[1:-1]
+            need(current.lower() not in sections and (not main_only or current=="main"))
+            sections[current.lower()]={}
+            continue
+        key,sep,value=stripped.partition("=")
+        key=key.strip()
+        value=value.strip()
+        need(current is not None and sep and re.fullmatch(r"[A-Za-z0-9_.-]{1,128}",key)
+             and key.lower() not in sections[current.lower()]
+             and "include" not in key.lower() and not value.endswith("\\")
+             and all(32<=ord(c)<127 for c in value) and "#" not in value and ";" not in value)
+        sections[current.lower()][key.lower()]=value
+    if main_only:
+        need(set(sections)=={"main"})
+    return sections
+
+
+def zypp_selected_paths(raw):
+    """Compare explicit literal paths or documented dependent defaults.
+
+    If a parent differs, omitted child options cannot be reported as
+    standard. No custom path is ever accessed using a config value.
+    """
+    options=zypp_parse(raw,main_only=True)["main"]
+    for key in ZYPP_DEFAULTS:
+        if key in options:
+            need(re.fullmatch(r"/[A-Za-z0-9_./-]{1,255}",options[key])
+                 and all(part not in {"",".",".."} for part in options[key][1:].split("/")))
+    values={}
+    for key,default in ZYPP_DEFAULTS.items():
+        parent="cachedir" if key in {"metadatadir","solvfilesdir","packagesdir"} else (
+            "configdir" if key in {"reposdir","servicesdir","varsdir","vendordir"} else None)
+        value=options.get(key,default)
+        values[key+"_standard"]=(value==default and (key in options or parent is None
+                                                        or values[parent+"_standard"]))
+    return values
+
+
+def optional_trusted(path,device):
+    try:
+        return trusted_read(path,device,ZYPP_CONFIG_LIMIT)
+    except FileNotFoundError:
+        return None
+
+
+def dropin_snapshot(path,device,deadline,clock):
+    """Inventory names/metadata only. Any entry requires later review."""
+    try:
+        with directory(path,device) as fd:
+            before=fingerprint(os.fstat(fd))
+            entries=[]
+            with os.scandir(fd) as iterator:
+                for entry in iterator:
+                    need(clock()<deadline and len(entries)<ZYPP_DROPIN_LIMIT)
+                    entries.append((entry.name,fingerprint(entry.stat(follow_symlinks=False))))
+            need(fingerprint(os.fstat(fd))==before)
+            return before,tuple(sorted(entries))
+    except FileNotFoundError:
+        # A disappearing entry is not equivalent to an absent directory.
+        try:
+            with directory(path,device):
+                pass
+        except FileNotFoundError:
+            return None
+        raise Unknown()
+
+
+def zypp_launcher(device):
+    """Observe ELF header and trusted metadata; do not execute the binary."""
+    with directory("/usr/bin",device) as fd:
+        child=os.open("zypper",os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=fd)
+        with os.fdopen(child,"rb") as stream:
+            info=os.fstat(stream.fileno())
+            need(stat.S_ISREG(info.st_mode) and info.st_uid==0
+                 and not info.st_mode&0o022 and info.st_mode&0o111
+                 and info.st_nlink==1 and info.st_dev==device)
+            header=stream.read(4)
+            identity=fingerprint(info)
+            need(identity==fingerprint(os.fstat(stream.fileno()))
+                 and identity==fingerprint(os.stat("zypper",dir_fd=fd,follow_symlinks=False)))
+            return identity if header==b"\x7fELF" else None
+
+
+def zypp_retention_marker(device):
+    """Record the fixed package-cache preservation marker, not its contents."""
+    with directory(PROFILES["zypper"][2],device) as fd:
+        try:
+            return fingerprint(os.stat(".no_auto_prune",dir_fd=fd,follow_symlinks=False))
+        except FileNotFoundError:
+            return None
+
+
+def zypp_configuration(device,deadline,clock):
+    """Static system/vendor evidence; never invoke Zypper or libzypp."""
+    try:
+        need(clock()<deadline)
+        launcher=zypp_launcher(device)
+        if launcher is None:
+            return {"state":"unsupported_launcher"},None
+        main=tuple(optional_trusted(path,device) for path in ZYPP_MAIN)
+        client=tuple(optional_trusted(path,device) for path in ZYPP_CLIENT)
+        layers=tuple(dropin_snapshot(path,device,deadline,clock) for path in ZYPP_DROPINS)
+        marker=zypp_retention_marker(device)
+        env=any(key.startswith(("ZYPP_","ZYPPER_")) for key in os.environ)
+        snapshot=(launcher,main,client,layers,marker,env)
+        need(clock()<deadline)
+        if (sum(item is not None for item in main)!=1
+                or sum(item is not None for item in client)>1
+                or any(item is not None and item[1] for item in layers)):
+            return {"state":"unreviewed_layers"},snapshot
+        index=0 if main[0] is not None else 1
+        flags=zypp_selected_paths(main[index][0])
+        client_active=any(any(zypp_parse(item[0],main_only=False).values())
+                          for item in client if item is not None)
+        need(clock()<deadline)
+        return {"state":"observed","main_source":"system" if index==0 else "vendor",
+                **flags,"client_settings_present":client_active,
+                "environment_override_present":env,"retention_marker_present":marker is not None,
+                "native_version_verified":False},snapshot
+    except (OSError,ValueError,TypeError,OverflowError,RecursionError):
+        return {"state":"unavailable"},None
+
+
 def observe(provider,*,clock=time.monotonic):
     need(provider in PROFILES)
     expected,versions,path=PROFILES[provider]
@@ -380,7 +532,8 @@ def observe(provider,*,clock=time.monotonic):
     if not same or not writable:
         return {"schema_version":1,"provider":provider,"state":"layout_blocked"}
     dev=os.stat("/").st_dev
-    config=dnf_configuration(dev,deadline,clock) if provider=="dnf" else None
+    configuration=dnf_configuration if provider=="dnf" else zypp_configuration
+    config=configuration(dev,deadline,clock)
     with directory(path,dev) as fd:
         first_stat=fingerprint(os.fstat(fd))
         a=scan(fd,provider,dev,deadline,clock)
@@ -394,8 +547,7 @@ def observe(provider,*,clock=time.monotonic):
              and root.f_frsize>0 and 0<=root.f_bavail<=root.f_blocks)
         available=root.f_bavail*root.f_frsize
         need(0<=available<=MAX_BYTES)
-    if provider=="dnf":
-        need(dnf_configuration(dev,deadline,clock)==config)
+    need(configuration(dev,deadline,clock)==config)
     need(clock()<deadline and os.stat("/").st_dev==dev
          and read("/proc/self/mountinfo",512*1024)==mounts
          and read("/etc/os-release",16384)==first)
@@ -403,8 +555,7 @@ def observe(provider,*,clock=time.monotonic):
             "root_filesystem":fs,"root_available_bytes":available,**a[0],
             "fixed_path_observed":True,"effective_configuration_verified":False,
             "native_lock_verified":False,"reclaimable_bytes_verified":False}
-    if provider=="dnf":
-        report["dnf_configuration"]=config[0]
+    report[provider+"_configuration"]=config[0]
     return report
 
 

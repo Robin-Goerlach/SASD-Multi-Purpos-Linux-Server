@@ -37,7 +37,7 @@ def decode(raw,provider):
         return data
     counts={"package_count","package_allocated_bytes","unexpected_entries",
             "entries_examined","root_available_bytes"}
-    extra={"dnf_configuration"} if provider=="dnf" else set()
+    extra={provider+"_configuration"}
     need(data["state"]=="observed" and set(data)==base|counts|extra|{
         "root_filesystem","fixed_path_observed","effective_configuration_verified",
         "native_lock_verified","reclaimable_bytes_verified"})
@@ -61,6 +61,18 @@ def decode(raw,provider):
                 native.decode_dnf_native(json.dumps({k:v for k,v in config.items() if k!="state"}).encode("ascii"))
             except (ValueError,TypeError,UnicodeError) as exc:
                 raise remote.RemoteError("Invalid DNF configuration evidence.") from exc
+    else:
+        config=data["zypper_configuration"]
+        need(isinstance(config,dict) and isinstance(config.get("state"),str))
+        if config["state"] in {"unavailable","unsupported_launcher","unreviewed_layers"}:
+            need(set(config)=={"state"})
+        else:
+            flags=native.ZYPP_FLAGS|{"client_settings_present","environment_override_present",
+                                     "retention_marker_present","native_version_verified"}
+            need(set(config)==flags|{"state","main_source"} and config["state"]=="observed"
+                 and config["main_source"] in ("system","vendor")
+                 and all(type(config[key]) is bool for key in flags)
+                 and config["native_version_verified"] is False)
     return data
 
 
@@ -97,6 +109,21 @@ def assess(data,constraints):
         result["dnf_library_configuration_observed"]=config["state"]=="observed"
         result["dnf_repository_configuration_verified"]=False
         result["dnf_cli_effective_configuration_verified"]=False
+    else:
+        config=data["zypper_configuration"]
+        if config["state"]!="observed":
+            blockers.append("zypper_configuration_"+config["state"])
+        else:
+            for key in sorted(native.ZYPP_FLAGS):
+                if not config[key]:
+                    blockers.append("zypper_"+key+"_not_established")
+            for key in ("client_settings_present","environment_override_present","retention_marker_present"):
+                if config[key]:
+                    blockers.append("zypper_"+key)
+        result["zypper_static_configuration_observed"]=config["state"]=="observed"
+        result["zypper_cli_effective_configuration_verified"]=False
+        result["zypper_repository_configuration_verified"]=False
+        result["zypper_native_version_verified"]=False
     result.update(blockers=blockers,estimated_visible_allocated_bytes=data["package_allocated_bytes"],
                   required_min_available_bytes=constraints["required_min_available_bytes"])
     if blockers:

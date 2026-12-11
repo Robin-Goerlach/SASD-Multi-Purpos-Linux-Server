@@ -69,3 +69,7 @@ The disposable fixture implements a one-shot reopen mechanism and a separate int
 ## 0.34.4 follow-up
 
 Independent internal baseline and selected postconditions for the synthetic replacement are implemented. See [DELETED-OPEN-LOG-POSTCHECK.md](DELETED-OPEN-LOG-POSTCHECK.md). No released postcheck CLI or apply.
+
+## 0.34.5 follow-up
+
+Current internal H15 candidate development block is complete, not accepted. See [release boundary](DELETED-OPEN-LOG-RELEASE-GATE.md). Durable one-shot attempt accounting and integration rehearsal are internal only; no native apply.

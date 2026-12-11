@@ -104,3 +104,7 @@ attempt accounting design; retain the postcheck outside the check-only
 bundle until reviewed packaging, evidence disposition, outer deadline
 and actual lab acceptance are established. Do not treat this observation
 as a release authorization or import a caller-supplied baseline.
+
+## 0.34.5 follow-up
+
+Internal one-shot reservation/completion and substituted integration rehearsal are implemented, outside the check-only bundle. See [DELETED-OPEN-LOG-RELEASE-GATE.md](DELETED-OPEN-LOG-RELEASE-GATE.md). No native signal dispatch or released postcheck.

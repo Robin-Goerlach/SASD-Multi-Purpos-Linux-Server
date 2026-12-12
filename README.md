@@ -1,5 +1,8 @@
 # SASD Multi-Purpos Linux Server
 
+> **Archived development snapshot — 12 December 2026.** This branch is retained for historical reference only. The controlled remediation research continues independently at [SASD Controlled Remediation](https://github.com/Robin-Goerlach/SASD-Controlled-Remediation). The active Ansible Operations Toolbox follows its separate original scope in [main](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/tree/main/ansible-toolbox) after integration. Do not merge this archive into the active toolbox or deploy its experimental recovery code. The original, unchanged archive snapshot is [aaf377e01926](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/commit/aaf377e019269fb50cc4716478d80d42eef205bc).
+
+
 Installationsgrundlage für `inf01.kle.rnd.sasd.de`, den Infrastrukturserver des SASD-R&D-Netzes in Kleve. Der erste Ausbau richtet auf einem dedizierten Raspberry Pi mit Debian oder Raspberry Pi OS Lite einen abgesicherten WLAN-Access-Point ein. Empfohlen wird **Debian 13 (Trixie)**. Für den vorhandenen Pi ist **Debian 12 (Bookworm)** als Einstieg vorgesehen, sofern Betriebssystem und Firmware Sicherheitsupdates erhalten.
 
 ## Netzwerkprofil

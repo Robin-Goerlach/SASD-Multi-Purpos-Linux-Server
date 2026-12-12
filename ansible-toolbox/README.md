@@ -1,5 +1,8 @@
 # SASD Ansible Operations Toolbox
 
+> **Archived development snapshot — 12 December 2026.** This branch is retained for historical reference only. The controlled remediation research continues independently at [SASD Controlled Remediation](https://github.com/Robin-Goerlach/SASD-Controlled-Remediation). The active Ansible Operations Toolbox follows its separate original scope in [main](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/tree/main/ansible-toolbox) after integration. Do not merge this archive into the active toolbox or deploy its experimental recovery code. The original, unchanged archive snapshot is [aaf377e01926](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/commit/aaf377e019269fb50cc4716478d80d42eef205bc).
+
+
 Unabhängige Bibliothek einzeln aufrufbarer Ansible-Playbooks für Linux. Keine Monitoring-, Scheduler-, Event-, Policy- oder Entscheidungs-Engine. Kein automatischer Aufruf, keine Installation auf inf01 und keine Änderung bestehender Host-Konfigurationen. Der spätere Aufrufer entscheidet, wann und auf welchem Host welches Werkzeug läuft.
 
 ## Einstieg

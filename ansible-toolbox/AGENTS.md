@@ -1,5 +1,8 @@
 # Toolbox development instructions
 
+> **Archived development snapshot — 12 December 2026.** This branch is retained for historical reference only. The controlled remediation research continues independently at [SASD Controlled Remediation](https://github.com/Robin-Goerlach/SASD-Controlled-Remediation). The active Ansible Operations Toolbox follows its separate original scope in [main](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/tree/main/ansible-toolbox) after integration. Do not merge this archive into the active toolbox or deploy its experimental recovery code. The original, unchanged archive snapshot is [aaf377e01926](https://github.com/Robin-Goerlach/SASD-Multi-Purpos-Linux-Server/commit/aaf377e019269fb50cc4716478d80d42eef205bc).
+
+
 Read the root AGENTS.md first. This subtree is a toolbox, not a monitoring system. Do not deploy or run against real hosts without an explicit request and confirmed target. Keep host-specific inventory, credentials, SSH keys and captured output outside Git. Keep every operation individually callable, single-target, with no scheduler or event router.
 
 ## Owner decision: return to the original Ansible toolbox scope (2026-12-11)

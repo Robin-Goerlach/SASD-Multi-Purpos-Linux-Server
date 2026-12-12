@@ -135,13 +135,17 @@ def run_process(argv, timeout, cwd=None, env=None):
             "duration_ms": round((time.monotonic() - started) * 1000)}
 
 
-def prepare_ansible(directory, target):
+def prepare_ansible(directory, target, *, host_key=None):
     """Generate an isolated inventory snapshot; never load site plugins/vars."""
     inventory = directory / "hosts.json"
     inventory.write_text(json.dumps({"all": {"hosts": {"sasd_target": {
         "ansible_host": target["address"], "ansible_user": target["user"],
         "ansible_port": target["port"]}}}}), encoding="utf-8")
     inventory.chmod(0o600)
+    ssh_options = SSH_OPTIONS
+    if host_key is not None:
+        from .host_pin import options
+        ssh_options += options(directory, host_key)
     config = directory / "ansible.cfg"
     callback = Path(__file__).with_name("callbacks")
     # Path supplied by installed toolbox, not by an inventory or CLI argument.
@@ -153,7 +157,7 @@ def prepare_ansible(directory, target):
                       "retry_files_enabled = False\n"
                       "interpreter_python = auto_silent\n"
                       "[ssh_connection]\n"
-                      f"ssh_args = {' '.join(SSH_OPTIONS)}\n",
+                      f"ssh_args = {' '.join(ssh_options)}\n",
                       encoding="utf-8")
     config.chmod(0o600)
     env = clean_env()

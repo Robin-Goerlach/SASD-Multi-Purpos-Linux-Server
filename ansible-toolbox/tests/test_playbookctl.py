@@ -40,23 +40,36 @@ class PlaybookTests(unittest.TestCase):
 
     def test_existing_catalog(self):
         catalog,blobs=playbook_catalog.load(ROOT)
-        self.assertEqual(len(blobs),26)
+        self.assertEqual(len(blobs),31)
         rows=catalog["playbooks"]
         self.assertEqual(sum(row["kind"]=="diagnose" for row in rows),24)
-        self.assertEqual(sum(row["kind"]=="maintain" for row in rows),2)
+        self.assertEqual(sum(row["kind"]=="maintain" for row in rows),7)
         for row in rows:
             self.assertEqual(row["sha256"],playbook_catalog.digest(blobs[row["id"]]))
-            self.assertEqual(row["status"],"implemented-unverified")
+            self.assertEqual(row["status"],"implemented-unverified" if row["kind"]=="diagnose" else "planned")
             self.assertEqual(row["execution_enabled"],row["kind"]=="diagnose")
-        self.assertEqual(self.call("capabilities")["data"]["registered"],26)
+        self.assertEqual(self.call("capabilities")["data"]["registered"],31)
         self.assertEqual(self.call("capabilities")["data"]["diagnostic_runnable"],24)
         self.assertEqual(self.call("capabilities")["data"]["maintenance_runnable"],0)
-        self.assertEqual(len(self.call("list","--kind","maintain")["data"]["playbooks"]),2)
+        self.assertEqual(len(self.call("list","--kind","maintain")["data"]["playbooks"]),7)
         self.assertEqual(self.call("show",MAINTAIN)["data"]["opt_in"],"sasd_allow_apt_cache_cleanup")
         self.assertGreater(len(self.call("search","filesystem")["data"]["playbooks"]),0)
         self.assertEqual(self.call("show","../etc/passwd")["exit_code"],3)
         self.assertEqual(self.call("show","diagnose/*")["exit_code"],3)
         self.assertEqual(self.call("search","")["exit_code"],3)
+
+    def test_planned_maintenance_has_no_execution_tasks(self):
+        catalog,blobs=playbook_catalog.load(ROOT)
+        for row in catalog["playbooks"]:
+            if row["kind"] != "maintain":
+                continue
+            play=inventory.load_yaml(blobs[row["id"]])[0]
+            self.assertEqual(set(play),{"name","hosts","gather_facts","any_errors_fatal","tasks"})
+            self.assertIs(play["gather_facts"],False)
+            self.assertEqual(len(play["tasks"]),3)
+            for task,module in zip(play["tasks"],("ansible.builtin.assert","ansible.builtin.assert","ansible.builtin.debug")):
+                self.assertEqual(set(task),{"name",module})
+            self.assertEqual(play["tasks"][1]["ansible.builtin.assert"]["that"],["ansible_check_mode"])
 
     def test_preview_group_and_no_execution(self):
         with patch.object(remote,"run_process",side_effect=AssertionError("execution forbidden")), \

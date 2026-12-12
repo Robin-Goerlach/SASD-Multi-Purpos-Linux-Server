@@ -1,4 +1,4 @@
-.TH PLAYBOOKCTL 1 "December 2026" "SASD 0.29.0" "User Commands"
+.TH PLAYBOOKCTL 1 "December 2026" "SASD 0.30.0" "User Commands"
 .SH NAME
 playbookctl \- registered playbook discovery, validation and diagnosis
 .SH SYNOPSIS
@@ -15,6 +15,8 @@ Compact JSON.
 .B \-\-timeout SECONDS
 Syntax or run, 1..120 (defaults 30 and 90 respectively).
 Inventory scope options apply to validate and run.
+.B \-\-host-key ED25519_BASE64
+Optional independently verified exact SSH host public key for run only.
 .SH SECURITY
 Only hash-pinned reviewed diagnostics may run; maintenance disabled.
 Syntax check is not a sandbox. Local validation is not authorization,

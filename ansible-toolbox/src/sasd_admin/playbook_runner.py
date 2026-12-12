@@ -62,24 +62,30 @@ def interpret(report, expected, backend_rc):
     return {"status":"ok" if complete else "partial","exit_code":code,
             "data":{"recap":recap,"probes":probes,"diagnosis_complete":complete}}
 
-def prepare(directory, target, blob):
+def prepare(directory, target, blob, *, host_key=None):
     source=directory/"registered.yml"
     source.write_bytes(blob)
     source.chmod(0o600)
-    inv,env=remote.prepare_ansible(directory,target)
+    inv,env=(remote.prepare_ansible(directory,target,host_key=host_key)
+             if host_key is not None else remote.prepare_ansible(directory,target))
     inv.write_text(json.dumps({"all":{"children":{"sasd_targets":{"hosts":{"sasd_target":{
         "ansible_host":target["address"],"ansible_user":target["user"],
         "ansible_port":target["port"],"ansible_become":False}}}}}}))
     env["ANSIBLE_STDOUT_CALLBACK"]="sasd_playbook"
     return source,inv,env
 
-def run(target, identity, blob, timeout, envelope):
+def run(target, identity, blob, timeout, envelope, *, host_key=None):
     expected=approved(identity,blob)
     inventory.require(type(timeout) is int and 1<=timeout<=120,"Timeout must be 1..120 seconds.")
+    if host_key is not None:
+        from .host_pin import decode
+        decode(host_key)
     executable=remote.executable("ansible-playbook")
-    with tempfile.TemporaryDirectory(prefix="sasd-diagnose-playbook-") as work:
+    with tempfile.TemporaryDirectory(prefix="sasd-diagnose-playbook-",
+                                     dir="/tmp" if host_key is not None else None) as work:
         directory=Path(work)
-        source,inv,env=prepare(directory,target,blob)
+        source,inv,env=(prepare(directory,target,blob,host_key=host_key)
+                            if host_key is not None else prepare(directory,target,blob))
         envelope.update(dispatch_attempted=True,target_contacted=None,changed=None)
         result=remote.run_process([executable,"-i",str(inv),"-c","ssh","-f","1","-T","5",
                                    "--limit","sasd_target",str(source)],timeout,cwd=directory,env=env)

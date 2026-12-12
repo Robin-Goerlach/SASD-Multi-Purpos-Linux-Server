@@ -45,6 +45,8 @@ def command_parser(common=None):
             if name == "run":
                 child.add_argument("--confirm-diagnostic", action="store_true", required=True)
                 child.add_argument("--timeout", type=int, default=90)
+                child.add_argument("--host-key", metavar="ED25519_BASE64",
+                                   help="Independently verified exact SSH host public key; optional")
             if name == "syntax":
                 child.add_argument("--timeout", type=int, default=30)
     return parser
@@ -105,9 +107,13 @@ def execute(options, args, envelope):
         if args.command == "run":
             inventory.require(row["execution_enabled"] and row["kind"]=="diagnose",
                               "Only reviewed diagnostic playbooks may execute; maintenance is disabled.")
+            if args.host_key is not None:
+                from .host_pin import decode
+                decode(args.host_key)
             envelope.update(execution_enabled=True, playbook_id=row["id"], host=args.host,
                             playbook_sha256=row["sha256"],catalog_sha256=catalog["catalog_sha256"])
-            outcome=playbook_runner.run(target,args.id,blobs[args.id],args.timeout,envelope)
+            outcome=playbook_runner.run(target,args.id,blobs[args.id],args.timeout,envelope,
+                                        host_key=args.host_key)
             envelope.update(status=outcome["status"],exit_code=outcome["exit_code"])
             return {**outcome["data"],"verification_passed":None,"health_verified":False}
         return {"playbook":row, "host":args.host, "local_validation_passed":True,

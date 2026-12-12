@@ -172,18 +172,58 @@
     {
       "id": "maintain/filesystem/apt-cache-cleanup",
       "path": "playbooks/maintain/filesystem/apt-cache-cleanup.yml",
-      "description": "APT-Downloadcache leeren; keine Paketentfernung",
+      "description": "APT-Downloadcache: Wartung geplant, keine Ausführung",
       "kind": "maintain",
-      "status": "implemented-unverified",
+      "status": "planned",
       "opt_in": "sasd_allow_apt_cache_cleanup"
     },
     {
       "id": "maintain/filesystem/tmp-scratch-cleanup",
       "path": "playbooks/maintain/filesystem/tmp-scratch-cleanup.yml",
-      "description": "Nur explizit eingerichtetes SASD-Scratch-Verzeichnis nach 7 Tagen bereinigen",
+      "description": "Dediziertes SASD-Scratch-Verzeichnis: Wartung geplant, keine Ausführung",
       "kind": "maintain",
-      "status": "implemented-unverified",
+      "status": "planned",
       "opt_in": "sasd_allow_scratch_cleanup"
+    },
+    {
+      "id": "maintain/services/failed-service-recovery",
+      "path": "playbooks/maintain/services/failed-service-recovery.yml",
+      "description": "Ausgefallene systemd-Dienste: Wartung geplant, keine Ausführung",
+      "kind": "maintain",
+      "status": "planned",
+      "opt_in": "sasd_allow_failed_service_recovery"
+    },
+    {
+      "id": "maintain/logging/deleted-open-log",
+      "path": "playbooks/maintain/logging/deleted-open-log.yml",
+      "description": "Gelöschte offene Logdateien: Wartung geplant, keine Ausführung",
+      "kind": "maintain",
+      "status": "planned",
+      "opt_in": "sasd_allow_deleted_open_log"
+    },
+    {
+      "id": "maintain/filesystem/dnf-cache-cleanup",
+      "path": "playbooks/maintain/filesystem/dnf-cache-cleanup.yml",
+      "description": "DNF-Paketcache: Wartung geplant, keine Ausführung",
+      "kind": "maintain",
+      "status": "planned",
+      "opt_in": "sasd_allow_dnf_cache_cleanup"
+    },
+    {
+      "id": "maintain/filesystem/zypper-cache-cleanup",
+      "path": "playbooks/maintain/filesystem/zypper-cache-cleanup.yml",
+      "description": "Zypper-Paketcache: Wartung geplant, keine Ausführung",
+      "kind": "maintain",
+      "status": "planned",
+      "opt_in": "sasd_allow_zypper_cache_cleanup"
+    },
+    {
+      "id": "maintain/services/inactive-service-activation",
+      "path": "playbooks/maintain/services/inactive-service-activation.yml",
+      "description": "Inaktive systemd-Dienste: Wartung geplant, keine Ausführung",
+      "kind": "maintain",
+      "status": "planned",
+      "opt_in": "sasd_allow_inactive_service_activation"
     }
   ]
 }

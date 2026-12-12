@@ -1,56 +1,18 @@
 ---
-- name: "Clean only dedicated SASD temporary workspace"
+- name: "tmp-scratch-cleanup — planned maintenance; no apply"
   hosts: sasd_targets
   gather_facts: false
   any_errors_fatal: true
   tasks:
-    - name: "Require exactly one inventory target"
-      ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
-    - name: "Require explicit application and host opt-in outside check mode"
-      ansible.builtin.assert: {"that":["ansible_check_mode or ((sasd_apply | default(false)) is sameas true and (sasd_allow_scratch_cleanup | default(false)) is sameas true)"],"fail_msg":"Use --check for prechecks. Apply requires boolean sasd_apply=true and explicit trusted host opt-in."}
-    - name: "Inspect root filesystem"
-      ansible.builtin.stat: {"path":"/","get_checksum":false,"get_mime":false,"get_attributes":false}
-      register: "sasd_root"
-    - name: "Inspect dedicated workspace without following symlinks"
-      ansible.builtin.stat: {"path":"/tmp/sasd-remediation","follow":false,"get_checksum":false,"get_mime":false,"get_attributes":false}
-      become: true
-      register: "sasd_scratch"
-    - name: "Inspect local root-owned policy without following symlinks"
-      ansible.builtin.stat: {"path":"/etc/tmpfiles.d/sasd-remediation.conf","follow":false,"get_checksum":false,"get_mime":false,"get_attributes":false}
-      become: true
-      register: "sasd_policy"
-    - name: "Require private root-owned directory on root filesystem and trusted policy"
-      ansible.builtin.assert: {"that":["sasd_scratch.stat.exists","sasd_scratch.stat.isdir | default(false)","not (sasd_scratch.stat.islnk | default(true))","sasd_scratch.stat.uid == 0","sasd_scratch.stat.mode == '0700'","sasd_scratch.stat.dev == sasd_root.stat.dev","sasd_policy.stat.exists","sasd_policy.stat.isreg | default(false)","not (sasd_policy.stat.islnk | default(true))","sasd_policy.stat.uid == 0","sasd_policy.stat.mode in ['0600', '0644']"],"fail_msg":"Missing or unsafe dedicated workspace/policy, or workspace is not on root filesystem."}
-    - name: "Read only the dedicated local policy"
-      ansible.builtin.slurp: {"src":"/etc/tmpfiles.d/sasd-remediation.conf"}
-      become: true
-      register: "sasd_policy_data"
-      no_log: true
-    - name: "Reject any deviation from the reviewed policy"
-      ansible.builtin.assert: {"that":["(sasd_policy_data.content | b64decode) == \"d /tmp/sasd-remediation 0700 root root 7d\\n\""],"fail_msg":"Policy content differs from the reviewed 7-day dedicated-workspace policy."}
-    - name: "Check mount targets"
-      ansible.builtin.command: {"argv":["/usr/bin/timeout","20s","findmnt","-rn","-o","TARGET"]}
-      changed_when: false
-      check_mode: false
-      register: "sasd_mounts"
-    - name: "Reject workspace mountpoints and nested mounts"
-      ansible.builtin.assert: {"that":["sasd_mounts.stdout_lines | select('match', '^/tmp/sasd-remediation(/|$)') | list | length == 0"]}
-    - name: "Measure root filesystem"
-      ansible.builtin.command: {"argv":["/usr/bin/timeout","20s","df","-P","-B1","/","/tmp/sasd-remediation"]}
-      changed_when: false
-      check_mode: false
-      register: "sasd_before"
-    - name: "Report precheck"
-      ansible.builtin.debug: {"var":"sasd_before.stdout_lines"}
-    - name: "Run only the reviewed age-based cleanup policy"
-      ansible.builtin.command: {"argv":["/usr/bin/timeout","--kill-after=5s","120s","/usr/bin/systemd-tmpfiles","--clean","--prefix=/tmp/sasd-remediation","/etc/tmpfiles.d/sasd-remediation.conf"]}
-      become: true
-      changed_when: true
-      when: "not ansible_check_mode"
-    - name: "Measure root filesystem after operation"
-      ansible.builtin.command: {"argv":["/usr/bin/timeout","20s","df","-P","-B1","/","/tmp/sasd-remediation"]}
-      changed_when: false
-      check_mode: false
-      register: "sasd_after"
-    - name: "Report resulting filesystem usage"
-      ansible.builtin.debug: {"var":"sasd_after.stdout_lines"}
+    - name: Require exactly one target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+    - name: Deny application
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode
+        fail_msg: "Maintenance is not implemented or released."
+    - name: Explain placeholder status
+      ansible.builtin.debug:
+        msg: "No diagnostic or corrective action was performed. Consult the catalog and use independent diagnostic tools."

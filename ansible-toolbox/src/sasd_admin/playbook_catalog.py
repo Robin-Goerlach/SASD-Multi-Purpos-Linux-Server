@@ -88,7 +88,8 @@ def load(root):
             keys.add("opt_in")
         require(set(row) == keys and row["kind"] == kind
                 and row["path"] == "playbooks/" + identity + ".yml"
-                and row["status"] == "implemented-unverified"
+                and row["status"] in ({"implemented-unverified"} if kind == "diagnose"
+                                       else {"planned", "implemented-unverified"})
                 and isinstance(row["description"], str) and 0 < len(row["description"]) <= 512
                 and all(c.isprintable() for c in row["description"]),
                 "Unsupported or inconsistent playbook metadata.")

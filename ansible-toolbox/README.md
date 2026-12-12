@@ -11,8 +11,7 @@ cd ansible-toolbox
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
 ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
-# Only after approval and host-specific opt-in:
-ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost -e '{"sasd_apply":true}'
+# Wartungskandidaten bleiben gesperrt; --check bestätigt nur die Platzhaltersperre.
 ```
 
 Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
@@ -21,10 +20,22 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-- apt-cache-cleanup: nur heruntergeladene Pakete entfernen; kein autoremove, update oder upgrade. Opt-in: sasd_allow_apt_cache_cleanup. Kann Offline-Installationen erschweren. Check-Modus zeigt Mounts und Belegung, führt keine Löschung aus.
-- tmp-scratch-cleanup: ausschließlich /tmp/sasd-remediation; keine allgemeine Bereinigung von /tmp oder /var/tmp. Ein Administrator muss das private root-eigene Arbeitsverzeichnis und die exakt passende root-eigene lokale tmpfiles-Regel vorher einrichten und für löschbare Daten reservieren. Beispiel unter examples/. Keine fremden Anwendungsdateien oder laufenden Jobs dort speichern; Anwendung muss Lebensdauer/Löschung ausdrücklich unterstützen. Prüft Root-Mount, Rechte, Regelinhalt und sichtbare Submounts; bei Abweichung Abbruch. Altersregel von sieben Tagen nutzt die systemd-tmpfiles-Semantik; Check-Modus ist Vorbedingungsprüfung, keine exakte Liste der zu löschenden Dateien. Löschung nicht rückgängig machbar. Nicht als generische /tmp-Reparatur einsetzen.
+Die sieben registrierten Wartungskandidaten sind als `planned` gekennzeichnet.
+Sie führen weder Diagnose noch Wartung aus; außerhalb von Check-Modus
+brechen sie ab, auch wenn Opt-in-Variablen gesetzt sind. Ein erfolgreicher
+Check-Modus bestätigt nur die Platzhalterprüfung, keine Zielbereitschaft.
+`playbookctl run` führt ausschließlich die 24 geprüften Diagnose-Playbooks aus.
 
-Beide Wartungsplaybooks melden Belegung vor/nach der Maßnahme; changed markiert einen ausgeführten Wartungsversuch und garantiert keine Freigabe von Bytes. Keine automatische Wiederholung, keine Freigabeentscheidung, keine pauschalen Root-Schlüssel. Parallelität, Berechtigungsgrenzen, Alarmierung und Eskalation sind Aufgaben des späteren Aufrufers.
+Geplante Aufgaben: APT-, DNF- und Zypper-Downloadcache, dedizierter
+SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
+systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
+allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
+hat keine Altersbereinigung; es ist keine Installationsanweisung.
+
+Jede zukünftige Wartungsaktion benötigt einen engen, fachlich begründeten
+Umfang, explizite Zustimmung, geprüfte Berechtigungen und unabhängige
+Vor-/Nachbedingungen. Fehlende Sicherheit oder Laborabnahme bedeutet:
+Diagnose und manuelle Eskalation statt automatischer Änderung.
 
 ## Katalog und Status
 
@@ -33,7 +44,7 @@ Beide Wartungsplaybooks melden Belegung vor/nach der Maßnahme; changed markiert
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Alle enthaltenen Playbooks sind Erstimplementierungen; die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 24 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -75,7 +86,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. Existing 26 playbooks remain in place; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 24 diagnostic playbooks and seven planned maintenance entries remain in place; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -102,6 +113,10 @@ The monitoring server remains a separate caller. It chooses the host, tool and t
 
 [Ad-hoc installation and user guide](docs/AD-HOC-USER-GUIDE.md), [common result contract](docs/RESULT-CONTRACT.md) and [lab acceptance procedure](docs/LAB-ACCEPTANCE.md) prepare 0.27.0 for controlled lab testing. All 201 diagnostic/verification commands support local --dry-run. Actual lab acceptance and remaining remote resource bounds are open release gates.
 
-[Playbookctl](docs/PLAYBOOKCTL.md) starts 0.28.0 with local registered playbook discovery, exact target validation and native syntax-only checking. Remote execution remains disabled. [Playbook development plan](docs/PLAYBOOK-DEVELOPMENT.md) maps Phase A to existing primitives and gates the runner and maintenance authorization separately.
+[Playbookctl](docs/PLAYBOOKCTL.md) starts 0.28.0 with local registered playbook discovery, exact target validation and native syntax-only checking. This stage supports local operations only. [Playbook development plan](docs/PLAYBOOK-DEVELOPMENT.md) maps Phase A to existing primitives and gates the runner and maintenance authorization separately.
 
 Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 reviewed SHA-256-pinned diagnostic files. Maintenance stays disabled. See docs/PLAYBOOKCTL.md for confirmation, result semantics and lab-only constraints.
+
+## Version 0.30.0 — Diagnostic safety and Phase A preparation
+
+The diagnostic runner supports an optional exact Ed25519 SSH host public-key pin (`--host-key`), obtained independently at the target console. Ordinary strict known-host checking remains the default. The bounded read-only relationship analysis core is available to future service diagnostics, but has no native collector or CLI yet. All seven planned maintenance entries deny application; the remaining Phase A–D playbooks are the development priority. See [playbook development](docs/PLAYBOOK-DEVELOPMENT.md) and [diagnostic safety](docs/DIAGNOSTIC-SAFETY.md). No native target acceptance is claimed.

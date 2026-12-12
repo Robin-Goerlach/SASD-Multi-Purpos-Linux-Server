@@ -1,4 +1,4 @@
-# Development status — 0.29.0
+# Development status — 0.30.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 26 playbooks
-(24 diagnose, 2 maintain), all originally implemented-unverified. No
+the local backup evidence helper excluded. Existing catalog: 31 entries
+(24 implemented-unverified diagnosis, seven planned maintenance placeholders). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -21,7 +21,7 @@ hitlist documents were supplied separately, not found in this branch.
 | G01–G10 | inventory core, doctor, profiles, CRUD, groups, recovery/export exist | exact mapping, complete dry-run semantics, target resolution CLI, scope/metadata and security review |
 | G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, catalog metadata detail, output limits, dry-run, real SSH lab |
 | G19–G29 | broad read-only probes exist | gaps in individual metrics, provider/version handling, actual tmp sizes, distribution tests |
-| G30–G32 | two initial maintenance playbooks exist | approved units, DNF/Zypper cleanup, safety/verification, scratch acceptance |
+| G30–G32 | seven planned maintenance placeholders exist | approved units, DNF/Zypper cleanup, safety/verification, scratch acceptance |
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-26 existing playbooks are not a 26/74 completion ratio: one package may
+31 catalog entries are not a 31/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -85,7 +85,8 @@ remain substantial.
 | 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
 | 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
 | 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI pending) |
-| next | maintenance authorization and Phase A implementation; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (CI pending) |
+| next | review H16/H17 gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

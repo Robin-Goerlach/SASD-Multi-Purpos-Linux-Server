@@ -1,4 +1,4 @@
-# playbookctl 0.29.0 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.30.0 — catalog, validation, syntax and diagnostic runner
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -36,8 +36,7 @@ privileged local adversary. Hashes identify observed bytes only, not
 signature, authorization, semantic safety or an assertion of a specific
 Git commit. The whole catalog is checked before selection. Unregistered
 files are never selected; CI separately checks catalog completeness.
-Currently status implemented-unverified only. The existing two
-maintenance playbooks remain marked as potentially changing state.
+Diagnostic status is implemented-unverified; maintenance may be planned or implemented-unverified but is never executable through this runner. The seven current maintenance entries are planned placeholders, with no actual diagnostic or mutation task. The may_change_managed_state field denotes the maintenance category, not permission or actual effects.
 Registration and validation alone do not enable execution. Diagnostic eligibility requires an exact SHA-256 match with the installed reviewed-code allowlist.
 
 syntax is an explicit local native ansible-playbook --syntax-check,
@@ -108,7 +107,11 @@ host recap, skipped required task, contradictory counters or absent
 result fail. A completed diagnosis is not a health verdict; independent
 verification remains verifyctl. No automatic decision or mutation.
 
-Maintenance next requires a separate host-specific authorization and
-privilege design, explicit apply, independent postcheck and lab evidence.
+Future independently callable maintenance requires separate explicit host-specific authorization and
+reviewed privileges, explicit apply, independent postcheck and lab evidence.
 See PLAYBOOK-DEVELOPMENT.md and LAB-ACCEPTANCE.md. Native local tests do
 not establish actual SSH, physical storage or production acceptance.
+
+### Optional exact SSH host public key
+
+`run` accepts `--host-key ED25519_BASE64` (the canonical base64 field of an independently verified `ssh-ed25519` host public key). The administrator must confirm the exact host/address/port and key via an independent trusted channel. No auto-discovery, TOFU, alternate-key fallback or automatic rotation. A private temporary known-hosts file and fixed alias restrict the isolated SSH invocation to the given key. Existing strict known-host checking remains when omitted; the option does not change inventory or approve execution. Never use an alert-provided key. Native OpenSSH config and fixture tests are not a real SSH handshake. See [DIAGNOSTIC-SAFETY.md](DIAGNOSTIC-SAFETY.md).

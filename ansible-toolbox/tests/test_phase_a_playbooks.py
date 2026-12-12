@@ -17,12 +17,15 @@ class PhaseAPlaybookTests(unittest.TestCase):
         expected = {
             "diagnose/packages/reboot-hints": [
                 (["uname", "-r"], True),
+                (["cat", "/etc/os-release"], True),
                 (["find", "/run", "-maxdepth", "1", "(", "-name", "reboot-required",
                   "-o", "-name", "reboot-required.pkgs", ")", "-printf", r"%f %y\n"], True),
+                (["find", "-H", "/lib/modules", "-mindepth", "1", "-maxdepth", "1",
+                  "-type", "d", "-printf", r"%f\n"], False),
             ],
             "diagnose/hardware/raid-status": [
                 (["cat", "/proc/mdstat"], True),
-                (["lsblk", "-o", "NAME,TYPE,SIZE,RO"], False),
+                (["lsblk", "-o", "NAME,TYPE,SIZE,RO,TRAN,ROTA"], False),
             ],
         }
         for identity, specs in expected.items():
@@ -41,6 +44,9 @@ class PhaseAPlaybookTests(unittest.TestCase):
                 self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
                 self.assertIs(probe["changed_when"], False)
                 self.assertIs(probe["check_mode"], False)
+                self.assertIs(probe["failed_when"], False)
+                self.assertNotIn("become", play)
+                self.assertNotIn("become", probe)
                 self.assertEqual([(p["argv"], p["required"]) for p in probe["loop"]],
                                  [(TIMEOUT + argv, required) for argv, required in specs])
                 self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])

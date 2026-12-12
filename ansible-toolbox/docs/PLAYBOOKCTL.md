@@ -1,4 +1,4 @@
-# playbookctl 0.31.0 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.31.1 — catalog, validation, syntax and diagnostic runner
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source

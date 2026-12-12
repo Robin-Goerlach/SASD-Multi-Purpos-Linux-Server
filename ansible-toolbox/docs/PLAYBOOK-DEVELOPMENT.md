@@ -1,4 +1,4 @@
-# Playbook development — 0.31
+# Playbook development — 0.31.1
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -12,6 +12,7 @@ release gates. The monitoring server remains a separate caller.
 | 0.29 | diagnostic-only native runner (implemented) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
 | 0.30 | optional exact SSH pin, bounded service relationship analysis core, seven planned maintenance placeholders | no native apply; no generalized decision framework; graph transport remains future work |
 | 0.31 | H16 reboot hints and H17 MD RAID status | two fixed read-only playbooks; no native remediation, provider-wide health claims or device probing |
+| 0.31.1 | H16/H17 consolidation | fixed contextual probes and incident guidance; no new CLI, no device scan |
 | next | Phase A common incidents | review existing 26 diagnosis and seven planned maintenance placeholders first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
@@ -77,3 +78,7 @@ Review H16 package/reboot and H17 storage-health gaps first; verify exact mappin
 - `diagnose/hardware/raid-status`: reads `/proc/mdstat` and optionally selected `lsblk` topology fields. Requires readable MD proc status; unavailable status fails, not proof of no arrays. No SMART/NVMe queries, disk wakeup request, rebuild, repair or device mutation. Physical RAID controller state is not covered; use separate existing tools when appropriate.
 
 Both use the existing single-target four-task runner, fixed argv, 20 s probe timeouts, no implicit privilege, and normal controller evidence bounds. Missing optional probes yield partial results. A successful diagnosis means the selected queries completed, not health or reboot clearance. Actual SSH and disposable Bookworm tests remain open. No original hitlist package is marked accepted.
+
+## 0.31.1 H16/H17 consolidation
+
+See [Phase A package and storage diagnostics](PHASE-A-PACKAGE-STORAGE.md) for the observation sequence, explicit device selection, evidence limitations and lab test matrix. Reuse existing pkgctl, hostctl, diskctl and raidctl; the two reviewed playbooks retain their IDs and four-task structure. New probes remain bounded and read-only; no generic device selection or automatic action. No H package is formally accepted.

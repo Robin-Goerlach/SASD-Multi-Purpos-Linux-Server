@@ -124,3 +124,7 @@ The diagnostic runner supports an optional exact Ed25519 SSH host public-key pin
 ## Version 0.31.0 — Phase A diagnostic playbooks
 
 Two independently callable read-only playbooks extend H16/H17: `diagnose/packages/reboot-hints` (running kernel and visible reboot-marker names/types) and `diagnose/hardware/raid-status` (Linux MD status and selected block topology). Both use the existing runner, not new administration commands. No reboot, update, disk repair or other mutation. See [playbook development](docs/PLAYBOOK-DEVELOPMENT.md) for limitations.
+
+## Version 0.31.1 — Phase A consolidation
+
+H16 reboot hints now include OS identity and visible kernel-module directory names; H17 RAID topology adds transport and rotation hints for manual device selection. Existing `pkgctl`, `diskctl health/nvme` and `raidctl` remain independent. See [Phase A package and storage diagnostics](docs/PHASE-A-PACKAGE-STORAGE.md). No new CLI, automatic disk scan, package update, reboot or repair; all seven maintenance entries remain planned.

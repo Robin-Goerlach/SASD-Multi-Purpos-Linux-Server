@@ -228,14 +228,14 @@
     {
       "id": "diagnose/packages/reboot-hints",
       "path": "playbooks/diagnose/packages/reboot-hints.yml",
-      "description": "Laufender Kernel und sichtbare Debian/Ubuntu-Neustartmarker (keine Neustartentscheidung)",
+      "description": "OS, laufender Kernel, sichtbare Neustartmarker und Kernelmodulverzeichnisse (keine Neustartentscheidung)",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
     {
       "id": "diagnose/hardware/raid-status",
       "path": "playbooks/diagnose/hardware/raid-status.yml",
-      "description": "Linux-MD-RAID-Zustand und Blockgeräteübersicht (keine Reparatur)",
+      "description": "Linux-MD-RAID und Blockgerätetopologie mit Transport-/Rotationshinweisen (keine Reparatur)",
       "kind": "diagnose",
       "status": "implemented-unverified"
     }

@@ -8,7 +8,7 @@
       ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
     - name: "Run bounded read-only probes"
       ansible.builtin.command: {"argv":"{{ item.argv }}"}
-      loop: [{"label":"running kernel","argv":["/usr/bin/timeout","--kill-after=2s","20s","uname","-r"],"required":true},{"label":"visible reboot marker names and types","argv":["/usr/bin/timeout","--kill-after=2s","20s","find","/run","-maxdepth","1","(","-name","reboot-required","-o","-name","reboot-required.pkgs",")","-printf","%f %y\\n"],"required":true}]
+      loop: [{"label":"running kernel","argv":["/usr/bin/timeout","--kill-after=2s","20s","uname","-r"],"required":true},{"label":"operating system identity","argv":["/usr/bin/timeout","--kill-after=2s","20s","cat","/etc/os-release"],"required":true},{"label":"visible reboot marker names and types","argv":["/usr/bin/timeout","--kill-after=2s","20s","find","/run","-maxdepth","1","(","-name","reboot-required","-o","-name","reboot-required.pkgs",")","-printf","%f %y\\n"],"required":true},{"label":"visible kernel module directories","argv":["/usr/bin/timeout","--kill-after=2s","20s","find","-H","/lib/modules","-mindepth","1","-maxdepth","1","-type","d","-printf","%f\\n"],"required":false}]
       loop_control: {"label":"{{ item.label }}"}
       register: "sasd_probe"
       changed_when: false

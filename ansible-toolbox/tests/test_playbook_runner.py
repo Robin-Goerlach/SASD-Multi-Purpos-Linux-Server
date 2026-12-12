@@ -100,6 +100,20 @@ class RunnerTests(unittest.TestCase):
         optional=[("optional",False)]
         self.assertEqual(runner.interpret(evidence(optional),optional,0)["exit_code"],0)
 
+    def test_phase_a_optional_evidence_is_not_health_clearance(self):
+        for identity in ("diagnose/packages/reboot-hints", "diagnose/hardware/raid-status"):
+            with self.subTest(identity=identity):
+                expected = runner.approved(identity, self.blobs[identity])
+                self.assertFalse(expected[-1][1])
+                report = evidence(expected)
+                report["probes"][-1].update(rc=127, stdout=None)
+                result = runner.interpret(report, expected, 0)
+                self.assertEqual(result["status"], "partial")
+                self.assertFalse(result["data"]["diagnosis_complete"])
+                self.assertEqual(result["exit_code"], 7)
+                report["probes"][-1]["rc"] = 124
+                self.assertEqual(runner.interpret(report, expected, 0)["exit_code"], 6)
+
     def test_unreachable_and_failed(self):
         report=evidence(self.expected)
         report["events"]=report["events"][:2]

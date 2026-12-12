@@ -19,24 +19,25 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-Fünf Wartungsplaybooks sind als `implemented-unverified` registriert:
+Sechs Wartungsplaybooks sind als `implemented-unverified` registriert:
 Debian 12 `apt-get autoclean`, Rocky Linux 9 DNF 4.14 `dnf clean packages`
 und openSUSE Leap 16.0 Zypper 1.14.93 `zypper clean`.
 Hinzu kommt die einzeln freigegebene Scratch-Datei auf Debian 12.
 Hinzu kommt die Wiederherstellung eines fest vorgegebenen HTTP-Testdienstes auf Debian 12.
-Alle fünf sind nicht abgenommene Laborkandidaten.
+Die gezielte Aktivierung desselben inaktiven Testdienstes ist separat implementiert.
+Alle sechs sind nicht abgenommene Laborkandidaten.
 Nur ein ausdrücklich autorisierter Wegwerf-Host und ein separat bestätigter
 Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md) und
 [DNF-Cache-Wartung](docs/DNF-CACHE-MAINTENANCE.md) sowie
 [Zypper-Cache-Wartung](docs/ZYPPER-CACHE-MAINTENANCE.md) und
 [Scratch-Wartung](docs/SCRATCH-MAINTENANCE.md) sowie
-[Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md). Die übrigen zwei
-`planned`-Platzhalter führen keine Diagnose oder Wartung aus und verweigern apply.
+[Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
+[Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md). Der verbleibende
+`planned`-Platzhalter führt keine Diagnose oder Wartung aus und verweigert apply.
 `playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
-Geplante weitere Aufgaben: gelöschte offene Logdateien und inaktive
-systemd-Dienste. Keine automatische Löschung, kein automatischer Dienststart, keine
+Geplante weitere Aufgabe: gelöschte offene Logdateien. Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
 hat keine Altersbereinigung; es ist keine Installationsanweisung.
 
@@ -52,7 +53,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 28 Diagnose-Playbooks sind Erstimplementierungen; fünf Wartungskandidaten sind implementiert, aber nicht abgenommen; zwei sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; sechs Wartungskandidaten sind implementiert, aber nicht abgenommen; einer ist ein geplanter Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -94,7 +95,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, five unverified maintenance candidates and two planned maintenance entries are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, six unverified maintenance candidates and one planned maintenance entry are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -164,3 +165,7 @@ H06 adds a manual disposable Debian 12 lab candidate for exactly one explicitly 
 ## Version 0.31.8 — Failed service recovery lab candidate
 
 H14 adds a fixed, reviewed Debian 12 HTTP fixture service, one native start only for its failed exit-code state, and independent loopback HTTP response/state verification. No arbitrary service selection, restart, reset-failed, dependency repair, enablement or deployment. See [Failed service recovery](docs/FAILED-SERVICE-RECOVERY.md). No playbookctl apply or production release.
+
+## Version 0.31.9 — Inactive service activation lab candidate
+
+H14 separates clean inactive/dead from failed state. The same pinned HTTP fixture can be started once only with separate activation approval, explicit desired running state and no administrative hold. No enablement or restart. See [Inactive service activation](docs/INACTIVE-SERVICE-ACTIVATION.md). No playbookctl apply or production release.

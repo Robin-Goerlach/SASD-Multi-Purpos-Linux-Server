@@ -1,4 +1,4 @@
-# Development status — 0.31.8
+# Development status — 0.31.9
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -10,7 +10,7 @@ reference; do not count a CLI operation as a completed H package.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
 the local backup evidence helper excluded. Existing catalog: 35 entries
-(28 implemented-unverified diagnosis, five implemented-unverified APT/DNF/Zypper/scratch/failed-service lab candidates and two planned maintenance placeholders). No
+(28 implemented-unverified diagnosis, six implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service lab candidates and one planned maintenance placeholder). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -21,7 +21,7 @@ hitlist documents were supplied separately, not found in this branch.
 | G01–G10 | inventory core, doctor, profiles, CRUD, groups, recovery/export exist | exact mapping, complete dry-run semantics, target resolution CLI, scope/metadata and security review |
 | G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, catalog metadata detail, output limits, dry-run, real SSH lab |
 | G19–G29 | broad read-only probes exist | gaps in individual metrics, provider/version handling, actual tmp sizes, distribution tests |
-| G30–G32 | three native package-cache, one scratch and one failed-service lab candidate; two planned maintenance placeholders exist | approved units, provider acceptance, safety/verification, scratch acceptance |
+| G30–G32 | three native package-cache, one scratch and two service lab candidates; one planned maintenance placeholder exists | approved units, provider acceptance, safety/verification, scratch acceptance |
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
@@ -94,7 +94,8 @@ remain substantial.
 | 0.31.5 | H05 Rocky 9 DNF package-only cleanup lab candidate; capacity evidence; three push CI workflows passed; lab pending |
 | 0.31.6 | H05 Leap 16.0 Zypper package-only cleanup lab candidate; separate RPM and retention guard; three push CI workflows passed; lab pending |
 | 0.31.7 | H06 single explicitly released scratch file, identity/mount and capacity checks; three push CI workflows passed; lab pending |
-| 0.31.8 | H14 fixed failed HTTP fixture, one start and independent function/state checks; CI and lab pending |
+| 0.31.8 | H14 fixed failed HTTP fixture, one start and independent function/state checks; three push CI workflows passed; lab pending |
+| 0.31.9 | H14 separate inactive fixture activation, explicit desired state and no administrative hold; CI and lab pending |
 | next | review remaining Phase A gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 

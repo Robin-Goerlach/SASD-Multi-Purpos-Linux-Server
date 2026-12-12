@@ -220,9 +220,9 @@
     {
       "id": "maintain/services/inactive-service-activation",
       "path": "playbooks/maintain/services/inactive-service-activation.yml",
-      "description": "Inaktive systemd-Dienste: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: gezielte Aktivierung des fest vorgegebenen HTTP-Testdienstes; Laborkandidat ohne Abnahme",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_inactive_service_activation"
     },
     {

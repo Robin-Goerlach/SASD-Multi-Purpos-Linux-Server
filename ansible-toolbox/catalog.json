@@ -238,6 +238,20 @@
       "description": "Linux-MD-RAID und Blockgerätetopologie mit Transport-/Rotationshinweisen (keine Reparatur)",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/logging/rotation-status",
+      "path": "playbooks/diagnose/logging/rotation-status.yml",
+      "description": "Logrotate-Timer und letzter Dienstlauf (keine Rotation)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/system/process-limits",
+      "path": "playbooks/diagnose/system/process-limits.yml",
+      "description": "Systemweite Datei-Handle-, Thread- und PID-Grenzen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

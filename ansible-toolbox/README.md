@@ -24,7 +24,7 @@ Die sieben registrierten Wartungskandidaten sind als `planned` gekennzeichnet.
 Sie führen weder Diagnose noch Wartung aus; außerhalb von Check-Modus
 brechen sie ab, auch wenn Opt-in-Variablen gesetzt sind. Ein erfolgreicher
 Check-Modus bestätigt nur die Platzhalterprüfung, keine Zielbereitschaft.
-`playbookctl run` führt ausschließlich die 26 geprüften Diagnose-Playbooks aus.
+`playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
 Geplante Aufgaben: APT-, DNF- und Zypper-Downloadcache, dedizierter
 SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
@@ -44,7 +44,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 26 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -86,7 +86,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 26 diagnostic playbooks and seven planned maintenance entries are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks and seven planned maintenance entries are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -128,3 +128,7 @@ Two independently callable read-only playbooks extend H16/H17: `diagnose/package
 ## Version 0.31.1 — Phase A consolidation
 
 H16 reboot hints now include OS identity and visible kernel-module directory names; H17 RAID topology adds transport and rotation hints for manual device selection. Existing `pkgctl`, `diskctl health/nvme` and `raidctl` remain independent. See [Phase A package and storage diagnostics](docs/PHASE-A-PACKAGE-STORAGE.md). No new CLI, automatic disk scan, package update, reboot or repair; all seven maintenance entries remain planned.
+
+## Version 0.31.2 — Phase A capacity and rotation
+
+The temporary-directory diagnosis now includes inode capacity. New individually callable `diagnose/logging/rotation-status` and `diagnose/system/process-limits` playbooks observe fixed systemd properties and Linux system-wide resource ceilings. See [Phase A capacity and rotation](docs/PHASE-A-CAPACITY-ROTATION.md). No rotation, deletion, process signals, limits changes or automatic remediation.

@@ -1,4 +1,4 @@
-# Playbook development — 0.31.1
+# Playbook development — 0.31.2
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -13,7 +13,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.30 | optional exact SSH pin, bounded service relationship analysis core, seven planned maintenance placeholders | no native apply; no generalized decision framework; graph transport remains future work |
 | 0.31 | H16 reboot hints and H17 MD RAID status | two fixed read-only playbooks; no native remediation, provider-wide health claims or device probing |
 | 0.31.1 | H16/H17 consolidation | fixed contextual probes and incident guidance; no new CLI, no device scan |
-| next | Phase A common incidents | review existing 26 diagnosis and seven planned maintenance placeholders first; use existing primitives |
+| 0.31.2 | H04/H07/H11 | inode evidence and two fixed diagnostic playbooks; no rotation, process or limit changes |
+| next | Phase A common incidents | review existing 28 diagnosis and seven planned maintenance placeholders first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -42,11 +43,11 @@ whole diagnostic implementations into recovery logic.
 | H04 temporary directories | diskctl tmp-usage; diagnose/filesystem/tmp-usage | measure designated scratch without unsafe traversal |
 | H05 package caches | pkgctl cache-size; maintain/filesystem/apt-cache-cleanup | review Debian prechecks; DNF/Zypper later |
 | H06 scratch cleanup | maintain/filesystem/tmp-scratch-cleanup | dedicated root-owned policy only; never generic /tmp |
-| H07 journal/logrotate | logctl journal-usage/rotation-status | diagnose first; retention changes require approval |
+| H07 journal/logrotate | logctl journal-usage/rotation-status; diagnose/logging/rotation-status | diagnose first; retention changes require approval |
 | H08 read-only/I/O | diskctl readonly; hwctl; kernel logs | preserve evidence, escalate to manual recovery |
 | H09 CPU/I/O load | cpuctl sample/load/pressure/io-pressure; diagnose/cpu/load | compare pressure and load, not arbitrary process kill |
 | H10 memory/OOM/cgroup | memctl usage/pressure/oom; cgroupctl memory/oom/limits | scoped known service recovery, not global swap changes |
-| H11 process limits | procctl list/threads/limits | distinguish task counts and limits |
+| H11 process limits | procctl list/threads/limits; diagnose/system/process-limits | distinguish task counts and limits |
 | H12 systemd | svcctl failed/timers/status | confirm exact authorized service |
 | H13 independent verify | verifyctl service/http/https/filesystem | explicit expected condition; no generic health claim |
 | H14 unit changes | svcctl status/verify | design narrowly approved start/reload/restart; forbid SSH/network/core infrastructure by default |
@@ -82,3 +83,7 @@ Both use the existing single-target four-task runner, fixed argv, 20 s probe tim
 ## 0.31.1 H16/H17 consolidation
 
 See [Phase A package and storage diagnostics](PHASE-A-PACKAGE-STORAGE.md) for the observation sequence, explicit device selection, evidence limitations and lab test matrix. Reuse existing pkgctl, hostctl, diskctl and raidctl; the two reviewed playbooks retain their IDs and four-task structure. New probes remain bounded and read-only; no generic device selection or automatic action. No H package is formally accepted.
+
+## 0.31.2 Temporary capacity, log rotation and resource ceilings
+
+See [Phase A capacity and rotation](PHASE-A-CAPACITY-ROTATION.md) for precise observations and acceptance limits. H03/H08 continue to use existing lsof, mount and kernel diagnostics; H12/H13 remain follow-up. No H package is formally accepted. No new ad-hoc CLI or runtime dependency.

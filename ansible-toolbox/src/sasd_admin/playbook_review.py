@@ -6,7 +6,7 @@ Update only after reviewing the entire playbook and its result contract.
 REVIEWED = {
     "diagnose/filesystem/disk-usage": "f06c1caaaea9fc3568e8fe8441761ba8707db52ba3e7c1b0aa5bc69c017cd943",
     "diagnose/filesystem/root-breakdown": "6767fe2ce56ddf5dcbb527431135850b317d40b33648aa0e565fd910904d1ccb",
-    "diagnose/filesystem/tmp-usage": "f22b9412ddde2578fce10607f264b63f60e844eb246423256128f4338b0913df",
+    "diagnose/filesystem/tmp-usage": "c0509dd2ef69f6f6bfc8ff33fb67575870cf109a676937a6814bfdc54a06facc",
     "diagnose/filesystem/deleted-open-files": "294343e3767177ae0a05b2a44b1ffd1e493c912fec48e07c5d11444d7269cfca",
     "diagnose/filesystem/block-devices": "c8587e537ad103cff1394a4ba9a182cbfb02b3019c31dd4c6a0df5eb2a1020c0",
     "diagnose/cpu/load": "d920f3dafd3d2a6b9cf1061abcf300093de536b698268b754f29a602216887f6",
@@ -30,6 +30,8 @@ REVIEWED = {
     "diagnose/system/pressure": "13798d1ea70d47c225cfe5ab9dfdbd2b3006d1e46fb52e3d8df4d2dec1b949d3",
     "diagnose/packages/reboot-hints": "042a53ae7268cee86c2915fbf605f2a11fe25892d6e971d2e9fc16050e53d7ee",
     "diagnose/hardware/raid-status": "dde1827f4306b7c00f1c966701d4806a5fb2580b7cb92d1138cbc3d5fe2ebc54",
+    "diagnose/logging/rotation-status": "df2cd8843fbb86cfbbfce8df672e039f429fa476a7569e613ce502794a029650",
+    "diagnose/system/process-limits": "7cf7de71a7b36293b2b8b2422e4ef2863dacb1e55a7bc37ba9ba6bb68a777d7e",
 }
 TASKS = (
     "Require exactly one inventory target",

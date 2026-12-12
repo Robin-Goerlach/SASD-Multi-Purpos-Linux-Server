@@ -53,7 +53,7 @@ class RunnerTests(unittest.TestCase):
         return result
 
     def test_exact_reviewed_bytes(self):
-        self.assertEqual(len(REVIEWED),26)
+        self.assertEqual(len(REVIEWED),28)
         self.assertEqual(set(REVIEWED),{row["id"] for row in self.catalog["playbooks"]
                                       if row["execution_enabled"]})
         for identity in REVIEWED:
@@ -113,6 +113,29 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(result["exit_code"], 7)
                 report["probes"][-1]["rc"] = 124
                 self.assertEqual(runner.interpret(report, expected, 0)["exit_code"], 6)
+
+    def test_phase_a_rotation_and_capacity_evidence(self):
+        for identity in ("diagnose/logging/rotation-status",
+                         "diagnose/system/process-limits",
+                         "diagnose/filesystem/tmp-usage"):
+            with self.subTest(identity=identity):
+                expected = runner.approved(identity, self.blobs[identity])
+                report = evidence(expected)
+                self.assertTrue(runner.interpret(report, expected, 0)["data"]["diagnosis_complete"])
+                report["probes"][0]["stderr_present"] = True
+                self.assertEqual(runner.interpret(report, expected, 0)["status"], "partial")
+                report = evidence(expected)
+                report["probes"][0].update(rc=127, stdout=None)
+                if expected[0][1]:
+                    # A required probe failure may never masquerade as a
+                    # zero-exit, all-success Ansible recap.
+                    with self.assertRaises(remote.RemoteError):
+                        runner.interpret(report, expected, 0)
+                    report["events"][-1]["state"] = "failed"
+                    report["recap"].update(ok=3, failures=1)
+                    self.assertEqual(runner.interpret(report, expected, 2)["exit_code"], 7)
+                else:
+                    self.assertEqual(runner.interpret(report, expected, 0)["exit_code"], 7)
 
     def test_unreachable_and_failed(self):
         report=evidence(self.expected)

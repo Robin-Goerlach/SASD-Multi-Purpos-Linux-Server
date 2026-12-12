@@ -15,6 +15,21 @@ class PhaseAPlaybookTests(unittest.TestCase):
     def test_exact_read_only_probes(self):
         catalog, blobs = playbook_catalog.load(ROOT)
         expected = {
+            "diagnose/filesystem/tmp-usage": [
+                (["df","-P","-B1","/","/tmp","/var/tmp"], True),
+                (["df","-Pi","/","/tmp","/var/tmp"], True),
+                (["du","-x","-B1","-d1","/tmp"], False),
+                (["du","-x","-B1","-d1","/var/tmp"], False),
+            ],
+            "diagnose/logging/rotation-status": [
+                (["systemctl","show","--no-pager","--property=LoadState,ActiveState,SubState,UnitFileState,LastTriggerUSec,NextElapseUSecRealtime","logrotate.timer"], False),
+                (["systemctl","show","--no-pager","--property=LoadState,ActiveState,SubState,Result,ExecMainCode,ExecMainStatus,ExecMainStartTimestamp,ExecMainExitTimestamp","logrotate.service"], False),
+            ],
+            "diagnose/system/process-limits": [
+                (["cat","/proc/sys/fs/file-nr"], True),
+                (["cat","/proc/sys/kernel/threads-max"], True),
+                (["cat","/proc/sys/kernel/pid_max"], True),
+            ],
             "diagnose/packages/reboot-hints": [
                 (["uname", "-r"], True),
                 (["cat", "/etc/os-release"], True),

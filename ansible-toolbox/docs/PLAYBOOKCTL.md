@@ -1,4 +1,4 @@
-# playbookctl 0.31.1 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.31.2 — catalog, validation, syntax and diagnostic runner
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -68,7 +68,7 @@ Use only a confirmed disposable lab target, with an explicit authorized
 non-root SSH account and independently verified host key. run requires
 --confirm-diagnostic, one exact active host in sasd_targets, matching
 installed SHA-256 allowlist and explicit source root. The flag is not an
-authorization boundary. All 26 diagnostic files are eligible in this
+authorization boundary. All 28 diagnostic files are eligible in this
 checkout; changed bytes must be reviewed and repinned in a later release.
 Maintenance remains disabled even with confirmation. No arbitrary
 extra-vars, tags, paths, local connection override or become. The private

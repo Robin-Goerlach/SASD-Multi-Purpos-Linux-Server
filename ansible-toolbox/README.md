@@ -19,20 +19,21 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-Drei Wartungsplaybooks sind als `implemented-unverified` registriert:
+Vier Wartungsplaybooks sind als `implemented-unverified` registriert:
 Debian 12 `apt-get autoclean`, Rocky Linux 9 DNF 4.14 `dnf clean packages`
 und openSUSE Leap 16.0 Zypper 1.14.93 `zypper clean`.
-Alle drei sind nicht abgenommene Laborkandidaten.
+Hinzu kommt die einzeln freigegebene Scratch-Datei auf Debian 12.
+Alle vier sind nicht abgenommene Laborkandidaten.
 Nur ein ausdrücklich autorisierter Wegwerf-Host und ein separat bestätigter
 Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md) und
 [DNF-Cache-Wartung](docs/DNF-CACHE-MAINTENANCE.md) sowie
-[Zypper-Cache-Wartung](docs/ZYPPER-CACHE-MAINTENANCE.md). Die übrigen vier
+[Zypper-Cache-Wartung](docs/ZYPPER-CACHE-MAINTENANCE.md) und
+[Scratch-Wartung](docs/SCRATCH-MAINTENANCE.md). Die übrigen drei
 `planned`-Platzhalter führen keine Diagnose oder Wartung aus und verweigern apply.
 `playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
-Geplante weitere Aufgaben: dedizierter
-SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
+Geplante weitere Aufgaben: gelöschte offene Logdateien, ausgefallene und inaktive
 systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
 hat keine Altersbereinigung; es ist keine Installationsanweisung.
@@ -49,7 +50,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 28 Diagnose-Playbooks sind Erstimplementierungen; drei Wartungskandidaten sind implementiert, aber nicht abgenommen; vier sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; vier Wartungskandidaten sind implementiert, aber nicht abgenommen; drei sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -91,7 +92,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, three unverified maintenance candidates and four planned maintenance entries are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, four unverified maintenance candidates and three planned maintenance entries are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -153,3 +154,7 @@ H05 adds a separate Rocky Linux 9 / DNF 4.14 native package-cache cleanup candid
 ## Version 0.31.6 — Zypper cache lab candidate
 
 H05 adds native package-only `zypper clean` on a disposable Leap 16.0 VM with Zypper 1.14.93. Separate locally downloaded RPMs and cache retention markers block the candidate. See [Zypper cache maintenance](docs/ZYPPER-CACHE-MAINTENANCE.md). No playbookctl apply or production release.
+
+## Version 0.31.7 — Single released scratch file
+
+H06 adds a manual disposable Debian 12 lab candidate for exactly one explicitly released root-owned scratch file. No age-based cleanup, recursive removal, arbitrary path or producer stopping. See [Scratch maintenance](docs/SCRATCH-MAINTENANCE.md). No playbookctl apply or production release.

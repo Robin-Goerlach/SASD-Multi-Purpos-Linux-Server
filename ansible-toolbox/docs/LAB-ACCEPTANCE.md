@@ -117,3 +117,7 @@ See [DNF cache maintenance](DNF-CACHE-MAINTENANCE.md) for a separate disposable 
 ## G. H05 Zypper native maintenance candidate (0.31.6)
 
 See [Zypper cache maintenance](ZYPPER-CACHE-MAINTENANCE.md) for a separate disposable Leap 16.0 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.
+
+## H. H06 single released scratch file (0.31.7)
+
+See [Scratch maintenance](SCRATCH-MAINTENANCE.md). Separate disposable Bookworm experiment, no production or baseline smoke mutation. No automatic producer integration or actual acceptance yet.

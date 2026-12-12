@@ -1,4 +1,4 @@
-# Playbook development — 0.31.6
+# Playbook development — 0.31.7
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -18,7 +18,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.4 | H05 Debian 12 obsolete APT archives | explicit disposable lab native candidate; no runner apply; six placeholders unchanged |
 | 0.31.5 | H05 Rocky Linux 9 DNF 4.14 packages | separate native lab candidate; no runner apply; five placeholders unchanged |
 | 0.31.6 | H05 Leap 16.0 Zypper 1.14.93 package cache | separate native lab candidate; no runner apply; four placeholders unchanged |
-| next | H06 dedicated scratch scope | protect arbitrary temporary data; disposable Bookworm acceptance first |
+| 0.31.7 | H06 one released scratch file | manual disposable Debian 12 candidate; no automatic producer release, age or recursive cleanup; three placeholders unchanged |
+| next | H14 failed service recovery | exact approved lab service, non-changing pre/postchecks and independent function evidence |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -46,7 +47,7 @@ whole diagnostic implementations into recovery logic.
 | H03 deleted-open files | diskctl open-deleted; diagnose/filesystem/deleted-open-files | identify known service, preserve evidence |
 | H04 temporary directories | diskctl tmp-usage; diagnose/filesystem/tmp-usage | measure designated scratch without unsafe traversal |
 | H05 package caches | pkgctl cache-size; maintain/filesystem/apt-cache-cleanup | Debian 12 autoclean, Rocky 9 DNF packages, Leap 16.0 Zypper clean lab candidates; acceptance open |
-| H06 scratch cleanup | maintain/filesystem/tmp-scratch-cleanup | dedicated root-owned policy only; never generic /tmp |
+| H06 scratch cleanup | maintain/filesystem/tmp-scratch-cleanup | one explicitly released root-owned file, reviewed identity and quiescent producer; never generic /tmp |
 | H07 journal/logrotate | logctl journal-usage/rotation-status; diagnose/logging/rotation-status | diagnose first; retention changes require approval |
 | H08 read-only/I/O | diskctl readonly; hwctl; kernel logs | preserve evidence, escalate to manual recovery |
 | H09 CPU/I/O load | cpuctl sample/load/pressure/io-pressure; diagnose/cpu/load | compare pressure and load, not arbitrary process kill |
@@ -107,3 +108,7 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.6 H05 Zypper
 
 [Zypper cache maintenance](ZYPPER-CACHE-MAINTENANCE.md) documents the package-only default, extra download area guard, retention markers, native operation and independent capacity evidence. All three H05 provider candidates remain unaccepted; H06 is next. No general maintenance runner.
+
+## 0.31.7 H06
+
+[Scratch maintenance](SCRATCH-MAINTENANCE.md) documents exact-file release and identity review, observed open references and independent capacity evidence. No producer integration exists; without verified lifecycle and quiescence leave removal manual. No general runner or acceptance claim.

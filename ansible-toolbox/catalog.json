@@ -180,9 +180,9 @@
     {
       "id": "maintain/filesystem/tmp-scratch-cleanup",
       "path": "playbooks/maintain/filesystem/tmp-scratch-cleanup.yml",
-      "description": "Dediziertes SASD-Scratch-Verzeichnis: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: einzeln freigegebene SASD-Scratch-Datei, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_scratch_cleanup"
     },
     {

@@ -1,0 +1,29 @@
+.TH DBCTL 1 "December 2026" "SASD 0.20.0" "User Commands"
+.SH NAME
+dbctl \- read-only database diagnostics via Ansible
+.SH SYNOPSIS
+.B dbctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B provider
+Detect known executables on PATH.
+.TP
+.B status, errors
+Require --unit NAME.service.
+.TP
+.B tcp, ping
+Require --engine mariadb|postgresql and --port PORT.
+Target IPv4 loopback only; no authentication verification.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No credentials, arbitrary SQL, grants, or state-changing administration.
+Connection attempts can generate database logs.
+.SH SEE ALSO
+.BR inventory (1), svcctl (1), pg_isready (1), mariadb-admin (1)

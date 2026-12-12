@@ -1,0 +1,18 @@
+---
+- name: "tmp-scratch-cleanup — planned maintenance; no apply"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Require exactly one target
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+    - name: Deny application
+      ansible.builtin.assert:
+        that:
+          - ansible_check_mode
+        fail_msg: "Maintenance is not implemented or released."
+    - name: Explain placeholder status
+      ansible.builtin.debug:
+        msg: "No diagnostic or corrective action was performed. Consult the catalog and use independent diagnostic tools."

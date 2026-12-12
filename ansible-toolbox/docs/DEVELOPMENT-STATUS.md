@@ -1,0 +1,92 @@
+# Development status — 0.30.0
+
+This is an implementation snapshot, not acceptance. Original foundation
+hitlist G01–G36 and scenario work packages H01–H74 remain the planning
+reference; do not count a CLI operation as a completed H package.
+
+## Observed repository baseline
+
+0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
+26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
+diagnostic command names, including reused implementations; aliases and
+the local backup evidence helper excluded. Existing catalog: 31 entries
+(24 implemented-unverified diagnosis, seven planned maintenance placeholders). No
+production deployment or physical lab acceptance implied. Original full
+hitlist documents were supplied separately, not found in this branch.
+
+## Foundation work (36 packages)
+
+| IDs | Implementation coverage | Remaining acceptance/work |
+| --- | --- | --- |
+| G01–G10 | inventory core, doctor, profiles, CRUD, groups, recovery/export exist | exact mapping, complete dry-run semantics, target resolution CLI, scope/metadata and security review |
+| G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, catalog metadata detail, output limits, dry-run, real SSH lab |
+| G19–G29 | broad read-only probes exist | gaps in individual metrics, provider/version handling, actual tmp sizes, distribution tests |
+| G30–G32 | seven planned maintenance placeholders exist | approved units, DNF/Zypper cleanup, safety/verification, scratch acceptance |
+| G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
+
+No package is formally accepted solely because CI passes. Remaining
+immediate ad-hoc scope: real installation/SSH lab, specialized helper and
+end-to-end resource/privacy review. Local dry-run and common result schema
+are implemented; the planned diagnostic feature scope is frozen. RAID/LVM and resource/cgroup
+coverage are now explicit user priorities. Btrfs and further specialty
+providers remain optional; no filesystem conversion or cgroup configuration. Then freeze
+ad-hoc expansion and move to controlled playbooks, not another indefinitely
+growing collection.
+
+## Incident work (74 original H packages)
+
+| Phase | IDs | Packages | Scope |
+| --- | --- | ---: | --- |
+| A | H01–H17 | 17 | common failures and safe basic maintenance |
+| B | H18–H27 | 10 | network, DNS/DHCP, time, Pi |
+| C | H28–H34 | 7 | security diagnosis and controlled response |
+| D | H35–H51 | 17 | backup/logging, updates, storage, VM, web/database |
+| E | H52–H69 | 18 | conditional advanced/provider-specific scenarios |
+| F | H70–H74 | 5 | high-risk/manual recovery |
+
+A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
+31 catalog entries are not a 31/74 completion ratio: one package may
+combine several probes, one playbook can cover multiple scenarios, and
+some work is controller-side or manual only. Map existing playbooks and
+new primitives to H acceptance criteria before adding new files. Original
+catalog has 55 initial scenarios; larger research hitlist has 163
+scenario IDs (122 A–D, 41 E–F), not 163 mandatory playbooks.
+
+## Release gate
+
+- Finish the small read-only application scope and verify independent
+  functional checks; no scheduler or monitoring decision engine.
+- Catalog command IDs, required arguments, prerequisites, permission
+  assumptions, execution perspective, side effects and result contract.
+- Controller pipe limits, callback privacy and common result metadata implemented in 0.26.0; remaining end-to-end output bounds, specialized helper review, target trust are release gates. Local dry-run introduced in 0.27.0; provider-specific runtime constraints remain.
+- Execute real SSH tests on disposable Debian 12 first, then Debian 13,
+  Rocky and openSUSE; ARM/Pi-specific checks on actual supported hardware.
+  No production access or deployment during development.
+- Use only registered playbooks, explicit change permission, scoped
+  privilege and independent postchecks; preserve evidence and console
+  recovery rules. No automatic merge or production rollout.
+
+The monitoring server remains a separate project. No percentage of total
+effort is objectively measurable from command counts. The diagnostic
+implementation is advanced; incident handling and practical acceptance
+remain substantial.
+
+## Updated ad-hoc closure sequence (user-approved scope)
+
+| Block | Scope |
+| --- | --- |
+| 0.20 | database provider, service, local TCP, native readiness, logs (implemented; CI passed) |
+| 0.21 | RAID: /proc/mdstat and selected sysfs array state, members and rebuild counters (implemented; CI passed); no assembly or repair |
+| 0.22 | LVM: PV/VG/LV sizes, free space and thin-pool usage, fixed reporting commands, no activation or resize (implemented; CI passed) |
+| 0.23 | cgroup v2 and one-second host sampling (implemented; CI passed); no limits changes |
+| 0.24 | explicit TCP/HTTP/HTTPS/DNS/service/database/filesystem/certificate verification (implemented; CI passed) |
+| 0.25 | local CLI-derived catalog and discovery (implemented; CI passed) |
+| 0.26 | bounded local capture, callback privacy, result metadata and mount minimization (implemented; CI passed) |
+| 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
+| 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
+| 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI pending) |
+| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (CI pending) |
+| next | review H16/H17 gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
+| deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
+
+Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

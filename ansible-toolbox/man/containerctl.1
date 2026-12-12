@@ -1,0 +1,28 @@
+.TH CONTAINERCTL 1 "December 2026" "SASD 0.17.0" "User Commands"
+.SH NAME
+containerctl \- read-only Docker and Podman observations via Ansible
+.SH SYNOPSIS
+.B containerctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B provider
+Detect installed clients, not engine access.
+.TP
+.B list, images, storage, volumes, networks
+Require --engine docker or podman.
+.TP
+.B status, health, resources, restart-count
+Require --engine and --container FULL-ID (64 lowercase hexadecimal characters).
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No engine changes or escalation. Docker socket access may be root-equivalent;
+do not expand privileges for diagnostics. Podman uses the current local account.
+.SH SEE ALSO
+.BR inventory (1), vmctl (1), docker (1), podman (1)

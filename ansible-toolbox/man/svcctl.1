@@ -1,0 +1,31 @@
+.TH SVCCTL 1 "December 2026" "SASD 0.8.0" "User Commands"
+.SH NAME
+svcctl \- single-host read-only systemd service diagnostics
+.SH SYNOPSIS
+.B svcctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B list, failed, enabled, timers, sockets
+Native systemd listings. Failed lists all unit types.
+.TP
+.B status, dependencies, resources, restart-count, verify
+Require --unit NAME.service. Read selected service properties or dependencies.
+Verify checks loaded and active state only. It is not application health.
+Resource values unavailable or unlimited are null, not zero.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH EXIT STATUS
+0 completed; 2 CLI error; 3 invalid inventory/target/unit; 4 unreachable;
+5 local prerequisite error; 6 timeout; 7 query or verification failure.
+.SH SECURITY
+One active host, exact unit, no sudo or service state changes.
+Keep diagnostic results private.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), systemctl (1)
+

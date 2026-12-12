@@ -1,0 +1,104 @@
+# Ad-hoc laboratory acceptance plan — 0.27.0
+
+Status: prepared, not executed against actual hosts. All environments
+below need independent evidence. CI local connection tests do not establish
+SSH transport, real hardware, native provider or resource acceptance.
+Do not use production hosts. Prepare disposable VMs and a separate Pi lab
+where hardware-specific probes are needed, with console access and snapshots.
+Use one explicitly confirmed target per run, existing least-privilege
+non-root SSH access and independently verified host key. No blanket sudo,
+Docker socket access or block-device grants for diagnostics.
+
+## A. Baseline controller and transport
+
+Record exact commit, controller distro/Python, ansible-core, OpenSSH,
+target distro/kernel/Python, inventory hash (not contents), target alias,
+test date and operator. Check installed version, catalog count and
+inventory validation. Run repository tests/check.sh and unit tests as
+documented by the workflow. Use a private evidence directory outside Git.
+Execute previews first; verify zero probe calls for preview and invalid
+targets. Then run the explicit lab smoke command below.
+
+    python3 tests/lab_smoke.py --inventory /absolute/private/hosts.yml --host lab01 --confirm-disposable-lab
+
+Run from the toolbox root with the installed toolbox venv activated.
+Script uses fixed read-only commands for a single authorized lab host,
+no package installs, no elevation, no change operations. It stops on
+first failed required observation; reports private JSON results under
+a new local temporary directory. It does not declare overall acceptance.
+Do not run it against an unconfirmed target. Hostname/IP from inventory
+must be independently confirmed; the confirmation flag is not an
+authorization boundary. All data remains local and private.
+
+| Gate | Expected evidence |
+| --- | --- |
+| A01 | controller version and catalog discover 201 diagnostic/verification operations |
+| A02 | valid active exact inventory target; disabled, unknown and group targets rejected |
+| A03 | dry-run returns planned, probe_invoked false, no network/SSH activity |
+| A04 | correct host key and authorized account: SSH true and Ansible pong |
+| A05 | wrong/missing host key or unauthorized key fails; no auto-accept or password prompt |
+| A06 | facts, uptime, filesystem, CPU sample, memory and service listing complete |
+| A07 | network disconnection, missing native tool, inaccessible metadata and timeout fail explicitly |
+| A08 | output limit and parser failures do not produce success or disclose partial parsed data |
+| A09 | uninstall leaves inventory intact; source/build and install lifecycle repeatable |
+
+Negative cases A05/A07 are separate controlled lab tests. Do not alter a
+real known_hosts database or firewall. Use a dedicated test controller
+account, disposable test VM and verified original key. Restore snapshots
+or test state after each scenario. Never run network changes remotely
+on the infrastructure Pi. A05 requires observing the actual refusal,
+not only reading SSH option strings.
+
+## B. Platform matrix
+
+| Platform | Required role coverage | Current status |
+| --- | --- | --- |
+| Debian 12 Bookworm | first baseline; APT, systemd, GNU tools; RAID/LVM and cgroup v2 where configured | not run |
+| Debian 13 Trixie | same baseline and package/runtime compatibility | not run |
+| Rocky Linux | selected supported version; DNF cache-only behavior, systemd/SELinux permissions | not run |
+| openSUSE | selected supported release; Zypper no-refresh behavior, systemd/permissions | not run |
+| Raspberry Pi Debian/Raspberry Pi OS | actual model and architecture; firmware/thermal, SASD AP/Pi-hole evidence only if provisioned | not run |
+
+Record versions actually tested; do not generalize to all releases.
+Optional provider tests: Docker/Podman with preexisting authorized
+restricted access; KVM/libvirt; MariaDB/PostgreSQL loopback readiness;
+DNS/Pi-hole/dnsmasq in authorized isolated lab; verified HTTPS with lab CA;
+MD RAID and LVM on disposable virtual devices; cgroup v2 with existing
+sample services; backup evidence fixture publisher. Each provider test
+must check positive observation, missing/denied access, malformed or
+partial evidence and documented limitations. No deliberate disk failure,
+volume changes, daemon restart or network configuration in this baseline.
+Btrfs-specific coverage remains optional. Record unsupported and untested
+separately; never relabel them passed. Use fixture or native admin
+comparison to verify each observed metric.
+
+## C. Resource budget for older hosts
+
+Measure baseline idle load and memory on the selected disposable target,
+then run inexpensive probes sequentially. Record wall time, CPU time,
+controller peak RSS (e.g. /usr/bin/time -v if available), target CPU/RAM
+and disk I/O, network volume if measured, and tool/host identity. Repeat
+three times with recovery time between samples. Record median and maximum,
+not an invented production threshold. Compare cpuctl sample overhead with
+a native one-second sample; do not benchmark expensive probes repeatedly.
+Document actual per-operation polling guidance from measurements.
+No continuous agent is installed. Proposed review gate: baseline
+diagnostics finish within configured deadline without target swapping
+or persistent increase in idle load; agree numeric resource budgets
+after first measured baseline. This is not yet a performance claim.
+
+## D. Acceptance record
+
+Keep a separate private record per commit/platform/role with fields:
+test ID, exact command (without secrets), expected/observed outcome,
+process exit code, result status, execution_mode, request_id, evidence path,
+pass/fail/unsupported/not-run, explanation, reviewer. Record negative
+cases and discrepancies. Verify no real managed state changes and note
+ordinary connection logs/cache effects. Do not commit raw output.
+
+Release gate: all required baseline checks pass for each claimed platform,
+relevant optional providers independently accepted, output/privacy limits
+reviewed, no known critical unresolved defects, release reviewer approves.
+No automatic merge or production rollout. If lab access is unavailable,
+mark implementation candidate and continue playbook design/development on
+the branch, but do not claim lab acceptance or enable production mutation.

@@ -1,0 +1,28 @@
+.TH SASDCTL 1 "December 2026" "SASD 0.25.0" "User Commands"
+.SH NAME
+sasdctl \- local SASD tool and operation discovery
+.SH SYNOPSIS
+.B sasdctl
+.RI command " [" options ]
+.SH COMMANDS
+.TP
+.B tools, catalog, capabilities, doctor, version
+List tools, export interface metadata, summarize declared capabilities,
+check local prerequisite presence, or report version.
+.TP
+.B list
+Optional --tool NAME and --kind KIND filters.
+.TP
+.B show ID
+Exact operation identifier.
+.TP
+.B search QUERY
+Search operation descriptions and prerequisites.
+.SH OPTIONS
+.B \-\-format json
+Compact JSON; default is indented JSON.
+.SH SECURITY
+Local discovery only. No operation execution or target connection.
+Catalog entries are not authorization or proof of readiness.
+.SH SEE ALSO
+.BR inventory (1), verifyctl (1)

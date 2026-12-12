@@ -1,0 +1,122 @@
+# SASD Ansible Operations Toolbox
+
+Unabhängige Bibliothek einzeln aufrufbarer Ansible-Playbooks für Linux. Keine Monitoring-, Scheduler-, Event-, Policy- oder Entscheidungs-Engine. Kein automatischer Aufruf, keine Installation auf inf01 und keine Änderung bestehender Host-Konfigurationen. Der spätere Aufrufer entscheidet, wann und auf welchem Host welches Werkzeug läuft.
+
+## Einstieg
+
+Controller: ansible-core (Entwicklungsziel 2.19–2.21), unterstützte Python-Version gemäß Ansible-Dokumentation. Ziel: systemd-Linux mit Python, GNU coreutils und den jeweils genannten Diagnosewerkzeugen. Debian 12/13 zuerst, Rocky Linux und openSUSE anschließend testen. Keine Galaxy-Collections erforderlich. Fehlende optionale Werkzeuge werden gemeldet, nicht automatisch installiert. SSH-Hostkey-Prüfung bleibt aktiv.
+
+```bash
+cd ansible-toolbox
+ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
+ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
+ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
+# Wartungskandidaten bleiben gesperrt; --check bestätigt nur die Platzhaltersperre.
+```
+
+Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
+
+Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesend sind. Jede Probe erhält eine Laufzeitbegrenzung und liefert Kommando, Rückgabewert, stdout/stderr. Fehler erforderlicher Probes machen den Lauf fehlerhaft; optionale fehlende Tools bleiben sichtbar. Ein erfolgreicher Exitcode bedeutet nicht, dass die Maschine gesund ist. lsof kann bei fehlenden Treffern rc=1 zurückgeben. Die Diagnoseausgaben können interne Adressen, Prozessnamen und vertrauliche Journalinhalte enthalten; nur berechtigte Empfänger, begrenzte Aufbewahrung, keine öffentliche CI-Ausgabe von echten Hosts. Top-Level-du kann Last erzeugen; keine aggressive Wiederholung. ps-CPU-Werte sind keine momentanen Messwerte. Fehlende Berechtigungen und leere Ausgaben sind kein Gesundheitsnachweis.
+
+## Wartung
+
+Die sieben registrierten Wartungskandidaten sind als `planned` gekennzeichnet.
+Sie führen weder Diagnose noch Wartung aus; außerhalb von Check-Modus
+brechen sie ab, auch wenn Opt-in-Variablen gesetzt sind. Ein erfolgreicher
+Check-Modus bestätigt nur die Platzhalterprüfung, keine Zielbereitschaft.
+`playbookctl run` führt ausschließlich die 24 geprüften Diagnose-Playbooks aus.
+
+Geplante Aufgaben: APT-, DNF- und Zypper-Downloadcache, dedizierter
+SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
+systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
+allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
+hat keine Altersbereinigung; es ist keine Installationsanweisung.
+
+Jede zukünftige Wartungsaktion benötigt einen engen, fachlich begründeten
+Umfang, explizite Zustimmung, geprüfte Berechtigungen und unabhängige
+Vor-/Nachbedingungen. Fehlende Sicherheit oder Laborabnahme bedeutet:
+Diagnose und manuelle Eskalation statt automatischer Änderung.
+
+## Katalog und Status
+
+- catalog.json: maschinenlesbarer Index der vorhandenen Playbooks.
+- CATALOG.md: weitere Was-wäre-wenn-Szenarien; geplant bedeutet nicht ausführbar.
+- AGENTS.md: Entwicklungs- und Abnahmeregeln.
+- tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
+
+Die 24 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+
+## Administration CLI
+
+See [inventory](docs/INVENTORY.md) for private local inventory management and [hostctl](docs/HOSTCTL.md) for the first single-target connectivity and facts tools. These are independent of monitoring and do not automatically execute playbooks.
+
+
+[Diskctl](docs/DISKCTL.md) adds individual read-only storage probes. The combined incident playbooks remain available. Optional explicit SMART/NVMe probes are available; cleanup remains separate.
+
+
+[CPU, memory and process tools](docs/SYSTEM-TOOLS.md) add cpuctl, memctl and procctl using the shared read-only executor.
+
+
+[Service tools](docs/SVCCTL.md) add svcctl for systemd state, failed units, timers, sockets, resources and state-only verification. Service changes remain separate.
+
+
+[Network tools](docs/NETCTL.md) add sasd-netctl for read-only interface, route, socket, resolver, forwarding, bridge, time and nftables diagnostics. No netctl alias or automatic network changes.
+
+
+[Log tools](docs/LOGCTL.md) add logctl for bounded journal queries, visible disk usage, local logging service status and explicit consistency checks. No log modification or automatic delivery claims.
+
+[Package tools](docs/PKGCTL.md) add pkgctl with distribution-specific APT/DNF/Zypper diagnostics, existing metadata only and no automatic package changes.
+
+[Certificate tools](docs/CERTCTL.md) add certctl for public certificate metadata, expiry and verified TLS handshakes. Deployment/renewal remains separate.
+
+
+[Backup tools](docs/BACKUPCTL.md) add backupctl and local evidence validation/Restic report conversion. No repository access or live restore; requires a separately published status report.
+
+
+[Security tools](docs/SECCTL.md) add secctl for local account/group hints, SSH metadata, login observations, known security units, current hardening settings and reused firewall/package queries. No remediation or integrity baseline updates.
+
+
+[Hardware tools](docs/HWCTL.md) add hwctl for Linux sysfs observations and optional Raspberry Pi firmware flags. No hardware control or new runtime library.
+
+
+[VM tools](docs/VMCTL.md) add vmctl for read-only KVM/libvirt diagnostics through native Ansible ad-hoc calls. No VM changes.
+
+## Development stages and scope
+
+1. Inventory management and shared execution core (implemented; deployment acceptance pending).
+2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
+3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 24 diagnostic playbooks and seven planned maintenance entries remain in place; no orchestration or automatic decision logic.
+
+The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
+
+
+[Container tools](docs/CONTAINERCTL.md) add containerctl for optional Docker/Podman observations via Ansible ad-hoc. No container changes or new runtime library.
+
+[DNS and DHCP tools](docs/DNS-DHCP-TOOLS.md) add dnsctl and dhcpctl for explicit DNS queries, Pi-hole service state and the existing SASD dnsmasq lease/pool observations. No changes or new Python dependencies.
+
+[Web tools](docs/WEBCTL.md) add webctl for Apache, Nginx and PHP metadata. [Development status](docs/DEVELOPMENT-STATUS.md) maps current coverage and remaining work to the original G/H hitlists.
+
+[Database tools](docs/DBCTL.md) add dbctl for MariaDB/PostgreSQL service and loopback readiness observations without database credentials.
+
+[RAID tools](docs/RAIDCTL.md) add raidctl for read-only Linux MD array state, members, degradation, sync and capacity observations. No device manipulation.
+
+[LVM tools](docs/LVMCTL.md) add lvmctl for PV/VG/LV metadata, capacity and explicit live utilization reports. No volume changes.
+
+[Cgroup and resource tools](docs/CGROUPCTL.md) add cgroupctl and cpuctl sample for visible cgroup v2 and short host resource observations. No resource configuration or permanent agent.
+
+[Verification tools](docs/VERIFYCTL.md) add verifyctl for explicit single-host postconditions with independent controller-side HTTP/TLS/TCP checks and reused Ansible diagnostics. No repair or orchestration.
+
+[Local tool catalog](docs/SASDCTL.md) adds sasdctl for machine-readable discovery of the actual CLI declarations. No operation dispatch, inventory access or remote connectivity in catalog queries. The scenario/playbook catalog remains separate.
+
+[Shared execution hardening](docs/EXECUTOR-HARDENING.md) documents 0.26.0 controller capture bounds, callback privacy and remaining release gates.
+
+[Ad-hoc installation and user guide](docs/AD-HOC-USER-GUIDE.md), [common result contract](docs/RESULT-CONTRACT.md) and [lab acceptance procedure](docs/LAB-ACCEPTANCE.md) prepare 0.27.0 for controlled lab testing. All 201 diagnostic/verification commands support local --dry-run. Actual lab acceptance and remaining remote resource bounds are open release gates.
+
+[Playbookctl](docs/PLAYBOOKCTL.md) starts 0.28.0 with local registered playbook discovery, exact target validation and native syntax-only checking. This stage supports local operations only. [Playbook development plan](docs/PLAYBOOK-DEVELOPMENT.md) maps Phase A to existing primitives and gates the runner and maintenance authorization separately.
+
+Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 reviewed SHA-256-pinned diagnostic files. Maintenance stays disabled. See docs/PLAYBOOKCTL.md for confirmation, result semantics and lab-only constraints.
+
+## Version 0.30.0 — Diagnostic safety and Phase A preparation
+
+The diagnostic runner supports an optional exact Ed25519 SSH host public-key pin (`--host-key`), obtained independently at the target console. Ordinary strict known-host checking remains the default. The bounded read-only relationship analysis core is available to future service diagnostics, but has no native collector or CLI yet. All seven planned maintenance entries deny application; the remaining Phase A–D playbooks are the development priority. See [playbook development](docs/PLAYBOOK-DEVELOPMENT.md) and [diagnostic safety](docs/DIAGNOSTIC-SAFETY.md). No native target acceptance is claimed.

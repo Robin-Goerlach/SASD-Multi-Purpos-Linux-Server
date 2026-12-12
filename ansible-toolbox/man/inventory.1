@@ -1,0 +1,75 @@
+.TH INVENTORY 1 "December 2026" "SASD 0.4.0" "User Commands"
+.SH NAME
+inventory \- manage a restricted static Ansible inventory
+.SH SYNOPSIS
+.B inventory
+.RI [ scope "] " command " [" arguments ]
+.SH DESCRIPTION
+Local inventory management. No network connections, automatic execution or
+monitoring dependencies. Options selecting scope or output may appear before
+or after the subcommand. Ansible is the default and only provider.
+.SH SCOPE
+.TP
+.BR \-g ", " \-\-global
+/etc/sasd-ansible/inventory/hosts.yml
+.TP
+.BR \-H ", " \-\-home
+Personal inventory under XDG_CONFIG_HOME or ~/.config (default).
+.TP
+.BR \-l ", " \-\-local
+./inventory/hosts.yml
+.TP
+.BI \-i " PATH"
+Explicit YAML file or directory.
+.TP
+.BI \-\-profile " NAME"
+Named private profile. Scope selectors are mutually exclusive.
+.SH COMMANDS
+.TP
+.B init, list, show, search, add, edit, remove
+Initialize or manage hosts. Remove requires --apply.
+.TP
+.B disable, enable
+Change active membership with --apply. Inactive hosts are saved in an
+inventory metadata comment. Use list --all or show to view them.
+.TP
+.B group
+list, show, add, remove, assign or unassign groups and members.
+.TP
+.B backup, restore
+Create a private local snapshot; restore previews unless --apply is given.
+Use --recover explicitly for a missing or damaged inventory; damaged bytes are preserved.
+.TP
+.B import \-\-file PATH
+Preview supported static YAML import into a new or empty managed inventory.
+Add --apply to write. Unsupported variables, nested groups and external
+host_vars/group_vars are rejected.
+.TP
+.B export, compare, permissions, summary, validate, path, capabilities
+Read-only inventory operations. Export emits active hosts only.
+.TP
+.B profile
+add NAME --path PATH, show NAME, list, remove NAME --apply.
+.TP
+.B doctor
+Report local prerequisites and inventory validity; no SSH or Ansible execution.
+.SH OPTIONS
+.TP
+.B \-\-format json
+Structured results (export emits native JSON).
+.TP
+.BR \-h ", " \-\-help
+Show help.
+.TP
+.BR \-V ", " \-\-version
+Show version.
+.SH EXIT STATUS
+0 success; 2 CLI argument error; 3 inventory error or failed local doctor check.
+.SH SECURITY
+Only managed static inventories may be changed. Keep real inventory data and
+snapshots private. Inactive metadata must not be stripped by YAML editors.
+Do not pass untrusted inventory files to Ansible. Global writes are owner-only.
+.SH SEE ALSO
+.BR ansible-inventory (1),
+.BR ansible (1),
+.BR ssh (1)

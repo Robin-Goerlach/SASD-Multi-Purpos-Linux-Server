@@ -1,0 +1,21 @@
+.TH LVMCTL 1 "December 2026" "SASD 0.22.0" "User Commands"
+.SH NAME
+lvmctl \- LVM metadata and utilization reports through Ansible
+.SH SYNOPSIS
+.B lvmctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+pv, vg, lv, capacity, free, snapshots, thin-pools, usage.
+Metadata-only reports use --readonly; usage uses ordinary lvs for live counters.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No volume changes or automatic elevation. Native reporting can scan
+devices and acquire locks. Unknown values are not zero.
+.SH SEE ALSO
+.BR pvs (8), vgs (8), lvs (8), raidctl (1), diskctl (1)

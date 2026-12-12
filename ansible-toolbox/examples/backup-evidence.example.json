@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "published_at_utc": "2026-01-03T08:00:00+00:00",
+  "jobs": [
+    {
+      "id": "lab-system",
+      "provider": "restic",
+      "repository_id": "lab-repository",
+      "events": [
+        {
+          "kind": "backup",
+          "outcome": "success",
+          "completed_at_utc": "2026-01-02T03:00:00+00:00",
+          "snapshot_id": "0123456789abcdef",
+          "coverage": "unknown",
+          "error_code": "none"
+        },
+        {
+          "kind": "check",
+          "outcome": "success",
+          "completed_at_utc": "2026-01-02T04:00:00+00:00",
+          "snapshot_id": null,
+          "coverage": "subset",
+          "error_code": "none"
+        },
+        {
+          "kind": "restore",
+          "outcome": "success",
+          "completed_at_utc": "2026-01-02T05:00:00+00:00",
+          "snapshot_id": "0123456789abcdef",
+          "coverage": "subset",
+          "error_code": "none"
+        }
+      ],
+      "capacity": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+.TH CERTCTL 1 "December 2026" "SASD 0.12.0" "User Commands"
+.SH NAME
+certctl \- read-only X.509 certificate and TLS endpoint diagnostics
+.SH SYNOPSIS
+.B certctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B inspect, expiry
+Require --file CERTIFICATE. Report first certificate metadata and validity.
+.TP
+.B verify-expiry
+Require --file CERTIFICATE; --minimum-days defaults to 30.
+Check validity dates only, not trust.
+.TP
+.B tls
+Verify live TLS chain and identity from controller. --port defaults to 443;
+--name defaults to the inventory address. No insecure mode.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits compact JSON.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+Only one active target. Trusted certificate directories and controller CA store.
+No key export, issuance, renewal, privilege escalation or service changes.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), openssl-x509 (1)
+

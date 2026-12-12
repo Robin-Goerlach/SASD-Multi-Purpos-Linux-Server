@@ -1,0 +1,21 @@
+.TH PROCCTL 1 "December 2026" "SASD 0.7.0" "User Commands"
+.SH NAME
+procctl \- single-host read-only Linux diagnostics
+.SH SYNOPSIS
+.B procctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+list, count, zombies, threads, limits
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+sets the controller deadline (1 to 120, default 30).
+.SH SECURITY
+One explicit active host, non-root SSH account, no escalation or state changes.
+Results are permission-limited and may contain sensitive system data.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), diskctl (1)
+

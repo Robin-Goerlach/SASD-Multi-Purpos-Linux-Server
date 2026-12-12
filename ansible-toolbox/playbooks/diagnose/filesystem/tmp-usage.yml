@@ -1,0 +1,25 @@
+---
+- name: "Temporäre Verzeichnisse und Mountpoints"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: "Require exactly one inventory target"
+      ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
+    - name: "Run bounded read-only probes"
+      ansible.builtin.command: {"argv":"{{ item.argv }}"}
+      loop: [{"label":"df -P -B1 / /tmp /var/tmp","argv":["/usr/bin/timeout","--kill-after=2s","20s","df","-P","-B1","/","/tmp","/var/tmp"],"required":true},{"label":"du -x -B1 -d1 /tmp","argv":["/usr/bin/timeout","--kill-after=2s","20s","du","-x","-B1","-d1","/tmp"],"required":false},{"label":"du -x -B1 -d1 /var/tmp","argv":["/usr/bin/timeout","--kill-after=2s","20s","du","-x","-B1","-d1","/var/tmp"],"required":false}]
+      loop_control: {"label":"{{ item.label }}"}
+      register: "sasd_probe"
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: "Report each probe and return code"
+      ansible.builtin.debug: {"msg":{"probe":"{{ item.item.label }}","rc":"{{ item.rc | default(-1) }}","stdout":"{{ item.stdout | default('') }}","stderr":"{{ item.stderr | default(item.msg | default('')) }}"}}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+    - name: "Fail if a required probe did not complete"
+      ansible.builtin.assert: {"that":["item.rc | default(-1) == 0"],"fail_msg":"Required probe failed or timed out; do not treat diagnosis as complete."}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+      when: "item.item.required"

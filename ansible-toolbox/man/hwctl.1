@@ -1,0 +1,36 @@
+.TH HWCTL 1 "December 2026" "SASD 0.15.0" "User Commands"
+.SH NAME
+hwctl \- single-host read-only Linux hardware diagnostics
+.SH SYNOPSIS
+.B hwctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B info, firmware, virtualization
+Selected model, firmware and virtualization observations.
+.TP
+.B temperature, thermal-zones, fans
+Visible thermal and fan sensors. Raw hwmon temperature inputs are not
+universally millidegrees Celsius.
+.TP
+.B power, battery
+Visible power supply and battery class attributes.
+.TP
+.B throttling
+Optional Raspberry Pi firmware flags, current and historical.
+.TP
+.B ecc, watchdog
+Visible EDAC counters and watchdog sysfs metadata. Never opens watchdog device.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+No hardware changes, escalation or automatic sensor installation.
+Missing observations are not proof of health.
+.SH SEE ALSO
+.BR inventory (1), hostctl (1), diskctl (1)
+

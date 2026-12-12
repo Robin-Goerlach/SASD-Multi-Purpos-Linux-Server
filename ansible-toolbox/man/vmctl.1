@@ -1,0 +1,27 @@
+.TH VMCTL 1 "December 2026" "SASD 0.16.0" "User Commands"
+.SH NAME
+vmctl \- read-only KVM/libvirt diagnostics via Ansible
+.SH SYNOPSIS
+.B vmctl
+.RI [ scope "] " command " " hypervisor " [" options ]
+.SH COMMANDS
+.TP
+.B provider, list, networks, pools
+Query visible libvirt QEMU system objects.
+.TP
+.B status, resources, cpu, memory, storage, snapshots
+Require --vm NAME-OR-UUID. Read one domain. CPU is cumulative;
+storage excludes source paths.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+Read-only qemu:///system connection, no escalation or VM changes.
+No arbitrary libvirt URI, command or runtime domain ID.
+.SH SEE ALSO
+.BR inventory (1), virsh (1), hostctl (1)
+

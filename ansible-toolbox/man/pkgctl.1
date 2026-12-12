@@ -1,0 +1,28 @@
+.TH PKGCTL 1 "December 2026" "SASD 0.11.0" "User Commands"
+.SH NAME
+pkgctl \- single-host native package diagnostics
+.SH SYNOPSIS
+.B pkgctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+.TP
+.B manager, list
+Detect expected provider or list installed package records.
+.TP
+.B info, installed, verify
+Require --package NAME. Native installed database or limited file verification.
+.TP
+.B updates, security-updates, cache-size, repositories, broken
+Cached native observations, provider-dependent. Unsupported operations exit 5.
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+emits a compact JSON result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH SECURITY
+One active host, non-root account, no automatic package changes or refresh.
+Native queries may write ordinary logs or caches. No health guarantee.
+.SH SEE ALSO
+.BR inventory (1), dpkg-query (1), rpm (8), dnf (8), zypper (8)

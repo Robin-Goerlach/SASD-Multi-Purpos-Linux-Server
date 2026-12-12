@@ -1,0 +1,20 @@
+.TH DNSCTL 1 "December 2026" "SASD 0.18.0" "User Commands"
+.SH NAME
+dnsctl \- single-host read-only Ansible network service diagnostics
+.SH SYNOPSIS
+.B dnsctl
+.RI [ scope "] " command " " host " [" options ]
+.SH COMMANDS
+lookup, server, records, reverse, dnssec, latency, pihole-status
+.SH OPTIONS
+.BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
+select inventory before or after command.
+.B \-\-format json
+structured result.
+.B \-\-timeout SECONDS
+controller deadline (1 to 120, default 30).
+.SH LIMITATIONS
+Direct queries require --server IP and --name NAME (reverse: --address IP). Optional --type TYPE. NSS lookup requires --name only. No independent DNSSEC validation.
+No automatic changes or elevation.
+.SH SEE ALSO
+.BR inventory (1), svcctl (1), dig (1), dnsmasq (8)

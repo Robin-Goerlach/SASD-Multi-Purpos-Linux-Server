@@ -1,6 +1,6 @@
 # Was-wäre-wenn-Katalog
 
-Die in catalog.json registrierten 28 Diagnose-Implementierungen, zwei nicht abgenommene APT-/DNF-Wartungskandidaten und fünf gesperrte Wartungsplatzhalter sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
+Die in catalog.json registrierten 28 Diagnose-Implementierungen, drei nicht abgenommene APT-/DNF-/Zypper-Wartungskandidaten und vier gesperrte Wartungsplatzhalter sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
 
 | Ereignis | Vorzubereitende Werkzeuge | Klasse |
 |---|---|---|

@@ -113,3 +113,7 @@ accepted on a real VM; no production mutation or playbookctl apply.
 ## F. H05 DNF native maintenance candidate (0.31.5)
 
 See [DNF cache maintenance](DNF-CACHE-MAINTENANCE.md) for a separate disposable Rocky 9/DNF 4.14 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.
+
+## G. H05 Zypper native maintenance candidate (0.31.6)
+
+See [Zypper cache maintenance](ZYPPER-CACHE-MAINTENANCE.md) for a separate disposable Leap 16.0 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.

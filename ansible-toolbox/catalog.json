@@ -212,9 +212,9 @@
     {
       "id": "maintain/filesystem/zypper-cache-cleanup",
       "path": "playbooks/maintain/filesystem/zypper-cache-cleanup.yml",
-      "description": "Zypper-Paketcache: Wartung geplant, keine Ausführung",
+      "description": "Leap 16.0 Zypper 1.14.93: Paketdownloadcache, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_zypper_cache_cleanup"
     },
     {

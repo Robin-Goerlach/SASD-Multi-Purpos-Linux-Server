@@ -102,3 +102,10 @@ reviewed, no known critical unresolved defects, release reviewer approves.
 No automatic merge or production rollout. If lab access is unavailable,
 mark implementation candidate and continue playbook design/development on
 the branch, but do not claim lab acceptance or enable production mutation.
+
+## E. H05 native maintenance candidate (0.31.4)
+
+See [APT cache maintenance](APT-CACHE-MAINTENANCE.md) for the separate
+explicit disposable Debian 12 VM procedure and negative cases. Do not run
+it as part of the read-only lab smoke script. Native cleanup is not yet
+accepted on a real VM; no production mutation or playbookctl apply.

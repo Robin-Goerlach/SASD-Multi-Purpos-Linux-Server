@@ -10,8 +10,7 @@ Controller: ansible-core (Entwicklungsziel 2.19–2.21), unterstützte Python-Ve
 cd ansible-toolbox
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
-ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
-# Wartungskandidaten bleiben gesperrt; --check bestätigt nur die Platzhaltersperre.
+# Wartung: siehe docs/APT-CACHE-MAINTENANCE.md; nur ausdrücklich bestätigte Wegwerf-VM.
 ```
 
 Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
@@ -20,13 +19,15 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-Die sieben registrierten Wartungskandidaten sind als `planned` gekennzeichnet.
-Sie führen weder Diagnose noch Wartung aus; außerhalb von Check-Modus
-brechen sie ab, auch wenn Opt-in-Variablen gesetzt sind. Ein erfolgreicher
-Check-Modus bestätigt nur die Platzhalterprüfung, keine Zielbereitschaft.
+Ein APT-Wartungsplaybook ist als `implemented-unverified` registriert: ein
+nicht abgenommener Debian-12-Laborkandidat für natives `apt-get autoclean`.
+Nur ein ausdrücklich autorisierter Wegwerf-Host und ein separat bestätigter
+Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
+[APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md). Die übrigen sechs
+`planned`-Platzhalter führen keine Diagnose oder Wartung aus und verweigern apply.
 `playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
-Geplante Aufgaben: APT-, DNF- und Zypper-Downloadcache, dedizierter
+Geplante weitere Aufgaben: DNF- und Zypper-Downloadcache, dedizierter
 SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
 systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -44,7 +45,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 28 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; ein Wartungskandidat ist implementiert, aber nicht abgenommen; sechs sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -86,7 +87,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks and seven planned maintenance entries are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, one unverified maintenance candidate and six planned maintenance entries are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -136,3 +137,7 @@ The temporary-directory diagnosis now includes inode capacity. New individually 
 ## Version 0.31.3 — Service evidence and independent verification
 
 `diagnose/services/failed-units` now observes pending systemd jobs as optional evidence. Existing `svcctl status` reports selected dependency and ordering properties plus condition/assertion results for an explicitly selected service. Existing `verifyctl` remains independent; tests distinguish loaded/active from HTTP mismatch and unavailable evidence. See [Phase A service evidence](docs/PHASE-A-SERVICE-VERIFICATION.md). No new CLI, service action or dependency engine.
+
+## Version 0.31.4 — First bounded maintenance candidate
+
+The existing APT cache playbook implements obsolete archive cleanup via native `apt-get autoclean` for an explicitly authorized disposable Debian 12 VM. The diagnostic runner remains unchanged and cannot apply maintenance. Check mode observes only; explicit mount and capacity goal, path checks, native locking and independent before/after measurements are required. No package removal, update or generic privileged helper. See [APT cache maintenance](docs/APT-CACHE-MAINTENANCE.md); actual lab acceptance is open.

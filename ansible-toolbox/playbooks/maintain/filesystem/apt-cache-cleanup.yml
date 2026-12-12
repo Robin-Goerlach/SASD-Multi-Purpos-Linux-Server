@@ -1,18 +1,282 @@
 ---
-- name: "apt-cache-cleanup — planned maintenance; no apply"
+- name: "Debian 12 APT obsolete download archives — explicit disposable lab only"
   hosts: sasd_targets
   gather_facts: false
   any_errors_fatal: true
+  environment:
+    LC_ALL: C
+    APT_CONFIG: /dev/null
   tasks:
-    - name: Require exactly one target
+    - name: Require exactly one explicitly approved disposable target and threshold
       ansible.builtin.assert:
         that:
           - ansible_play_hosts_all | length == 1
-    - name: Deny application
+          - sasd_allow_apt_cache_cleanup is defined and sasd_allow_apt_cache_cleanup is sameas true
+          - sasd_apt_disposable_lab is defined and sasd_apt_disposable_lab is sameas true
+          - sasd_apt_cache_disposable is defined and sasd_apt_cache_disposable is sameas true
+          - sasd_apt_lab_host is defined and sasd_apt_lab_host == inventory_hostname
+          - sasd_apt_expected_mount is defined and sasd_apt_expected_mount is string and sasd_apt_expected_mount is match('^/[A-Za-z0-9_./-]*$')
+          - sasd_apt_min_available_bytes is defined and sasd_apt_min_available_bytes | type_debug == 'int' and sasd_apt_min_available_bytes > 0 and sasd_apt_min_available_bytes <= 9007199254740991
+        fail_msg: "Lab approval, exact host, disposable cache, expected mount and positive byte threshold required. No action."
+    - name: Observe effective account
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/id, -u]
+      register: apt_uid
+      changed_when: false
+      check_mode: false
+    - name: Require explicitly authorized root execution
       ansible.builtin.assert:
         that:
-          - ansible_check_mode
-        fail_msg: "Maintenance is not implemented or released."
-    - name: Explain placeholder status
+          - apt_uid.stdout == '0'
+        fail_msg: "No implicit escalation. Use only a separately authorized disposable lab root context."
+    - name: Read operating system identity without sourcing it
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/cat, /etc/os-release]
+      register: apt_os
+      changed_when: false
+      check_mode: false
+    - name: Restrict first candidate to Debian Bookworm
+      ansible.builtin.assert:
+        that:
+          - "'ID=debian' in apt_os.stdout_lines or 'ID=\"debian\"' in apt_os.stdout_lines"
+          - "'VERSION_ID=\"12\"' in apt_os.stdout_lines or 'VERSION_ID=12' in apt_os.stdout_lines"
+        fail_msg: "Only Debian 12 is in scope for this candidate."
+    - name: Observe APT version
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/apt-get, --version]
+      register: apt_version
+      changed_when: false
+      check_mode: false
+    - name: Require APT 2.6 series
+      ansible.builtin.assert:
+        that:
+          - apt_version.stdout_lines | length > 0
+          - apt_version.stdout_lines[0] is match('^apt 2[.]6[.][0-9]+([+~.-][A-Za-z0-9.+~:-]+)? [(][A-Za-z0-9_-]+[)]$')
+        fail_msg: "Unsupported APT version; review native behavior first."
+    - name: Observe configured archive path
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/apt-config, shell, ARCHIVES, 'Dir::Cache::archives/d']
+      register: apt_config
+      changed_when: false
+      check_mode: false
+    - name: Refuse nonstandard archive configuration
+      ansible.builtin.assert:
+        that:
+          - apt_config.stdout == "ARCHIVES='/var/cache/apt/archives/'"
+        fail_msg: "Nonstandard or ambiguous APT cache configuration; manual review required."
+    - name: Inspect fixed directory chain without following final links
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: false
+        get_checksum: false
+        get_mime: false
+        get_attributes: false
+      loop:
+        - /var
+        - /var/cache
+        - /var/cache/apt
+        - /var/cache/apt/archives
+        - /var/cache/apt/archives/partial
+      register: apt_dirs
+      changed_when: false
+    - name: Require existing trusted directories without symlinks
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isdir | default(false)
+          - not (item.stat.islnk | default(true))
+          - item.stat.mode | default('') is match('^[0-7]{2}[0145][0145]$')
+          - item.stat.uid == 0 or (item.item == '/var/cache/apt/archives/partial' and item.stat.pw_name | default('') == '_apt')
+        fail_msg: "Unexpected cache path ownership, permissions or type."
+      loop: "{{ apt_dirs.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+    - name: Observe mount targets
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, TARGET]
+      register: apt_mounts
+      changed_when: false
+      check_mode: false
+    - name: Refuse mounts inside the archive directory
+      ansible.builtin.assert:
+        that:
+          - apt_mounts.stdout_lines | length > 0
+          - apt_mounts.stdout_lines | select('match', '^/var/cache/apt/archives/') | list | length == 0
+        fail_msg: "Nested cache mount or unavailable mount evidence."
+    - name: Observe affected filesystem
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, TARGET, -T, /var/cache/apt/archives]
+      register: apt_mount_before
+      changed_when: false
+      check_mode: false
+    - name: Require exact approved mount
+      ansible.builtin.assert:
+        that:
+          - apt_mount_before.stdout == sasd_apt_expected_mount
+        fail_msg: "Cache is not on the filesystem specified by the operator."
+    - name: Refuse unexpected entries in download cache
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2s
+          - 20s
+          - /usr/bin/find
+          - /var/cache/apt/archives
+          - -mindepth
+          - '1'
+          - -maxdepth
+          - '1'
+          - '!'
+          - '('
+          - '('
+          - -name
+          - partial
+          - -type
+          - d
+          - ')'
+          - -o
+          - '('
+          - -type
+          - f
+          - -links
+          - '1'
+          - -uid
+          - '0'
+          - '('
+          - -name
+          - '*.deb'
+          - -o
+          - -name
+          - lock
+          - ')'
+          - ')'
+          - ')'
+          - -printf
+          - 'unexpected\n'
+          - -quit
+      register: apt_entries
+      changed_when: false
+      check_mode: false
+    - name: Observe whether partial download directory is empty
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/find, /var/cache/apt/archives/partial, -mindepth, '1', -maxdepth, '1', -printf, 'nonempty\n', -quit]
+      register: apt_partial
+      changed_when: false
+      check_mode: false
+    - name: Require conventional archive contents and empty partial directory
+      ansible.builtin.assert:
+        that:
+          - apt_entries.stdout == ''
+          - apt_partial.stdout == ''
+        fail_msg: "Unexpected cache entry or incomplete download; no deletion."
+    - name: Measure available bytes before any action
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/df, -B1, '--output=avail,target', /var/cache/apt/archives]
+      register: apt_df_before
+      changed_when: false
+      check_mode: false
+    - name: Measure allocated cache bytes before any action
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/du, -sx, -B1, /var/cache/apt/archives]
+      register: apt_du_before
+      changed_when: false
+      check_mode: false
+    - name: Validate initial measurement
+      ansible.builtin.assert:
+        that:
+          - apt_df_before.stdout_lines | length == 2
+          - apt_df_before.stdout_lines[1].split() | length == 2
+          - apt_df_before.stdout_lines[1].split()[0] is match('^[0-9]+$')
+          - apt_df_before.stdout_lines[1].split()[1] == sasd_apt_expected_mount
+          - apt_du_before.stdout.split() | length == 2
+          - apt_du_before.stdout.split()[0] is match('^[0-9]+$')
+          - apt_du_before.stdout.split()[1] == '/var/cache/apt/archives'
+        fail_msg: "Incomplete or unexpected capacity measurement."
+    - name: Report initial evidence and explicit preview status
       ansible.builtin.debug:
-        msg: "No diagnostic or corrective action was performed. Consult the catalog and use independent diagnostic tools."
+        msg:
+          preview_only: "{{ ansible_check_mode }}"
+          available_before_bytes: "{{ apt_df_before.stdout_lines[1].split()[0] | int }}"
+          cache_before_allocated_bytes: "{{ apt_du_before.stdout.split()[0] | int }}"
+          expected_mount: "{{ sasd_apt_expected_mount }}"
+          minimum_available_bytes: "{{ sasd_apt_min_available_bytes }}"
+          action_needed: "{{ (apt_df_before.stdout_lines[1].split()[0] | int) < sasd_apt_min_available_bytes }}"
+          note: "Check mode measures only; no APT simulation or native lock acquisition."
+    - name: Attempt native obsolete package archive cleanup only if needed
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/timeout
+          - --kill-after=2s
+          - 60s
+          - /usr/bin/apt-get
+          - -o
+          - Dir::Cache::archives=/var/cache/apt/archives/
+          - -o
+          - Dir::Cache::pkgcache=
+          - -o
+          - Dir::Cache::srcpkgcache=
+          - -o
+          - Debug::NoLocking=false
+          - -o
+          - APT::Get::Simulate=false
+          - -o
+          - APT::Clean-Installed=false
+          - autoclean
+      register: apt_cleanup
+      changed_when: true
+      failed_when: false
+      no_log: true
+      when:
+        - not ansible_check_mode
+        - (apt_df_before.stdout_lines[1].split()[0] | int) < sasd_apt_min_available_bytes
+    - name: Re-observe mount after attempted or unnecessary action
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, TARGET, -T, /var/cache/apt/archives]
+      register: apt_mount_after
+      changed_when: false
+      when: not ansible_check_mode
+    - name: Re-measure available bytes independently of APT return code
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/df, -B1, '--output=avail,target', /var/cache/apt/archives]
+      register: apt_df_after
+      changed_when: false
+      when: not ansible_check_mode
+    - name: Re-measure allocated cache bytes
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/du, -sx, -B1, /var/cache/apt/archives]
+      register: apt_du_after
+      changed_when: false
+      when: not ansible_check_mode
+    - name: Validate post-action measurement
+      ansible.builtin.assert:
+        that:
+          - apt_mount_after.stdout == apt_mount_before.stdout
+          - apt_df_after.stdout_lines | length == 2
+          - apt_df_after.stdout_lines[1].split() | length == 2
+          - apt_df_after.stdout_lines[1].split()[0] is match('^[0-9]+$')
+          - apt_df_after.stdout_lines[1].split()[1] == sasd_apt_expected_mount
+          - apt_du_after.stdout.split() | length == 2
+          - apt_du_after.stdout.split()[0] is match('^[0-9]+$')
+          - apt_du_after.stdout.split()[1] == '/var/cache/apt/archives'
+        fail_msg: "Post-action evidence unavailable or changed mount; state unknown, do not retry automatically."
+      when: not ansible_check_mode
+    - name: Report separate command and capacity evidence
+      ansible.builtin.debug:
+        msg:
+          action_attempted: "{{ not (apt_cleanup.skipped | default(false)) }}"
+          apt_native_rc: "{{ apt_cleanup.rc | default('not-run') }}"
+          available_before_bytes: "{{ apt_df_before.stdout_lines[1].split()[0] | int }}"
+          available_after_bytes: "{{ apt_df_after.stdout_lines[1].split()[0] | int }}"
+          observed_available_delta_bytes: "{{ (apt_df_after.stdout_lines[1].split()[0] | int) - (apt_df_before.stdout_lines[1].split()[0] | int) }}"
+          cache_before_allocated_bytes: "{{ apt_du_before.stdout.split()[0] | int }}"
+          cache_after_allocated_bytes: "{{ apt_du_after.stdout.split()[0] | int }}"
+          capacity_condition_met: "{{ (apt_df_after.stdout_lines[1].split()[0] | int) >= sasd_apt_min_available_bytes }}"
+          note: "Observed differences are not necessarily attributable to APT; no rollback or automatic retry."
+      when: not ansible_check_mode
+    - name: Require successful action if attempted and actual capacity condition
+      ansible.builtin.assert:
+        that:
+          - (apt_cleanup.skipped | default(false)) or (apt_cleanup.rc | default(-1) == 0)
+          - (apt_df_after.stdout_lines[1].split()[0] | int) >= sasd_apt_min_available_bytes
+        fail_msg: "APT failed or capacity goal not met. Inspect evidence; do not retry automatically."
+      when: not ansible_check_mode

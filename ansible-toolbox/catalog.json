@@ -172,9 +172,9 @@
     {
       "id": "maintain/filesystem/apt-cache-cleanup",
       "path": "playbooks/maintain/filesystem/apt-cache-cleanup.yml",
-      "description": "APT-Downloadcache: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: veraltete APT-Downloads (autoclean), nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_apt_cache_cleanup"
     },
     {

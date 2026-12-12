@@ -1,4 +1,4 @@
-# playbookctl 0.31.3 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.31.4 — catalog, validation, syntax and diagnostic runner
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -36,7 +36,7 @@ privileged local adversary. Hashes identify observed bytes only, not
 signature, authorization, semantic safety or an assertion of a specific
 Git commit. The whole catalog is checked before selection. Unregistered
 files are never selected; CI separately checks catalog completeness.
-Diagnostic status is implemented-unverified; maintenance may be planned or implemented-unverified but is never executable through this runner. The seven current maintenance entries are planned placeholders, with no actual diagnostic or mutation task. The may_change_managed_state field denotes the maintenance category, not permission or actual effects.
+Diagnostic status is implemented-unverified; maintenance may be planned or implemented-unverified but is never executable through this runner. Six maintenance entries are planned placeholders; one is an implemented-unverified native APT lab candidate. None can run through playbookctl. See APT-CACHE-MAINTENANCE.md for its separate manual lab procedure. The may_change_managed_state field denotes the maintenance category, not permission or actual effects.
 Registration and validation alone do not enable execution. Diagnostic eligibility requires an exact SHA-256 match with the installed reviewed-code allowlist.
 
 syntax is an explicit local native ansible-playbook --syntax-check,

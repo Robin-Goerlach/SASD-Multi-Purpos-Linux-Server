@@ -132,3 +132,7 @@ H16 reboot hints now include OS identity and visible kernel-module directory nam
 ## Version 0.31.2 — Phase A capacity and rotation
 
 The temporary-directory diagnosis now includes inode capacity. New individually callable `diagnose/logging/rotation-status` and `diagnose/system/process-limits` playbooks observe fixed systemd properties and Linux system-wide resource ceilings. See [Phase A capacity and rotation](docs/PHASE-A-CAPACITY-ROTATION.md). No rotation, deletion, process signals, limits changes or automatic remediation.
+
+## Version 0.31.3 — Service evidence and independent verification
+
+`diagnose/services/failed-units` now observes pending systemd jobs as optional evidence. Existing `svcctl status` reports selected dependency and ordering properties plus condition/assertion results for an explicitly selected service. Existing `verifyctl` remains independent; tests distinguish loaded/active from HTTP mismatch and unavailable evidence. See [Phase A service evidence](docs/PHASE-A-SERVICE-VERIFICATION.md). No new CLI, service action or dependency engine.

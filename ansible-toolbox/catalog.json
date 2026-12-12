@@ -81,7 +81,7 @@
     {
       "id": "diagnose/services/failed-units",
       "path": "playbooks/diagnose/services/failed-units.yml",
-      "description": "Fehlgeschlagene systemd-Units",
+      "description": "Fehlgeschlagene systemd-Units und ausstehende Jobs",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },

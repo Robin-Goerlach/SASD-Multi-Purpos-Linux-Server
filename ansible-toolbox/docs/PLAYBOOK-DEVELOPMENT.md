@@ -1,4 +1,4 @@
-# Playbook development — 0.31.2
+# Playbook development — 0.31.3
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -14,7 +14,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31 | H16 reboot hints and H17 MD RAID status | two fixed read-only playbooks; no native remediation, provider-wide health claims or device probing |
 | 0.31.1 | H16/H17 consolidation | fixed contextual probes and incident guidance; no new CLI, no device scan |
 | 0.31.2 | H04/H07/H11 | inode evidence and two fixed diagnostic playbooks; no rotation, process or limit changes |
-| next | Phase A common incidents | review existing 28 diagnosis and seven planned maintenance placeholders first; use existing primitives |
+| 0.31.3 | H12/H13 service evidence and verification | pending jobs, explicit unit relationships, existing verifyctl; no start decisions |
+| next | Phase A bounded maintenance | first candidate Debian APT download-cache cleanup; preserve seven fail-closed placeholders until operation-specific review and tests |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -48,8 +49,8 @@ whole diagnostic implementations into recovery logic.
 | H09 CPU/I/O load | cpuctl sample/load/pressure/io-pressure; diagnose/cpu/load | compare pressure and load, not arbitrary process kill |
 | H10 memory/OOM/cgroup | memctl usage/pressure/oom; cgroupctl memory/oom/limits | scoped known service recovery, not global swap changes |
 | H11 process limits | procctl list/threads/limits; diagnose/system/process-limits | distinguish task counts and limits |
-| H12 systemd | svcctl failed/timers/status | confirm exact authorized service |
-| H13 independent verify | verifyctl service/http/https/filesystem | explicit expected condition; no generic health claim |
+| H12 systemd | svcctl failed/timers/status/dependencies; diagnose/services/failed-units | confirm exact authorized service |
+| H13 independent verify | verifyctl service/tcp/http/https/dns/database/filesystem/certificate | explicit expected condition; no generic health claim |
 | H14 unit changes | svcctl status/verify | design narrowly approved start/reload/restart; forbid SSH/network/core infrastructure by default |
 | H15 log reopen | diskctl open-deleted; svcctl | only documented service-specific reopen mechanism |
 | H16 package/reboot state | pkgctl manager/broken/updates; hostctl uptime; diagnose/packages/reboot-hints | no automatic upgrades or reboot |
@@ -87,3 +88,7 @@ See [Phase A package and storage diagnostics](PHASE-A-PACKAGE-STORAGE.md) for th
 ## 0.31.2 Temporary capacity, log rotation and resource ceilings
 
 See [Phase A capacity and rotation](PHASE-A-CAPACITY-ROTATION.md) for precise observations and acceptance limits. H03/H08 continue to use existing lsof, mount and kernel diagnostics; H12/H13 remain follow-up. No H package is formally accepted. No new ad-hoc CLI or runtime dependency.
+
+## 0.31.3 Service diagnostics and verification
+
+See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs are optional evidence; exact service status retains selected relationship and condition properties without inferring root cause. Existing verification commands remain independent and distinguish state from protocol evidence. No automatic dependency traversal, service action or generic graph transport. H03/H08 remain covered by existing diagnostics with known gaps; no formal acceptance. Next focus: operation-specific APT cache cleanup, not general orchestration.

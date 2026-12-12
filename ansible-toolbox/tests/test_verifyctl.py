@@ -122,6 +122,31 @@ class VerifyTests(unittest.TestCase):
             self.assertTrue(result["data"]["verification_passed"])
             probe.assert_called_once_with({},"service.verify",30,unit="lab.service")
 
+    def test_active_service_does_not_imply_protocol_success(self):
+        port = self.server()
+        target = {"address": "127.0.0.1", "port": 22}
+        with patch.object(ctl, "ansible_probe", return_value=outcome({"stdout":
+                "Id=lab.service\nLoadState=loaded\nActiveState=active\nSubState=running"})):
+            service = ctl.execute(target, "service", 30, SimpleNamespace(unit="lab.service"))
+        http = ctl.http_check(target, "http", port, None, "/redirect", 200, 10)
+        self.assertEqual(service["exit_code"], 0)
+        self.assertIs(service["data"]["verification_passed"], True)
+        self.assertEqual(http["exit_code"], 7)
+        self.assertIs(http["data"]["verification_passed"], False)
+        self.assertEqual(http["data"]["http_status"], 302)
+
+    def test_service_verification_mismatch_and_unavailable(self):
+        for active in ("inactive", "failed"):
+            with patch.object(ctl, "ansible_probe", return_value=outcome({"stdout":
+                    f"Id=lab.service\nLoadState=loaded\nActiveState={active}\nSubState=dead"})):
+                result = ctl.execute({}, "service", 30, SimpleNamespace(unit="lab.service"))
+            self.assertEqual(result["exit_code"], 7)
+            self.assertIs(result["data"]["verification_passed"], False)
+        with patch.object(ctl, "ansible_probe", return_value=outcome({"rc": 124}, 7)):
+            result = ctl.execute({}, "service", 30, SimpleNamespace(unit="lab.service"))
+        self.assertEqual(result["exit_code"], 6)
+        self.assertIsNone(result["data"]["verification_passed"])
+
     def test_database_and_certificate_reuse(self):
         with patch.object(ctl.dbctl,"execute",return_value=outcome({"observation":"server_alive"})):
             result=ctl.execute({},"database",30,SimpleNamespace(engine="mariadb",port=3306))

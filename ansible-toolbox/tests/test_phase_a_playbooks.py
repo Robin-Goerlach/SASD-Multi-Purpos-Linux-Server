@@ -15,6 +15,10 @@ class PhaseAPlaybookTests(unittest.TestCase):
     def test_exact_read_only_probes(self):
         catalog, blobs = playbook_catalog.load(ROOT)
         expected = {
+            "diagnose/services/failed-units": [
+                (["systemctl", "--failed", "--no-pager", "--plain"], True),
+                (["systemctl", "list-jobs", "--no-pager", "--full", "--no-legend"], False),
+            ],
             "diagnose/filesystem/tmp-usage": [
                 (["df","-P","-B1","/","/tmp","/var/tmp"], True),
                 (["df","-Pi","/","/tmp","/var/tmp"], True),

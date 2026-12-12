@@ -1,4 +1,4 @@
-# Development status — 0.31.2
+# Development status — 0.31.3
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -88,7 +88,8 @@ remain substantial.
 | 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (six CI workflows passed) |
 | 0.31 | H16 reboot hints and H17 Linux MD RAID status: two new registered hash-pinned diagnostic playbooks (three push CI workflows passed); no mutation or new CLI |
 | 0.31.1 | H16 OS and kernel-module directory context, H17 block transport/rotation hints, explicit reuse of SMART/NVMe and package primitives; three push CI workflows passed; lab pending |
-| 0.31.2 | H04 temporary-path inode evidence; H07 logrotate timer/service state and H11 system-wide file-handle/thread/PID limits; two new read-only playbooks; CI and lab pending |
+| 0.31.2 | H04 temporary-path inode evidence; H07 logrotate timer/service state and H11 system-wide file-handle/thread/PID limits; two new read-only playbooks; three push CI workflows passed; lab pending |
+| 0.31.3 | H12 pending systemd jobs and exact service relationship/condition evidence; H13 independent service/protocol verification tests and guidance; CI and lab pending |
 | next | review remaining Phase A gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 

@@ -252,7 +252,9 @@ SERVICE_OPERATIONS = {
 SERVICE_STATE_PROPERTIES = ("Id", "LoadState", "ActiveState", "SubState")
 SERVICE_PROPERTIES = {
     "service.status": (*SERVICE_STATE_PROPERTIES, "UnitFileState", "Result",
-                       "MainPID", "ExecMainCode", "ExecMainStatus"),
+                       "MainPID", "ExecMainCode", "ExecMainStatus",
+                       "Requires", "Wants", "Requisite", "BindsTo", "After", "Before",
+                       "PartOf", "Conflicts", "ConditionResult", "AssertResult"),
     "service.verify": SERVICE_STATE_PROPERTIES,
     "service.resources": (*SERVICE_STATE_PROPERTIES, "MemoryAccounting",
                           "MemoryCurrent", "MemoryPeak", "CPUAccounting", "CPUUsageNSec",

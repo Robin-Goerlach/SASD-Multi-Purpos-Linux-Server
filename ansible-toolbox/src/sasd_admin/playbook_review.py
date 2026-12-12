@@ -15,7 +15,7 @@ REVIEWED = {
     "diagnose/memory/usage": "cd65fb77096ed391ea41f7ac63c219cc2996aebb43f2ea409003fd72aac164ce",
     "diagnose/memory/processes": "e641275aa9a79bb05a483336806b513aeb09a85191678d4ac00fbaa1ffb78ed8",
     "diagnose/memory/oom-events": "a758c7d33e032c68600fa6301639a9ecf87fd378711a2d1c2e4e65de25e9d1ea",
-    "diagnose/services/failed-units": "4fbcfee65b8b9ad99e78083d2ed45e9b0ab690066c0480b9b1392800870528a6",
+    "diagnose/services/failed-units": "927f35b574c17dd7d35590d54c6d50c1b125396713b5cf11c6bf92b6c76644a4",
     "diagnose/services/timers": "63b9170f8c80984a30e832efdcb3be8e23cbe8daba335e3765a4adc6e0db21e1",
     "diagnose/logging/journal-usage": "6c578ce149b3a034e7ff6873c5b7499628576e6bab85e431841e93b0825614a5",
     "diagnose/network/interfaces": "7366e841684576c5c4b965b664cedc1c9a3f7594b2717937cb0a2a89f9318565",

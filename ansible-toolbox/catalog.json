@@ -204,9 +204,9 @@
     {
       "id": "maintain/filesystem/dnf-cache-cleanup",
       "path": "playbooks/maintain/filesystem/dnf-cache-cleanup.yml",
-      "description": "DNF-Paketcache: Wartung geplant, keine Ausführung",
+      "description": "Rocky 9 DNF 4.14: RPM-Downloadcache, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_dnf_cache_cleanup"
     },
     {

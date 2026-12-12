@@ -46,7 +46,7 @@ class PlaybookTests(unittest.TestCase):
         self.assertEqual(sum(row["kind"]=="maintain" for row in rows),7)
         for row in rows:
             self.assertEqual(row["sha256"],playbook_catalog.digest(blobs[row["id"]]))
-            self.assertEqual(row["status"],"implemented-unverified" if row["kind"]=="diagnose" or row["id"]==MAINTAIN else "planned")
+            self.assertEqual(row["status"],"implemented-unverified" if row["kind"]=="diagnose" or row["id"] in {MAINTAIN, "maintain/filesystem/dnf-cache-cleanup"} else "planned")
             self.assertEqual(row["execution_enabled"],row["kind"]=="diagnose")
         self.assertEqual(self.call("capabilities")["data"]["registered"],35)
         self.assertEqual(self.call("capabilities")["data"]["diagnostic_runnable"],28)

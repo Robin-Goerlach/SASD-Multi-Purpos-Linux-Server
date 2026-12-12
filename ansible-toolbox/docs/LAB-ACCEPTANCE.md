@@ -109,3 +109,7 @@ See [APT cache maintenance](APT-CACHE-MAINTENANCE.md) for the separate
 explicit disposable Debian 12 VM procedure and negative cases. Do not run
 it as part of the read-only lab smoke script. Native cleanup is not yet
 accepted on a real VM; no production mutation or playbookctl apply.
+
+## F. H05 DNF native maintenance candidate (0.31.5)
+
+See [DNF cache maintenance](DNF-CACHE-MAINTENANCE.md) for a separate disposable Rocky 9/DNF 4.14 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.

@@ -19,15 +19,17 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-Ein APT-Wartungsplaybook ist als `implemented-unverified` registriert: ein
-nicht abgenommener Debian-12-Laborkandidat für natives `apt-get autoclean`.
+Zwei Wartungsplaybooks sind als `implemented-unverified` registriert:
+Debian 12 `apt-get autoclean` und Rocky Linux 9 DNF 4.14 `dnf clean packages`.
+Beide sind nicht abgenommene Laborkandidaten.
 Nur ein ausdrücklich autorisierter Wegwerf-Host und ein separat bestätigter
 Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
-[APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md). Die übrigen sechs
+[APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md) und
+[DNF-Cache-Wartung](docs/DNF-CACHE-MAINTENANCE.md). Die übrigen fünf
 `planned`-Platzhalter führen keine Diagnose oder Wartung aus und verweigern apply.
 `playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
-Geplante weitere Aufgaben: DNF- und Zypper-Downloadcache, dedizierter
+Geplante weitere Aufgaben: Zypper-Downloadcache, dedizierter
 SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
 systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -45,7 +47,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 28 Diagnose-Playbooks sind Erstimplementierungen; ein Wartungskandidat ist implementiert, aber nicht abgenommen; sechs sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; zwei Wartungskandidaten sind implementiert, aber nicht abgenommen; fünf sind geplante Platzhalter. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -87,7 +89,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, one unverified maintenance candidate and six planned maintenance entries are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, two unverified maintenance candidates and five planned maintenance entries are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -141,3 +143,7 @@ The temporary-directory diagnosis now includes inode capacity. New individually 
 ## Version 0.31.4 — First bounded maintenance candidate
 
 The existing APT cache playbook implements obsolete archive cleanup via native `apt-get autoclean` for an explicitly authorized disposable Debian 12 VM. The diagnostic runner remains unchanged and cannot apply maintenance. Check mode observes only; explicit mount and capacity goal, path checks, native locking and independent before/after measurements are required. No package removal, update or generic privileged helper. See [APT cache maintenance](docs/APT-CACHE-MAINTENANCE.md); actual lab acceptance is open.
+
+## Version 0.31.5 — DNF cache lab candidate
+
+H05 adds a separate Rocky Linux 9 / DNF 4.14 native package-cache cleanup candidate. All cached RPMs in scope may be removed, not only obsolete ones. See [DNF cache maintenance](docs/DNF-CACHE-MAINTENANCE.md). No playbookctl apply or production release.

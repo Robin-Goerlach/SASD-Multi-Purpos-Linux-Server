@@ -1,4 +1,4 @@
-# Playbook development — 0.31.4
+# Playbook development — 0.31.5
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -16,7 +16,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.2 | H04/H07/H11 | inode evidence and two fixed diagnostic playbooks; no rotation, process or limit changes |
 | 0.31.3 | H12/H13 service evidence and verification | pending jobs, explicit unit relationships, existing verifyctl; no start decisions |
 | 0.31.4 | H05 Debian 12 obsolete APT archives | explicit disposable lab native candidate; no runner apply; six placeholders unchanged |
-| next | H05 acceptance and other providers | disposable Bookworm tests first; review DNF/Zypper native behavior separately |
+| 0.31.5 | H05 Rocky Linux 9 DNF 4.14 packages | separate native lab candidate; no runner apply; five placeholders unchanged |
+| next | H05 Zypper and acceptance | disposable Bookworm tests first; provider-specific Zypper review |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -43,7 +44,7 @@ whole diagnostic implementations into recovery logic.
 | H02 disk/root/inodes | diskctl usage/inodes/top; diagnose/filesystem/disk-usage | distinguish filesystem vs inode vs mount |
 | H03 deleted-open files | diskctl open-deleted; diagnose/filesystem/deleted-open-files | identify known service, preserve evidence |
 | H04 temporary directories | diskctl tmp-usage; diagnose/filesystem/tmp-usage | measure designated scratch without unsafe traversal |
-| H05 package caches | pkgctl cache-size; maintain/filesystem/apt-cache-cleanup | first native Debian 12 autoclean lab candidate; DNF/Zypper later |
+| H05 package caches | pkgctl cache-size; maintain/filesystem/apt-cache-cleanup | Debian 12 autoclean and Rocky 9 DNF packages lab candidates; Zypper next |
 | H06 scratch cleanup | maintain/filesystem/tmp-scratch-cleanup | dedicated root-owned policy only; never generic /tmp |
 | H07 journal/logrotate | logctl journal-usage/rotation-status; diagnose/logging/rotation-status | diagnose first; retention changes require approval |
 | H08 read-only/I/O | diskctl readonly; hwctl; kernel logs | preserve evidence, escalate to manual recovery |
@@ -97,3 +98,7 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.4 first H05 maintenance candidate
 
 [APT cache maintenance](APT-CACHE-MAINTENANCE.md) documents the deliberately narrow native autoclean candidate, explicit lab approval, path/mount checks, native locking, check-mode observation and independent capacity condition. The diagnostic-only runner is unchanged; no generic apply, policy engine, automatic retry or privileged helper. H05 remains unaccepted; six other placeholders stay fail-closed.
+
+## 0.31.5 H05 DNF
+
+[DNF cache maintenance](DNF-CACHE-MAINTENANCE.md) uses native package-only clean, not APT obsolete archive semantics. No new runner or acceptance claim.

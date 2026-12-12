@@ -18,7 +18,7 @@ class PhaseAPlaybookTests(unittest.TestCase):
             "diagnose/packages/reboot-hints": [
                 (["uname", "-r"], True),
                 (["find", "/run", "-maxdepth", "1", "(", "-name", "reboot-required",
-                  "-o", "-name", "reboot-required.pkgs", ")", "-printf", "%f %y\n"], True),
+                  "-o", "-name", "reboot-required.pkgs", ")", "-printf", r"%f %y\n"], True),
             ],
             "diagnose/hardware/raid-status": [
                 (["cat", "/proc/mdstat"], True),

@@ -224,6 +224,20 @@
       "kind": "maintain",
       "status": "planned",
       "opt_in": "sasd_allow_inactive_service_activation"
+    },
+    {
+      "id": "diagnose/packages/reboot-hints",
+      "path": "playbooks/diagnose/packages/reboot-hints.yml",
+      "description": "Laufender Kernel und sichtbare Debian/Ubuntu-Neustartmarker (keine Neustartentscheidung)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/hardware/raid-status",
+      "path": "playbooks/diagnose/hardware/raid-status.yml",
+      "description": "Linux-MD-RAID-Zustand und Blockgeräteübersicht (keine Reparatur)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

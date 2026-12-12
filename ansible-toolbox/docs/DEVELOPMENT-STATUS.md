@@ -1,4 +1,4 @@
-# Development status — 0.30.0
+# Development status — 0.31.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 31 entries
-(24 implemented-unverified diagnosis, seven planned maintenance placeholders). No
+the local backup evidence helper excluded. Existing catalog: 33 entries
+(26 implemented-unverified diagnosis, seven planned maintenance placeholders). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-31 catalog entries are not a 31/74 completion ratio: one package may
+33 catalog entries are not a 33/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -85,8 +85,9 @@ remain substantial.
 | 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
 | 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
 | 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI pending) |
-| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (CI pending) |
-| next | review H16/H17 gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (six CI workflows passed) |
+| 0.31 | H16 reboot hints and H17 Linux MD RAID status: two new registered hash-pinned diagnostic playbooks (CI pending); no mutation or new CLI |
+| next | review remaining Phase A gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

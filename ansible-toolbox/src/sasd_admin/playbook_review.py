@@ -28,6 +28,8 @@ REVIEWED = {
     "diagnose/hardware/kernel-errors": "f535bab93760164cc104d6946d1c1367b133c72927520507eb8e79d08dfbe092",
     "diagnose/system/uptime": "a87776b8edafd8e768d9a4e8379e7f0ecac60e219eebeff7ad516922b22ac62d",
     "diagnose/system/pressure": "13798d1ea70d47c225cfe5ab9dfdbd2b3006d1e46fb52e3d8df4d2dec1b949d3",
+    "diagnose/packages/reboot-hints": "1d92126d92324eeeab9e08d7c37e9a5ac01fcdcd26d376063f3792cfc55b1d1b",
+    "diagnose/hardware/raid-status": "409cf81d8ba60949521e3984cfa5a0c76225d5900a551528b266e9fdf24594fd",
 }
 TASKS = (
     "Require exactly one inventory target",

@@ -1,4 +1,4 @@
-# Playbook development — 0.30
+# Playbook development — 0.31
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -11,7 +11,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.28 | registered playbook discovery, local target validation, syntax | no remote dispatch |
 | 0.29 | diagnostic-only native runner (implemented) | one exact active host in sasd_targets, trusted reviewed code, isolated inventory/config, recap and bounded evidence, no implicit become |
 | 0.30 | optional exact SSH pin, bounded service relationship analysis core, seven planned maintenance placeholders | no native apply; no generalized decision framework; graph transport remains future work |
-| next | Phase A common incidents | review existing 24 diagnosis and seven planned maintenance placeholders first; use existing primitives |
+| 0.31 | H16 reboot hints and H17 MD RAID status | two fixed read-only playbooks; no native remediation, provider-wide health claims or device probing |
+| next | Phase A common incidents | review existing 26 diagnosis and seven planned maintenance placeholders first; use existing primitives |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -49,8 +50,8 @@ whole diagnostic implementations into recovery logic.
 | H13 independent verify | verifyctl service/http/https/filesystem | explicit expected condition; no generic health claim |
 | H14 unit changes | svcctl status/verify | design narrowly approved start/reload/restart; forbid SSH/network/core infrastructure by default |
 | H15 log reopen | diskctl open-deleted; svcctl | only documented service-specific reopen mechanism |
-| H16 package/reboot state | pkgctl manager/broken/updates; hostctl uptime | no automatic upgrades or reboot |
-| H17 storage health | diskctl health/nvme; raidctl status | alert/manual hardware intervention; no drive repair |
+| H16 package/reboot state | pkgctl manager/broken/updates; hostctl uptime; diagnose/packages/reboot-hints | no automatic upgrades or reboot |
+| H17 storage health | diskctl health/nvme; raidctl status; diagnose/hardware/raid-status | alert/manual hardware intervention; no drive repair |
 
 A possible first end-to-end maintenance acceptance candidate: Debian APT download
 cache cleanup on a disposable VM, not production. Before enabling apply,
@@ -69,3 +70,10 @@ and target resource/privacy acceptance remain open.
 ## Next useful diagnostic work (not implemented by 0.30)
 
 Review H16 package/reboot and H17 storage-health gaps first; verify exact mapping against the original hitlist. Then Phase B network/infrastructure. Reuse existing diskctl open-deleted, pkgctl cache-size, svcctl status/dependencies and verifyctl before adding new CLI commands. Specific useful extensions: bounded package-cache allocated-byte and mount observation, selected provider configuration and lock hints (not acquired locks); deleted-open inode deduplication and visibility limits (no signal); additional exact service properties and selected relationship graphs (no start decisions); repeated independent function observations (not continuous availability). Keep them read-only and use only when a playbook requires them. For scratch, never enable age-only removal; require known disposable data, producer lifecycle and reviewed concurrency or leave the action manual.
+
+## 0.31 Phase A additions — implementation, not target acceptance
+
+- `diagnose/packages/reboot-hints`: running kernel and fixed marker names/types immediately below `/run`. GNU find does not traverse below that level or read marker contents. The marker convention is Debian/Ubuntu-specific and may be absent even when reboot is needed. Empty output means only that no matching entry was observed by this probe; no reboot decision or package refresh. Requires GNU timeout/find, uname and access to `/run`.
+- `diagnose/hardware/raid-status`: reads `/proc/mdstat` and optionally selected `lsblk` topology fields. Requires readable MD proc status; unavailable status fails, not proof of no arrays. No SMART/NVMe queries, disk wakeup request, rebuild, repair or device mutation. Physical RAID controller state is not covered; use separate existing tools when appropriate.
+
+Both use the existing single-target four-task runner, fixed argv, 20 s probe timeouts, no implicit privilege, and normal controller evidence bounds. Missing optional probes yield partial results. A successful diagnosis means the selected queries completed, not health or reboot clearance. Actual SSH and disposable Bookworm tests remain open. No original hitlist package is marked accepted.

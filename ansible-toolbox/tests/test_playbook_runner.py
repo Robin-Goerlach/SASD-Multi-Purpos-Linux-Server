@@ -53,7 +53,7 @@ class RunnerTests(unittest.TestCase):
         return result
 
     def test_exact_reviewed_bytes(self):
-        self.assertEqual(len(REVIEWED),24)
+        self.assertEqual(len(REVIEWED),26)
         self.assertEqual(set(REVIEWED),{row["id"] for row in self.catalog["playbooks"]
                                       if row["execution_enabled"]})
         for identity in REVIEWED:

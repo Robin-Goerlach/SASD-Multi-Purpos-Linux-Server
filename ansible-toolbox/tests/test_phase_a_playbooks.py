@@ -1,0 +1,50 @@
+"""Focused Phase A playbook contracts; no target connection or device changes."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from sasd_admin import inventory, playbook_catalog, playbook_runner
+from sasd_admin.playbook_review import TASKS
+
+ROOT = Path(__file__).resolve().parents[1]
+TIMEOUT = ["/usr/bin/timeout", "--kill-after=2s", "20s"]
+
+
+class PhaseAPlaybookTests(unittest.TestCase):
+    def test_exact_read_only_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        expected = {
+            "diagnose/packages/reboot-hints": [
+                (["uname", "-r"], True),
+                (["find", "/run", "-maxdepth", "1", "(", "-name", "reboot-required",
+                  "-o", "-name", "reboot-required.pkgs", ")", "-printf", "%f %y\n"], True),
+            ],
+            "diagnose/hardware/raid-status": [
+                (["cat", "/proc/mdstat"], True),
+                (["lsblk", "-o", "NAME,TYPE,SIZE,RO"], False),
+            ],
+        }
+        for identity, specs in expected.items():
+            with self.subTest(identity=identity):
+                blob = blobs[identity]
+                playbook_runner.approved(identity, blob)
+                play = inventory.load_yaml(blob)[0]
+                self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+                self.assertEqual(play["hosts"], "sasd_targets")
+                self.assertIs(play["gather_facts"], False)
+                tasks = play["tasks"]
+                self.assertEqual(tuple(t["name"] for t in tasks), TASKS)
+                self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                                 ["ansible_play_hosts_all | length == 1"])
+                probe = tasks[1]
+                self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+                self.assertIs(probe["changed_when"], False)
+                self.assertIs(probe["check_mode"], False)
+                self.assertEqual([(p["argv"], p["required"]) for p in probe["loop"]],
+                                 [(TIMEOUT + argv, required) for argv, required in specs])
+                self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])
+
+
+if __name__ == "__main__":
+    unittest.main()

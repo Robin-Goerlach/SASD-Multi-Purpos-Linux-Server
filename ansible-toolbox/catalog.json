@@ -196,9 +196,9 @@
     {
       "id": "maintain/logging/deleted-open-log",
       "path": "playbooks/maintain/logging/deleted-open-log.yml",
-      "description": "Gelöschte offene Logdateien: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: Wiederöffnung eines synthetischen Testlogs ohne Neustart; nicht abgenommener Laborkandidat",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_deleted_open_log"
     },
     {

@@ -1,4 +1,4 @@
-# Playbook development — 0.31.9
+# Playbook development — 0.31.10
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -21,7 +21,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.7 | H06 one released scratch file | manual disposable Debian 12 candidate; no automatic producer release, age or recursive cleanup; three placeholders unchanged |
 | 0.31.8 | H14 fixed failed HTTP fixture | one authorized start and independent state/HTTP checks; two placeholders unchanged |
 | 0.31.9 | H14 inactive HTTP fixture | separate running intent and no administrative hold; one start, independent verification; one placeholder unchanged |
-| next | H15 deleted-open log files | service-specific reopen only; preserve evidence; lab acceptance and consolidation |
+| 0.31.10 | H15 fixed synthetic log fixture | exact descriptor/inode and write verification; seven candidates, no runner apply |
+| next | Phase A consolidation | code/security review, coverage matrix, lab preparation and unresolved original hitlist; no production release |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -58,7 +59,7 @@ whole diagnostic implementations into recovery logic.
 | H12 systemd | svcctl failed/timers/status/dependencies; diagnose/services/failed-units | confirm exact authorized service |
 | H13 independent verify | verifyctl service/tcp/http/https/dns/database/filesystem/certificate | explicit expected condition; no generic health claim |
 | H14 unit changes | svcctl status/verify | fixed Debian 12 failed and inactive fixture candidates, separate approval; general service recovery not enabled; forbid SSH/network/core infrastructure |
-| H15 log reopen | diskctl open-deleted; svcctl | only documented service-specific reopen mechanism |
+| H15 log reopen | diskctl open-deleted; svcctl | fixed synthetic fixture reload and descriptor/write checks; real service-specific reopen remains future work |
 | H16 package/reboot state | pkgctl manager/broken/updates; hostctl uptime; diagnose/packages/reboot-hints | no automatic upgrades or reboot |
 | H17 storage health | diskctl health/nvme; raidctl status; diagnose/hardware/raid-status | alert/manual hardware intervention; no drive repair |
 
@@ -122,3 +123,7 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.9 H14 inactive service
 
 [Inactive service activation](INACTIVE-SERVICE-ACTIVATION.md) reuses the same fixture bytes but requires distinct authorization, desired running state and explicit absence of an administrative hold. Reject failed states instead of recovering them implicitly. Native state-gate tests use synthetic observations without systemd changes. General service activation and lab acceptance remain open. H15 is next.
+
+## 0.31.10 H15 deleted-open log
+
+[Deleted-open log](DELETED-OPEN-LOG.md) covers a fixed synthetic test writer, native reload, same invocation, exact descriptor switch and observed continued writes. No actual evidence deletion, generic signal or production support. All seven candidates are present; none lab-accepted. Consolidate safety, coverage and practical testing next, not a new framework.

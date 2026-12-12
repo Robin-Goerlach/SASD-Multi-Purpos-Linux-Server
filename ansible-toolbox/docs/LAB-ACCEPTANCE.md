@@ -129,3 +129,7 @@ See [Failed service recovery](FAILED-SERVICE-RECOVERY.md). Separate disposable B
 ## J. H14 inactive service activation (0.31.9)
 
 See [Inactive service activation](INACTIVE-SERVICE-ACTIVATION.md). Separate disposable Bookworm fixture experiment; no production or baseline smoke mutation. Actual systemd start/SSH acceptance open. Synthetic state-gate tests do not establish native service recovery.
+
+## K. H15 synthetic deleted-open log (0.31.10)
+
+See [Deleted-open log](DELETED-OPEN-LOG.md). Separate disposable Bookworm fixture experiment. Local Python process test is not a systemd reload or actual SSH acceptance. No production or baseline smoke mutation.

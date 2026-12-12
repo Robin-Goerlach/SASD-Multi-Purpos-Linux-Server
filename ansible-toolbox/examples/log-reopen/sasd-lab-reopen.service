@@ -1,0 +1,15 @@
+[Unit]
+Description=SASD disposable synthetic log reopen fixture
+
+[Service]
+Type=exec
+User=nobody
+Group=nogroup
+ExecStart=/usr/bin/python3 -I /usr/local/lib/sasd-lab-reopen/reopen_fixture.py
+ExecReload=/usr/bin/kill -HUP $MAINPID
+Restart=no
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/log/sasd-lab-reopen

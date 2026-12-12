@@ -188,9 +188,9 @@
     {
       "id": "maintain/services/failed-service-recovery",
       "path": "playbooks/maintain/services/failed-service-recovery.yml",
-      "description": "Ausgefallene systemd-Dienste: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: ausgefallener fest vorgegebener HTTP-Testdienst, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_failed_service_recovery"
     },
     {

@@ -121,3 +121,7 @@ See [Zypper cache maintenance](ZYPPER-CACHE-MAINTENANCE.md) for a separate dispo
 ## H. H06 single released scratch file (0.31.7)
 
 See [Scratch maintenance](SCRATCH-MAINTENANCE.md). Separate disposable Bookworm experiment, no production or baseline smoke mutation. No automatic producer integration or actual acceptance yet.
+
+## I. H14 fixed failed service (0.31.8)
+
+See [Failed service recovery](FAILED-SERVICE-RECOVERY.md). Separate disposable Bookworm fixture experiment; no production or baseline smoke mutation. Actual systemd start/SSH acceptance open.

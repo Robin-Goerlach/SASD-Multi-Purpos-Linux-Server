@@ -1,4 +1,4 @@
-# Playbook development — 0.31.7
+# Playbook development — 0.31.8
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -19,7 +19,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.5 | H05 Rocky Linux 9 DNF 4.14 packages | separate native lab candidate; no runner apply; five placeholders unchanged |
 | 0.31.6 | H05 Leap 16.0 Zypper 1.14.93 package cache | separate native lab candidate; no runner apply; four placeholders unchanged |
 | 0.31.7 | H06 one released scratch file | manual disposable Debian 12 candidate; no automatic producer release, age or recursive cleanup; three placeholders unchanged |
-| next | H14 failed service recovery | exact approved lab service, non-changing pre/postchecks and independent function evidence |
+| 0.31.8 | H14 fixed failed HTTP fixture | one authorized start and independent state/HTTP checks; two placeholders unchanged |
+| next | H14 inactive service activation | separately approved fixture, never equate inactive with failed |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -55,7 +56,7 @@ whole diagnostic implementations into recovery logic.
 | H11 process limits | procctl list/threads/limits; diagnose/system/process-limits | distinguish task counts and limits |
 | H12 systemd | svcctl failed/timers/status/dependencies; diagnose/services/failed-units | confirm exact authorized service |
 | H13 independent verify | verifyctl service/tcp/http/https/dns/database/filesystem/certificate | explicit expected condition; no generic health claim |
-| H14 unit changes | svcctl status/verify | design narrowly approved start/reload/restart; forbid SSH/network/core infrastructure by default |
+| H14 unit changes | svcctl status/verify | fixed Debian 12 fixture failed-start candidate; inactive and general service recovery not enabled; forbid SSH/network/core infrastructure |
 | H15 log reopen | diskctl open-deleted; svcctl | only documented service-specific reopen mechanism |
 | H16 package/reboot state | pkgctl manager/broken/updates; hostctl uptime; diagnose/packages/reboot-hints | no automatic upgrades or reboot |
 | H17 storage health | diskctl health/nvme; raidctl status; diagnose/hardware/raid-status | alert/manual hardware intervention; no drive repair |
@@ -112,3 +113,7 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.7 H06
 
 [Scratch maintenance](SCRATCH-MAINTENANCE.md) documents exact-file release and identity review, observed open references and independent capacity evidence. No producer integration exists; without verified lifecycle and quiescence leave removal manual. No general runner or acceptance claim.
+
+## 0.31.8 H14 failed service
+
+[Failed service recovery](FAILED-SERVICE-RECOVERY.md) implements a single fixed fixture start with exact reviewed bytes, manager/job checks and independent HTTP evidence. This does not yet recover arbitrary production services. No generalized decision, dependency or privileged helper engine. Two placeholders remain, and real lab acceptance is open.

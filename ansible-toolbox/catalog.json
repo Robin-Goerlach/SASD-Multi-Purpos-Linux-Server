@@ -81,7 +81,7 @@
     {
       "id": "diagnose/services/failed-units",
       "path": "playbooks/diagnose/services/failed-units.yml",
-      "description": "Fehlgeschlagene systemd-Units",
+      "description": "Fehlgeschlagene systemd-Units und ausstehende Jobs",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
@@ -172,58 +172,86 @@
     {
       "id": "maintain/filesystem/apt-cache-cleanup",
       "path": "playbooks/maintain/filesystem/apt-cache-cleanup.yml",
-      "description": "APT-Downloadcache: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: veraltete APT-Downloads (autoclean), nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_apt_cache_cleanup"
     },
     {
       "id": "maintain/filesystem/tmp-scratch-cleanup",
       "path": "playbooks/maintain/filesystem/tmp-scratch-cleanup.yml",
-      "description": "Dediziertes SASD-Scratch-Verzeichnis: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: einzeln freigegebene SASD-Scratch-Datei, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_scratch_cleanup"
     },
     {
       "id": "maintain/services/failed-service-recovery",
       "path": "playbooks/maintain/services/failed-service-recovery.yml",
-      "description": "Ausgefallene systemd-Dienste: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: ausgefallener fest vorgegebener HTTP-Testdienst, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_failed_service_recovery"
     },
     {
       "id": "maintain/logging/deleted-open-log",
       "path": "playbooks/maintain/logging/deleted-open-log.yml",
-      "description": "Gelöschte offene Logdateien: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: Wiederöffnung eines synthetischen Testlogs ohne Neustart; nicht abgenommener Laborkandidat",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_deleted_open_log"
     },
     {
       "id": "maintain/filesystem/dnf-cache-cleanup",
       "path": "playbooks/maintain/filesystem/dnf-cache-cleanup.yml",
-      "description": "DNF-Paketcache: Wartung geplant, keine Ausführung",
+      "description": "Rocky 9 DNF 4.14: RPM-Downloadcache, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_dnf_cache_cleanup"
     },
     {
       "id": "maintain/filesystem/zypper-cache-cleanup",
       "path": "playbooks/maintain/filesystem/zypper-cache-cleanup.yml",
-      "description": "Zypper-Paketcache: Wartung geplant, keine Ausführung",
+      "description": "Leap 16.0 Zypper 1.14.93: Paketdownloadcache, nicht abgenommener Laborkandidat; kein playbookctl apply",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_zypper_cache_cleanup"
     },
     {
       "id": "maintain/services/inactive-service-activation",
       "path": "playbooks/maintain/services/inactive-service-activation.yml",
-      "description": "Inaktive systemd-Dienste: Wartung geplant, keine Ausführung",
+      "description": "Debian 12: gezielte Aktivierung des fest vorgegebenen HTTP-Testdienstes; Laborkandidat ohne Abnahme",
       "kind": "maintain",
-      "status": "planned",
+      "status": "implemented-unverified",
       "opt_in": "sasd_allow_inactive_service_activation"
+    },
+    {
+      "id": "diagnose/packages/reboot-hints",
+      "path": "playbooks/diagnose/packages/reboot-hints.yml",
+      "description": "OS, laufender Kernel, sichtbare Neustartmarker und Kernelmodulverzeichnisse (keine Neustartentscheidung)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/hardware/raid-status",
+      "path": "playbooks/diagnose/hardware/raid-status.yml",
+      "description": "Linux-MD-RAID und Blockgerätetopologie mit Transport-/Rotationshinweisen (keine Reparatur)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/logging/rotation-status",
+      "path": "playbooks/diagnose/logging/rotation-status.yml",
+      "description": "Logrotate-Timer und letzter Dienstlauf (keine Rotation)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/system/process-limits",
+      "path": "playbooks/diagnose/system/process-limits.yml",
+      "description": "Systemweite Datei-Handle-, Thread- und PID-Grenzen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

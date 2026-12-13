@@ -10,8 +10,7 @@ Controller: ansible-core (Entwicklungsziel 2.19–2.21), unterstützte Python-Ve
 cd ansible-toolbox
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/cpu/load.yml --limit testhost --check
 ansible-playbook -i /secure/site-inventory.yml playbooks/diagnose/filesystem/disk-usage.yml --limit testhost
-ansible-playbook -i /secure/site-inventory.yml playbooks/maintain/filesystem/apt-cache-cleanup.yml --limit testhost --check
-# Wartungskandidaten bleiben gesperrt; --check bestätigt nur die Platzhaltersperre.
+# Wartung: siehe docs/APT-CACHE-MAINTENANCE.md; nur ausdrücklich bestätigte Wegwerf-VM.
 ```
 
 Jeder Aufruf benötigt genau einen Host in der Gruppe sasd_targets. Diagnose läuft mit den Rechten des SSH-Kontos (kein implizites become); eingeschränkte Sichtbarkeit ist möglich. Für wartungsbedingte root-Zugriffe gelten separate, vorher geprüfte Berechtigungen. Die opt-in-Variablen sind eine Fehlbedienungssperre, **keine Sicherheitsgrenze**: Ein vertrauenswürdiger Controller und vertrauenswürdige Inventare/Extra-Variablen sind Voraussetzung. Niemals unvalidierte Monitoring-Eventdaten als Ansible-Extra-Variablen oder Kommandos verwenden.
@@ -20,15 +19,26 @@ Diagnose-Playbooks sind auch im Ansible-Check-Modus aktiv, da ihre Befehle lesen
 
 ## Wartung
 
-Die sieben registrierten Wartungskandidaten sind als `planned` gekennzeichnet.
-Sie führen weder Diagnose noch Wartung aus; außerhalb von Check-Modus
-brechen sie ab, auch wenn Opt-in-Variablen gesetzt sind. Ein erfolgreicher
-Check-Modus bestätigt nur die Platzhalterprüfung, keine Zielbereitschaft.
-`playbookctl run` führt ausschließlich die 24 geprüften Diagnose-Playbooks aus.
+Sieben Wartungsplaybooks sind als `implemented-unverified` registriert:
+Debian 12 `apt-get autoclean`, Rocky Linux 9 DNF 4.14 `dnf clean packages`
+und openSUSE Leap 16.0 Zypper 1.14.93 `zypper clean`.
+Hinzu kommt die einzeln freigegebene Scratch-Datei auf Debian 12.
+Hinzu kommt die Wiederherstellung eines fest vorgegebenen HTTP-Testdienstes auf Debian 12.
+Die gezielte Aktivierung desselben inaktiven Testdienstes ist separat implementiert.
+Hinzu kommt die Wiederöffnung eines synthetischen Testlogs auf Debian 12.
+Alle sieben sind nicht abgenommene Laborkandidaten.
+Nur ein ausdrücklich autorisierter Wegwerf-Host und ein separat bestätigter
+Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
+[APT-Cache-Wartung](docs/APT-CACHE-MAINTENANCE.md) und
+[DNF-Cache-Wartung](docs/DNF-CACHE-MAINTENANCE.md) sowie
+[Zypper-Cache-Wartung](docs/ZYPPER-CACHE-MAINTENANCE.md) und
+[Scratch-Wartung](docs/SCRATCH-MAINTENANCE.md) sowie
+[Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
+[Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md) und
+[Log-Wiederöffnung](docs/DELETED-OPEN-LOG.md). Keine geplanten Wartungsplatzhalter verbleiben.
+`playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
 
-Geplante Aufgaben: APT-, DNF- und Zypper-Downloadcache, dedizierter
-SASD-Scratch-Bereich, gelöschte offene Logdateien, ausgefallene und inaktive
-systemd-Dienste. Keine automatische Löschung, kein Dienststart, keine
+Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
 hat keine Altersbereinigung; es ist keine Installationsanweisung.
 
@@ -44,7 +54,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 24 Diagnose-Playbooks sind Erstimplementierungen; die sieben Wartungskandidaten sind geplante Platzhalter. die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 28 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -86,7 +96,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 24 diagnostic playbooks and seven planned maintenance entries remain in place; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -120,3 +130,59 @@ Version 0.29.0 adds explicit diagnostic-only `playbookctl run` for the 24 review
 ## Version 0.30.0 — Diagnostic safety and Phase A preparation
 
 The diagnostic runner supports an optional exact Ed25519 SSH host public-key pin (`--host-key`), obtained independently at the target console. Ordinary strict known-host checking remains the default. The bounded read-only relationship analysis core is available to future service diagnostics, but has no native collector or CLI yet. All seven planned maintenance entries deny application; the remaining Phase A–D playbooks are the development priority. See [playbook development](docs/PLAYBOOK-DEVELOPMENT.md) and [diagnostic safety](docs/DIAGNOSTIC-SAFETY.md). No native target acceptance is claimed.
+
+## Version 0.31.0 — Phase A diagnostic playbooks
+
+Two independently callable read-only playbooks extend H16/H17: `diagnose/packages/reboot-hints` (running kernel and visible reboot-marker names/types) and `diagnose/hardware/raid-status` (Linux MD status and selected block topology). Both use the existing runner, not new administration commands. No reboot, update, disk repair or other mutation. See [playbook development](docs/PLAYBOOK-DEVELOPMENT.md) for limitations.
+
+## Version 0.31.1 — Phase A consolidation
+
+H16 reboot hints now include OS identity and visible kernel-module directory names; H17 RAID topology adds transport and rotation hints for manual device selection. Existing `pkgctl`, `diskctl health/nvme` and `raidctl` remain independent. See [Phase A package and storage diagnostics](docs/PHASE-A-PACKAGE-STORAGE.md). No new CLI, automatic disk scan, package update, reboot or repair; all seven maintenance entries remain planned.
+
+## Version 0.31.2 — Phase A capacity and rotation
+
+The temporary-directory diagnosis now includes inode capacity. New individually callable `diagnose/logging/rotation-status` and `diagnose/system/process-limits` playbooks observe fixed systemd properties and Linux system-wide resource ceilings. See [Phase A capacity and rotation](docs/PHASE-A-CAPACITY-ROTATION.md). No rotation, deletion, process signals, limits changes or automatic remediation.
+
+## Version 0.31.3 — Service evidence and independent verification
+
+`diagnose/services/failed-units` now observes pending systemd jobs as optional evidence. Existing `svcctl status` reports selected dependency and ordering properties plus condition/assertion results for an explicitly selected service. Existing `verifyctl` remains independent; tests distinguish loaded/active from HTTP mismatch and unavailable evidence. See [Phase A service evidence](docs/PHASE-A-SERVICE-VERIFICATION.md). No new CLI, service action or dependency engine.
+
+## Version 0.31.4 — First bounded maintenance candidate
+
+The existing APT cache playbook implements obsolete archive cleanup via native `apt-get autoclean` for an explicitly authorized disposable Debian 12 VM. The diagnostic runner remains unchanged and cannot apply maintenance. Check mode observes only; explicit mount and capacity goal, path checks, native locking and independent before/after measurements are required. No package removal, update or generic privileged helper. See [APT cache maintenance](docs/APT-CACHE-MAINTENANCE.md); actual lab acceptance is open.
+
+## Version 0.31.5 — DNF cache lab candidate
+
+H05 adds a separate Rocky Linux 9 / DNF 4.14 native package-cache cleanup candidate. All cached RPMs in scope may be removed, not only obsolete ones. See [DNF cache maintenance](docs/DNF-CACHE-MAINTENANCE.md). No playbookctl apply or production release.
+
+## Version 0.31.6 — Zypper cache lab candidate
+
+H05 adds native package-only `zypper clean` on a disposable Leap 16.0 VM with Zypper 1.14.93. Separate locally downloaded RPMs and cache retention markers block the candidate. See [Zypper cache maintenance](docs/ZYPPER-CACHE-MAINTENANCE.md). No playbookctl apply or production release.
+
+## Version 0.31.7 — Single released scratch file
+
+H06 adds a manual disposable Debian 12 lab candidate for exactly one explicitly released root-owned scratch file. No age-based cleanup, recursive removal, arbitrary path or producer stopping. See [Scratch maintenance](docs/SCRATCH-MAINTENANCE.md). No playbookctl apply or production release.
+
+## Version 0.31.8 — Failed service recovery lab candidate
+
+H14 adds a fixed, reviewed Debian 12 HTTP fixture service, one native start only for its failed exit-code state, and independent loopback HTTP response/state verification. No arbitrary service selection, restart, reset-failed, dependency repair, enablement or deployment. See [Failed service recovery](docs/FAILED-SERVICE-RECOVERY.md). No playbookctl apply or production release.
+
+## Version 0.31.9 — Inactive service activation lab candidate
+
+H14 separates clean inactive/dead from failed state. The same pinned HTTP fixture can be started once only with separate activation approval, explicit desired running state and no administrative hold. No enablement or restart. See [Inactive service activation](docs/INACTIVE-SERVICE-ACTIVATION.md). No playbookctl apply or production release.
+
+## Version 0.31.10 — Deleted-open synthetic log reopen
+
+H15 implements a fixed disposable Debian 12 fixture reload, exact deleted descriptor and replacement inode checks, stable service identity and continued writes. No deletion, truncation, restart, arbitrary signals or production log handling. See [Deleted-open log](docs/DELETED-OPEN-LOG.md). All seven maintenance candidates exist, none accepted or executable through playbookctl. Consolidate before Phase B.
+
+## Version 0.31.11 — Phase A maintenance evidence consolidation
+
+Seven candidates reviewed for action/skip consistency, pre/post evidence and mount identity where applicable. Package-cache apply now requires the reviewed mount_identity from check mode. No new operations, dependencies or production authorization. See [Consolidation](docs/PHASE-A-CONSOLIDATION.md).
+
+## Version 0.31.12 — Phase A coverage and lab preparation
+
+The existing lab_smoke.py gains an explicit optional --playbook-source-root to exercise two fixed reviewed diagnostic playbooks on the same disposable lab host after the ad-hoc baseline. No maintenance execution. See [Phase A coverage and acceptance matrix](docs/PHASE-A-ACCEPTANCE-MATRIX.md). CI is not actual lab acceptance; all seven maintenance candidates remain unaccepted.
+
+## Version 0.31.13 — Phase A development integration candidate
+
+The lab smoke harness checks the fixed installed executables' versions before any preview or live probe. It rejects ambiguous numeric result fields and duplicate JSON keys. No production authorization or new operation. See [Phase A integration review](docs/PHASE-A-INTEGRATION-REVIEW.md).

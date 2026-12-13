@@ -6,7 +6,7 @@ Update only after reviewing the entire playbook and its result contract.
 REVIEWED = {
     "diagnose/filesystem/disk-usage": "f06c1caaaea9fc3568e8fe8441761ba8707db52ba3e7c1b0aa5bc69c017cd943",
     "diagnose/filesystem/root-breakdown": "6767fe2ce56ddf5dcbb527431135850b317d40b33648aa0e565fd910904d1ccb",
-    "diagnose/filesystem/tmp-usage": "f22b9412ddde2578fce10607f264b63f60e844eb246423256128f4338b0913df",
+    "diagnose/filesystem/tmp-usage": "c0509dd2ef69f6f6bfc8ff33fb67575870cf109a676937a6814bfdc54a06facc",
     "diagnose/filesystem/deleted-open-files": "294343e3767177ae0a05b2a44b1ffd1e493c912fec48e07c5d11444d7269cfca",
     "diagnose/filesystem/block-devices": "c8587e537ad103cff1394a4ba9a182cbfb02b3019c31dd4c6a0df5eb2a1020c0",
     "diagnose/cpu/load": "d920f3dafd3d2a6b9cf1061abcf300093de536b698268b754f29a602216887f6",
@@ -15,7 +15,7 @@ REVIEWED = {
     "diagnose/memory/usage": "cd65fb77096ed391ea41f7ac63c219cc2996aebb43f2ea409003fd72aac164ce",
     "diagnose/memory/processes": "e641275aa9a79bb05a483336806b513aeb09a85191678d4ac00fbaa1ffb78ed8",
     "diagnose/memory/oom-events": "a758c7d33e032c68600fa6301639a9ecf87fd378711a2d1c2e4e65de25e9d1ea",
-    "diagnose/services/failed-units": "4fbcfee65b8b9ad99e78083d2ed45e9b0ab690066c0480b9b1392800870528a6",
+    "diagnose/services/failed-units": "927f35b574c17dd7d35590d54c6d50c1b125396713b5cf11c6bf92b6c76644a4",
     "diagnose/services/timers": "63b9170f8c80984a30e832efdcb3be8e23cbe8daba335e3765a4adc6e0db21e1",
     "diagnose/logging/journal-usage": "6c578ce149b3a034e7ff6873c5b7499628576e6bab85e431841e93b0825614a5",
     "diagnose/network/interfaces": "7366e841684576c5c4b965b664cedc1c9a3f7594b2717937cb0a2a89f9318565",
@@ -28,6 +28,10 @@ REVIEWED = {
     "diagnose/hardware/kernel-errors": "f535bab93760164cc104d6946d1c1367b133c72927520507eb8e79d08dfbe092",
     "diagnose/system/uptime": "a87776b8edafd8e768d9a4e8379e7f0ecac60e219eebeff7ad516922b22ac62d",
     "diagnose/system/pressure": "13798d1ea70d47c225cfe5ab9dfdbd2b3006d1e46fb52e3d8df4d2dec1b949d3",
+    "diagnose/packages/reboot-hints": "042a53ae7268cee86c2915fbf605f2a11fe25892d6e971d2e9fc16050e53d7ee",
+    "diagnose/hardware/raid-status": "dde1827f4306b7c00f1c966701d4806a5fb2580b7cb92d1138cbc3d5fe2ebc54",
+    "diagnose/logging/rotation-status": "df2cd8843fbb86cfbbfce8df672e039f429fa476a7569e613ce502794a029650",
+    "diagnose/system/process-limits": "7cf7de71a7b36293b2b8b2422e4ef2863dacb1e55a7bc37ba9ba6bb68a777d7e",
 }
 TASKS = (
     "Require exactly one inventory target",

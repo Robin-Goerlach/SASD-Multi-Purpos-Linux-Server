@@ -19,7 +19,7 @@ Debian, sshd.service on many other distributions). No alias guesses.
 | Command | Backend / scope |
 | --- | --- |
 | list | systemctl list-units --type=service --all: loaded service units |
-| status | systemctl show: state, unit file state, main PID, last execution result |
+| status | systemctl show: state, unit file state, main PID, last execution result, selected relationships and condition/assertion results |
 | failed | systemctl list-units --state=failed: all failed unit types |
 | enabled | systemctl list-unit-files --type=service --state=enabled,enabled-runtime |
 | timers | systemctl list-timers --all |
@@ -49,7 +49,7 @@ converted into a successful diagnosis. Verify returns 7 with
 verification_failed if a completed query observes other than loaded+active.
 An inactive oneshot can be normal; use verify only for units expected to remain
 active. Application-specific functional checks (HTTP/DNS/database etc.) are
-separate future tools. NRestarts unavailable returns 7, not a fictitious zero.
+separate existing verifyctl operations; see VERIFYCTL.md. NRestarts unavailable returns 7, not a fictitious zero.
 
 Existing failed-units and timers playbooks are retained. The primitive
 commands can be reused in later consolidation. start/stop/restart/reload
@@ -68,3 +68,12 @@ References:
 - https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html
 - https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html
 
+
+## 0.31.3 exact service relationship evidence
+
+`status` adds Requires, Wants, Requisite, BindsTo, After, Before, PartOf,
+Conflicts, ConditionResult and AssertResult to the fixed property list.
+These are raw manager properties, not a causal graph. Empty and absent
+fields differ; no traversal or action is performed. Output remains subject
+to the existing shared limits and may contain private unit names. See
+[Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md).

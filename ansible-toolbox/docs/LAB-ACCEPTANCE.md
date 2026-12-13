@@ -1,4 +1,4 @@
-# Ad-hoc laboratory acceptance plan — 0.27.0
+# Laboratory acceptance plan — 0.31.13
 
 Status: prepared, not executed against actual hosts. All environments
 below need independent evidence. CI local connection tests do not establish
@@ -102,3 +102,76 @@ reviewed, no known critical unresolved defects, release reviewer approves.
 No automatic merge or production rollout. If lab access is unavailable,
 mark implementation candidate and continue playbook design/development on
 the branch, but do not claim lab acceptance or enable production mutation.
+
+## E. H05 native maintenance candidate (0.31.4)
+
+See [APT cache maintenance](APT-CACHE-MAINTENANCE.md) for the separate
+explicit disposable Debian 12 VM procedure and negative cases. Do not run
+it as part of the read-only lab smoke script. Native cleanup is not yet
+accepted on a real VM; no production mutation or playbookctl apply.
+
+## F. H05 DNF native maintenance candidate (0.31.5)
+
+See [DNF cache maintenance](DNF-CACHE-MAINTENANCE.md) for a separate disposable Rocky 9/DNF 4.14 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.
+
+## G. H05 Zypper native maintenance candidate (0.31.6)
+
+See [Zypper cache maintenance](ZYPPER-CACHE-MAINTENANCE.md) for a separate disposable Leap 16.0 experiment. Not part of baseline smoke testing; no production mutation or acceptance yet.
+
+## H. H06 single released scratch file (0.31.7)
+
+See [Scratch maintenance](SCRATCH-MAINTENANCE.md). Separate disposable Bookworm experiment, no production or baseline smoke mutation. No automatic producer integration or actual acceptance yet.
+
+## I. H14 fixed failed service (0.31.8)
+
+See [Failed service recovery](FAILED-SERVICE-RECOVERY.md). Separate disposable Bookworm fixture experiment; no production or baseline smoke mutation. Actual systemd start/SSH acceptance open.
+
+## J. H14 inactive service activation (0.31.9)
+
+See [Inactive service activation](INACTIVE-SERVICE-ACTIVATION.md). Separate disposable Bookworm fixture experiment; no production or baseline smoke mutation. Actual systemd start/SSH acceptance open. Synthetic state-gate tests do not establish native service recovery.
+
+## K. H15 synthetic deleted-open log (0.31.10)
+
+See [Deleted-open log](DELETED-OPEN-LOG.md). Separate disposable Bookworm fixture experiment. Local Python process test is not a systemd reload or actual SSH acceptance. No production or baseline smoke mutation.
+
+## L. Phase A maintenance consolidation (0.31.11)
+
+[Consolidation](PHASE-A-CONSOLIDATION.md) adds mandatory mount-identity
+review for cache apply and negative action/skip consistency cases.
+The assertion-only CI matrix is not a native mutation/SSH acceptance.
+
+## M. Optional native diagnostic runner smoke (0.31.12)
+
+On the same explicitly confirmed disposable Bookworm VM, with matching
+installed toolbox and independently verified SSH identity, add the absolute
+reviewed checkout path to the existing smoke command:
+
+    python3 tests/lab_smoke.py --inventory /absolute/private/hosts.yml --host lab01 --confirm-disposable-lab --playbook-source-root /absolute/reviewed/ansible-toolbox
+
+Without the new option the existing nine preview and nine live ad-hoc
+steps are unchanged. With it, preflight also requires sasd_targets and
+reviewed catalog bytes for two fixed diagnostic playbooks; after all
+baseline steps pass, run disk-usage and process-limits sequentially
+using playbookctl with strict normal known-host checking. No arbitrary
+IDs, maintenance, become, new SSH trust or automatic retries. Check the
+installed version, source/catalog digests, exact host/ID, complete
+diagnosis, zero changes and explicit absence of a health verdict.
+Each report is saved privately with mode 0600; no raw output printed.
+Any failure or partial observation stops; do not infer host health.
+Use matching trusted checkout, stable inventory/SSH configuration and
+console-confirmed host. This smoke cannot validate all 28 playbooks,
+negative SSH cases or target-side resource/privacy limits. Local tests
+mock command dispatch; actual SSH and resource tests are still required.
+
+See [Phase A coverage and laboratory sequence](PHASE-A-ACCEPTANCE-MATRIX.md)
+for incident-specific acceptance cases and merge prerequisites.
+
+## N. Final smoke preflight (0.31.13)
+
+Before any preview/live invocation, the harness checks the installed version
+of each of its five fixed ad-hoc executables using local --version, plus
+playbookctl if requested. A failed/mismatched version stops the run before
+remote contact; the baseline JSON contract remains unchanged. This check
+is not an executable signature or protection against concurrent replacement.
+Use a trusted stable installation. Duplicate JSON keys and boolean numeric
+result fields fail rather than being accepted as successful evidence.

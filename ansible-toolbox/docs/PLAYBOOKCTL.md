@@ -1,4 +1,4 @@
-# playbookctl 0.30.0 — catalog, validation, syntax and diagnostic runner
+# playbookctl 0.31.13 — catalog, validation, syntax and diagnostic runner
 
 Diagnostic stage of the registered playbook interface. Uses the existing
 catalog.json in a reviewed ansible-toolbox checkout as the sole source
@@ -36,7 +36,7 @@ privileged local adversary. Hashes identify observed bytes only, not
 signature, authorization, semantic safety or an assertion of a specific
 Git commit. The whole catalog is checked before selection. Unregistered
 files are never selected; CI separately checks catalog completeness.
-Diagnostic status is implemented-unverified; maintenance may be planned or implemented-unverified but is never executable through this runner. The seven current maintenance entries are planned placeholders, with no actual diagnostic or mutation task. The may_change_managed_state field denotes the maintenance category, not permission or actual effects.
+Diagnostic status is implemented-unverified; maintenance may be planned or implemented-unverified but is never executable through this runner. All seven maintenance entries are implemented-unverified lab candidates: APT, DNF, Zypper, scratch, failed-service, inactive-service and synthetic log reopen. None can run through playbookctl. See the respective maintenance documentation, including FAILED-SERVICE-RECOVERY.md, INACTIVE-SERVICE-ACTIVATION.md and DELETED-OPEN-LOG.md. The may_change_managed_state field denotes the maintenance category, not permission or actual effects.
 Registration and validation alone do not enable execution. Diagnostic eligibility requires an exact SHA-256 match with the installed reviewed-code allowlist.
 
 syntax is an explicit local native ansible-playbook --syntax-check,
@@ -68,7 +68,7 @@ Use only a confirmed disposable lab target, with an explicit authorized
 non-root SSH account and independently verified host key. run requires
 --confirm-diagnostic, one exact active host in sasd_targets, matching
 installed SHA-256 allowlist and explicit source root. The flag is not an
-authorization boundary. All 24 diagnostic files are eligible in this
+authorization boundary. All 28 diagnostic files are eligible in this
 checkout; changed bytes must be reviewed and repinned in a later release.
 Maintenance remains disabled even with confirmation. No arbitrary
 extra-vars, tags, paths, local connection override or become. The private

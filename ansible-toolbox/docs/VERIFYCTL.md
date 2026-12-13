@@ -57,3 +57,12 @@ Local tests use disposable HTTP/TLS loopback servers and synthetic
 remote reports. No live production endpoint, actual SSH or end-to-end
 recovery acceptance. Existing certctl/dnsctl/dbctl/svcctl/diskctl
 remain the diagnostic sources.
+
+## 0.31.3 state versus protocol verification
+
+A successful service state check must not override a failing HTTP/TLS/DNS
+or other independently requested condition. The tests now combine a synthetic
+active service state with a real disposable loopback HTTP mismatch and cover
+inactive, failed and unavailable service observations. See
+[Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). No aggregation,
+retry or automatic recovery is introduced.

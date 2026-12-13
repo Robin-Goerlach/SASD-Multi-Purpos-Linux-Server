@@ -1,4 +1,4 @@
-# Development status — 0.30.0
+# Development status — 0.31.13
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 31 entries
-(24 implemented-unverified diagnosis, seven planned maintenance placeholders). No
+the local backup evidence helper excluded. Existing catalog: 35 entries
+(28 implemented-unverified diagnosis, seven implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service/log-reopen lab candidates). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -21,7 +21,7 @@ hitlist documents were supplied separately, not found in this branch.
 | G01–G10 | inventory core, doctor, profiles, CRUD, groups, recovery/export exist | exact mapping, complete dry-run semantics, target resolution CLI, scope/metadata and security review |
 | G11–G18 | local reachability, SSH/Ansible probes, facts, shared executor, CI/install tests exist | independent host-key onboarding, capabilities/offboarding, catalog metadata detail, output limits, dry-run, real SSH lab |
 | G19–G29 | broad read-only probes exist | gaps in individual metrics, provider/version handling, actual tmp sizes, distribution tests |
-| G30–G32 | seven planned maintenance placeholders exist | approved units, DNF/Zypper cleanup, safety/verification, scratch acceptance |
+| G30–G32 | three native package-cache, one scratch, two service and one synthetic log-reopen lab candidate | approved units, provider acceptance, safety/verification, scratch acceptance |
 | G33–G36 | partial service/TLS checks and documentation | functional checks, bounded reports/compare, catalog-only playbook runner, release/acceptance |
 
 No package is formally accepted solely because CI passes. Remaining
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-31 catalog entries are not a 31/74 completion ratio: one package may
+35 catalog entries are not a 35/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -85,8 +85,22 @@ remain substantial.
 | 0.27 | local previews, common envelope schema, user guide and lab smoke/acceptance preparation (implemented; CI passed) |
 | 0.28 | registered playbook discovery, local target validation and native syntax; Phase A mapping (implemented; CI passed) |
 | 0.29 | 24 hash-pinned diagnostic playbooks, isolated native runner and recap validation (implemented; CI pending) |
-| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (CI pending) |
-| next | review H16/H17 gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.30 | optional exact SSH pin for reviewed diagnostic runs, bounded pure service graph analysis, seven fail-closed planned maintenance placeholders; no native apply (six CI workflows passed) |
+| 0.31 | H16 reboot hints and H17 Linux MD RAID status: two new registered hash-pinned diagnostic playbooks (three push CI workflows passed); no mutation or new CLI |
+| 0.31.1 | H16 OS and kernel-module directory context, H17 block transport/rotation hints, explicit reuse of SMART/NVMe and package primitives; three push CI workflows passed; lab pending |
+| 0.31.2 | H04 temporary-path inode evidence; H07 logrotate timer/service state and H11 system-wide file-handle/thread/PID limits; two new read-only playbooks; three push CI workflows passed; lab pending |
+| 0.31.3 | H12 pending systemd jobs and exact service relationship/condition evidence; H13 independent service/protocol verification tests and guidance; three push CI workflows passed; lab pending |
+| 0.31.4 | H05 Debian 12 native autoclean lab candidate, explicit mount/threshold and pre/post evidence; no runner apply; three push CI workflows passed; lab pending |
+| 0.31.5 | H05 Rocky 9 DNF package-only cleanup lab candidate; capacity evidence; three push CI workflows passed; lab pending |
+| 0.31.6 | H05 Leap 16.0 Zypper package-only cleanup lab candidate; separate RPM and retention guard; three push CI workflows passed; lab pending |
+| 0.31.7 | H06 single explicitly released scratch file, identity/mount and capacity checks; three push CI workflows passed; lab pending |
+| 0.31.8 | H14 fixed failed HTTP fixture, one start and independent function/state checks; three push CI workflows passed; lab pending |
+| 0.31.9 | H14 separate inactive fixture activation, explicit desired state and no administrative hold; three push CI workflows passed; lab pending |
+| 0.31.10 | H15 fixed synthetic log reload and independent descriptor/write checks; all seven candidates implemented-unverified; three push CI workflows passed; lab pending |
+| 0.31.11 | Maintenance evidence consolidation: reviewed mount identities, action/skip consistency and synthetic assertion regression matrix; three push CI workflows passed; lab pending |
+| 0.31.12 | Phase A coverage reconciliation and optional native diagnostic smoke; no maintenance execution; three push CI workflows passed; lab pending |
+| 0.31.13 | Final candidate scope review, installed-version preflight and stricter smoke evidence; CI and lab pending |
+| next | development PR review, remaining resource/privacy work and disposable Bookworm acceptance; then Phase B; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

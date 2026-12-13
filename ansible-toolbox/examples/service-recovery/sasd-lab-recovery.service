@@ -1,0 +1,13 @@
+[Unit]
+Description=SASD disposable recovery fixture
+
+[Service]
+Type=exec
+DynamicUser=yes
+User=sasd-lab-recovery
+ExecStart=/usr/bin/python3 -I -m http.server 18765 --bind 127.0.0.1 --directory /var/lib/sasd-lab-recovery
+Restart=no
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

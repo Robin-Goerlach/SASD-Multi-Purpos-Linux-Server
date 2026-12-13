@@ -40,16 +40,16 @@ class PlaybookTests(unittest.TestCase):
 
     def test_existing_catalog(self):
         catalog,blobs=playbook_catalog.load(ROOT)
-        self.assertEqual(len(blobs),31)
+        self.assertEqual(len(blobs),35)
         rows=catalog["playbooks"]
-        self.assertEqual(sum(row["kind"]=="diagnose" for row in rows),24)
+        self.assertEqual(sum(row["kind"]=="diagnose" for row in rows),28)
         self.assertEqual(sum(row["kind"]=="maintain" for row in rows),7)
         for row in rows:
             self.assertEqual(row["sha256"],playbook_catalog.digest(blobs[row["id"]]))
-            self.assertEqual(row["status"],"implemented-unverified" if row["kind"]=="diagnose" else "planned")
+            self.assertEqual(row["status"],"implemented-unverified" if row["kind"]=="diagnose" or row["id"] in {MAINTAIN, "maintain/filesystem/dnf-cache-cleanup", "maintain/filesystem/zypper-cache-cleanup", "maintain/filesystem/tmp-scratch-cleanup", "maintain/services/failed-service-recovery", "maintain/services/inactive-service-activation", "maintain/logging/deleted-open-log"} else "planned")
             self.assertEqual(row["execution_enabled"],row["kind"]=="diagnose")
-        self.assertEqual(self.call("capabilities")["data"]["registered"],31)
-        self.assertEqual(self.call("capabilities")["data"]["diagnostic_runnable"],24)
+        self.assertEqual(self.call("capabilities")["data"]["registered"],35)
+        self.assertEqual(self.call("capabilities")["data"]["diagnostic_runnable"],28)
         self.assertEqual(self.call("capabilities")["data"]["maintenance_runnable"],0)
         self.assertEqual(len(self.call("list","--kind","maintain")["data"]["playbooks"]),7)
         self.assertEqual(self.call("show",MAINTAIN)["data"]["opt_in"],"sasd_allow_apt_cache_cleanup")
@@ -61,7 +61,7 @@ class PlaybookTests(unittest.TestCase):
     def test_planned_maintenance_has_no_execution_tasks(self):
         catalog,blobs=playbook_catalog.load(ROOT)
         for row in catalog["playbooks"]:
-            if row["kind"] != "maintain":
+            if row["kind"] != "maintain" or row["status"] != "planned":
                 continue
             play=inventory.load_yaml(blobs[row["id"]])[0]
             self.assertEqual(set(play),{"name","hosts","gather_facts","any_errors_fatal","tasks"})

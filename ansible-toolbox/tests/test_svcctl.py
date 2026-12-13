@@ -70,6 +70,28 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(result["exit_code"], 7)
         self.assertNotIn("active", result["data"])
 
+    def test_status_preserves_distinct_relationships_and_conditions(self):
+        module, args = remote.operation_spec("service.status", unit="example.service")
+        requested = next(arg for arg in args["argv"] if arg.startswith("--property="))
+        fields = {"Requires": "database.service", "Wants": "cache.service",
+                  "Requisite": "", "BindsTo": "device.mount",
+                  "After": "network.target database.service", "Before": "",
+                  "PartOf": "example.target", "Conflicts": "other.service",
+                  "ConditionResult": "no", "AssertResult": "yes"}
+        self.assertTrue(set(fields).issubset(set(requested.split("=", 1)[1].split(","))))
+        result = outcome(state("failed", "loaded", "failed") + "\n" +
+                         "\n".join(f"{key}={value}" for key, value in fields.items()))
+        svcctl.transform("status", result)
+        self.assertEqual(result["exit_code"], 0)
+        self.assertTrue(result["data"]["failed"])
+        for key, value in fields.items():
+            self.assertEqual(result["data"]["properties"][key], value)
+        # Missing fields on an older manager stay absent, not false or empty.
+        result = outcome(state())
+        svcctl.transform("status", result)
+        self.assertNotIn("Requires", result["data"]["properties"])
+        self.assertNotIn("ConditionResult", result["data"]["properties"])
+
     def test_verify_state_only(self):
         for active, loaded, passed in [
             ("active", "loaded", True), ("inactive", "loaded", False),

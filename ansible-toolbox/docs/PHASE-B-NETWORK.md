@@ -151,3 +151,95 @@ dependency.
 Next: DNS incident analysis, separating configured resolver, NSS and
 independently verified DNS response. No change to inf01, Phase A
 maintenance approval or archive.
+
+## 0.32.2 — local resolver configuration is not a DNS response
+
+0.32.1 passed all three push workflows. The existing dns-local playbook
+now observes the following in a fixed order (20-second command deadlines):
+
+    stat -c '%N' -- /etc/resolv.conf
+    cat /etc/resolv.conf
+    grep -E '^[[:blank:]]*hosts[[:blank:]]*:' /etc/nsswitch.conf
+    resolvectl status
+
+The stat query describes the path itself, including an immediate symlink
+target, not all symlink hops or the configuration owner. The cat query
+reads the resolved file. Both are required observations. The NSS query
+prints only matching hosts policy lines (optional: no match can mean
+implicit libc defaults). It is not a full parser or proof of the effective
+NSS policy. The optional resolvectl status reports systemd-resolved
+runtime settings, including per-link resolver information when supported.
+Missing resolvectl, inactive systemd-resolved, absent hosts line, errors
+or warnings produce incomplete/partial evidence according to the existing
+runner; do not conclude DNS is broken merely because a provider is absent.
+No new provider dependency, no privileges or repair commands.
+
+The previous implicit getent hosts localhost probe is removed: localhost
+can resolve without a functioning DNS server and some NSS configurations
+may generate traffic even for it. No explicit name lookup is performed by
+the playbook. It does not read the whole hosts file, flush caches, renew
+leases, write resolv.conf or automatically contact a public DNS server.
+Existing SSH connection/normal background service activity is separate
+from the probe operations. Local path/configuration observations are
+sequential, not an atomic snapshot. Trusted ordinary local configuration
+files are assumed; the existing target-side output/resource and special
+file/path concerns remain open. No automatic symlink/path repair.
+
+The first three native commands completed with rc 0 in the local
+development container. resolvectl is not installed there; no runtime
+resolved observation or real DNS query was performed. No Ansible or
+SSH target execution. Bookworm-first acceptance remains open.
+
+### Separately callable diagnosis and verification
+
+Examples below are placeholders, not actual SASD endpoints. Run only on
+a confirmed disposable target with independently verified SSH identity.
+Replace the name, server and expected address with explicitly authorized
+values. Use matching trusted source/installed runner.
+
+    playbookctl run diagnose/network/dns-local lab01 -g --source-root . --confirm-diagnostic --format json
+    dnsctl lookup -g lab01 --name lab.example
+    dnsctl records -g lab01 --name lab.example --server 192.0.2.53 --type A
+    verifyctl dns -g lab01 --server 192.0.2.53 --name lab.example --type A --expect-address 192.0.2.10
+
+These are independent calls. A successful lookup may come from hosts
+or cache rather than DNS. A direct server response is not a proof of
+resolver trust or upstream connectivity. NXDOMAIN/SERVFAIL/REFUSED are
+distinct DNS observations; a timeout is not NXDOMAIN. A valid response
+with the wrong expected address is a verification mismatch. Require
+verifyctl exit 0 AND explicit data.verification_passed=true for the
+specified direct DNS condition. No CNAME traversal in that verification.
+The existing Pi-hole status check is service state only, not a DNS test.
+Never infer a unique cause just from differing results. Active NSS and
+DNS queries can generate ordinary logs/cache effects; use approved
+names and servers only. No automatic fallback or retries added.
+
+A loopback stub such as 127.0.0.53 is not by itself a misconfiguration.
+On systemd-resolved, upstream servers and routing domains can differ by
+interface. That matters for the proposed redundant SASD infrastructure.
+Use the runtime observation where available, not only resolv.conf.
+See root docs/PIHOLE.md for the separate AP/Pi-hole design; none of those
+example addresses is an automatic test destination.
+
+References:
+https://manpages.debian.org/bookworm/systemd-resolved/systemd-resolved.8.en.html
+https://manpages.debian.org/bookworm/systemd-resolved/resolvectl.1.en.html
+https://manpages.debian.org/bookworm/libnss-resolve/nss-resolve.8.en.html
+
+### Proposed acceptance (not executed)
+
+| Scenario | Expected evidence |
+| --- | --- |
+| Regular resolv.conf and no systemd-resolved | File/path observed; optional provider unavailable, not DNS failure |
+| Stub symlink with per-link DNS | Path target and runtime link settings visible; compare independently |
+| NSS files before DNS or NSS action rule | Matching hosts policy visible; no automatic effective-order inference |
+| Absent hosts line or unavailable NSS file | Partial evidence, no implicit defaults inferred |
+| Broken resolver symlink or unreadable file | Required query failure |
+| Approved direct answer differs from expected address | Independent verifyctl mismatch |
+| Approved NXDOMAIN vs SERVFAIL vs timeout | Distinct diagnostic outcomes, no automatic repair |
+| Missing tool, warnings, excessive output, wrong target | Existing runner gates and incomplete/failed status |
+
+The reviewed hash and output labels change intentionally: old
+getent hosts localhost is no longer reported. No catalog-count or
+CLI change. Keep resolver/search domains and IP evidence outside Git.
+Next: DHCP provider-specific diagnosis, without active solicit/renew.

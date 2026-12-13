@@ -75,5 +75,38 @@ class PhaseBPlaybookTests(unittest.TestCase):
         self.assertEqual(playbook_runner.approved(identity, blob),
                          [(row["label"], True) for row in expected])
 
+    def test_exact_local_dns_configuration_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        identity = "diagnose/network/dns-local"
+        blob = blobs[identity]
+        play = inventory.load_yaml(blob)[0]
+        self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])
+        self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+        self.assertEqual(play["hosts"], "sasd_targets")
+        self.assertIs(play["gather_facts"], False)
+        tasks = play["tasks"]
+        self.assertEqual(tuple(task["name"] for task in tasks), TASKS)
+        self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                         ["ansible_play_hosts_all | length == 1"])
+        specs = [
+            ("resolv.conf path", ["stat", "-c", "%N", "--", "/etc/resolv.conf"], True),
+            ("cat /etc/resolv.conf", ["cat", "/etc/resolv.conf"], True),
+            ("NSS hosts policy", ["grep", "-E", "^[[:blank:]]*hosts[[:blank:]]*:",
+                                  "/etc/nsswitch.conf"], False),
+            ("resolvectl status", ["resolvectl", "status"], False),
+        ]
+        expected = [{"label": label, "required": required,
+                     "argv": ["/usr/bin/timeout", "--kill-after=2s", "20s"] + argv}
+                    for label, argv, required in specs]
+        probe = tasks[1]
+        self.assertEqual(probe["loop"], expected)
+        self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+        self.assertIs(probe["changed_when"], False)
+        self.assertIs(probe["failed_when"], False)
+        self.assertIs(probe["check_mode"], False)
+        self.assertNotIn("become", probe)
+        self.assertEqual(playbook_runner.approved(identity, blob),
+                         [(row["label"], row["required"]) for row in expected])
+
 if __name__ == "__main__":
     unittest.main()

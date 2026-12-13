@@ -123,7 +123,7 @@
     {
       "id": "diagnose/network/dns-local",
       "path": "playbooks/diagnose/network/dns-local.yml",
-      "description": "Lokale Resolver-Konfiguration",
+      "description": "Lokale Resolver-Konfiguration, NSS und Laufzeitstatus",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },

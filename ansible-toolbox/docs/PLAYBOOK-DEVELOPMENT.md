@@ -1,4 +1,4 @@
-# Playbook development — 0.32.1
+# Playbook development — 0.32.2
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -27,7 +27,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.13 | Phase A integration candidate | scope comparison, version preflight before smoke, explicit review checklist |
 | 0.32.0 | Phase B route/policy diagnosis | extend existing routes playbook; no network changes, keep Phase A acceptance open |
 | 0.32.1 | Phase B link and neighbor evidence | extend existing interfaces playbook; passive cache only; no link changes or reachability inference |
-| next | Phase B DNS/DHCP/time/Pi gap review | reuse existing diagnostics and verified scope; no invented H18–H27 titles |
+| 0.32.2 | Phase B local DNS configuration and NSS evidence | extend existing dns-local; explicit active queries remain in dnsctl and verifyctl |
+| next | Phase B DHCP/time/Pi gap review | reuse existing diagnostics and verified scope; no invented H18–H27 titles |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

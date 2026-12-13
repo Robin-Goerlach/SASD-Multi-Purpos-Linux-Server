@@ -194,3 +194,7 @@ Phase A development baseline 0.31.13 was merged through PR #2, not operationally
 ## Version 0.32.1 — Phase B interface diagnosis
 
 The existing interfaces playbook adds detailed link/statistics and passive ARP/IPv6 neighbor-cache evidence, including all neighbor states. No discovery, flush, link changes or health inference. Existing CLI and catalog size are unchanged. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.2 — Phase B local DNS diagnosis
+
+Extend dns-local with resolver path/link evidence, the NSS hosts policy and optional systemd-resolved runtime status. Remove the implicit localhost lookup; approved active queries remain explicit dnsctl/verifyctl operations. No resolver changes or cache flush. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).

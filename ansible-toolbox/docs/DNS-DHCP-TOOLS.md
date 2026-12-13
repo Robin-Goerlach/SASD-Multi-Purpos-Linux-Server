@@ -59,3 +59,11 @@ DNS/DHCP/Pi-hole integration, actual read permissions and distribution
 acceptance remain open.
 References: https://bind9.readthedocs.io/en/stable/manpages.html and
 ../../docs/PIHOLE.md.
+
+## 0.32.2 DNS incident sequence
+
+Use the existing dns-local playbook for local configuration and resolver
+runtime evidence, then dnsctl lookup for one approved NSS name, dnsctl
+records for one explicit server, and verifyctl dns for an expected exact
+address set. These are separate observations, not an automatic decision
+or repair chain. See PHASE-B-NETWORK.md for examples and limitations.

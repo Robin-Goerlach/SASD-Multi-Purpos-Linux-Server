@@ -1,4 +1,4 @@
-# Development status — 0.32.1
+# Development status — 0.32.2
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -101,7 +101,8 @@ remain substantial.
 | 0.31.12 | Phase A coverage reconciliation and optional native diagnostic smoke; no maintenance execution; three push CI workflows passed; lab pending |
 | 0.31.13 | Final candidate scope review, installed-version preflight and stricter smoke evidence; three push CI workflows passed; merged via PR #2 as development baseline; lab pending |
 | 0.32.0 | Phase B route and policy evidence, existing playbook extended; three push CI workflows passed; lab pending |
-| 0.32.1 | Phase B detailed link and neighbor cache observations; local native commands passed; CI and lab pending |
+| 0.32.1 | Phase B detailed link and neighbor cache observations; three push CI workflows passed; lab pending |
+| 0.32.2 | Phase B local DNS resolver and NSS observations; three local probes passed, resolvectl unavailable; CI and lab pending |
 | next | Phase B DNS/DHCP/time/Pi gaps; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 

@@ -190,3 +190,7 @@ The lab smoke harness checks the fixed installed executables' versions before an
 ## Version 0.32.0 — Phase B network diagnosis
 
 Phase A development baseline 0.31.13 was merged through PR #2, not operationally accepted. The existing routes diagnosis now collects all visible IPv4/IPv6 route tables and policy rules for both families. No route changes, new CLI or maintenance dispatch. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.1 — Phase B interface diagnosis
+
+The existing interfaces playbook adds detailed link/statistics and passive ARP/IPv6 neighbor-cache evidence, including all neighbor states. No discovery, flush, link changes or health inference. Existing CLI and catalog size are unchanged. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).

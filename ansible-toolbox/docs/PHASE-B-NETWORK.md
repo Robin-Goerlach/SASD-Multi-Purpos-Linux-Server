@@ -80,3 +80,74 @@ neighbor refresh, network configuration, firewall change or repair.
 Console-only network change rules on inf01 remain binding. Continue
 Phase A disposable Bookworm acceptance separately. No SCR dependency,
 general decision engine, production execution or automatic failover.
+
+## 0.32.1 — distinguish link, counters and cached neighbor state
+
+0.32.0 passed all three push CI workflows. Extend the existing
+diagnose/network/interfaces playbook instead of adding another CLI or
+duplicating an incident playbook. Four required fixed probes:
+
+    ip -brief link
+    ip -brief address
+    ip -details -statistics link show
+    ip neigh show nud all
+
+The first two output labels remain unchanged. The third replaces
+ip -s link with explicit detailed output; the fourth adds neighbor
+cache evidence (IPv4 ARP and IPv6 neighbor discovery, where supported).
+The nud all filter includes none/noarp entries omitted by the default
+show filter. No neighbor get, flush, active discovery, ARP solicitation,
+ping, link changes or repair. The commands themselves request only
+existing kernel data; normal network activity may continue independently.
+All four commands returned zero locally in the development container.
+This is not a native Ansible, SSH, multi-interface or physical-link
+acceptance test. Bookworm-first target acceptance remains open.
+
+Interpretation guidance (not automatic classification):
+- Administrative UP and LOWER_UP/carrier convey different facts.
+  NO-CARRIER can indicate a missing lower-layer link, but virtual,
+  stacked and wireless devices need context. UNKNOWN is not a fault
+  by itself. Details can show interface type, master and other link
+  attributes; not a complete topology or cable diagnosis.
+- RX/TX errors and drops are cumulative and may reset. One sample
+  cannot establish a current error rate, fault cause or packet loss.
+  For separate observations use the existing sasd-netctl statistics
+  and errors; compare only the same interface identity, accounting for
+  resets, replacement and the sampling interval. No automatic delta.
+- REACHABLE is cached reachability evidence with a lifetime, not a
+  service check. STALE is not failure; INCOMPLETE/FAILED are resolution
+  hints. NOARP/PERMANENT may be intentional. Missing entries or an
+  empty table do not prove disconnection. Cache evidence is not a
+  complete neighbor inventory. Use an independently authorized endpoint
+  check if actual reachability must be established.
+- Current network namespace only; no complete VLAN, bridge, bonding,
+  driver, wireless or redundant-path health verdict.
+
+Documentation:
+https://manpages.debian.org/bookworm/iproute2/ip.8.en.html
+https://manpages.debian.org/bookworm/iproute2/ip-link.8.en.html
+https://manpages.debian.org/bookworm/iproute2/ip-neighbour.8.en.html
+
+The changed playbook digest requires matching installed runner and source.
+Existing consumers must update the third label and expect the fourth.
+Each query retains its 20-second timeout; four probes can approach the
+90-second controller deadline. Target-side output and resource limits
+remain open; controller report limits still apply. Keep MAC/IP addresses,
+neighbor and topology evidence private. No added privilege or runtime
+dependency.
+
+### Proposed independent acceptance cases (not executed)
+
+| Observation | Expected interpretation / test |
+| --- | --- |
+| Administratively down vs. up without carrier | Compare flags and independent console evidence; no automatic enable |
+| Virtual/loopback interface with UNKNOWN state | No physical-link assumption |
+| Existing RX/TX errors or drops | Native counters visible; no automatic current loss verdict |
+| IPv4/IPv6 cached neighbors including stale/noarp | Compare against independent cache observation; no solicited traffic |
+| Empty cache or failed neighbor resolution | Report observation, not absence of peers |
+| Missing ip, failure, warning, timeout or excessive output | Existing diagnostic runner fails or marks incomplete |
+| Before/after configuration | No intentional state change or cache flush |
+
+Next: DNS incident analysis, separating configured resolver, NSS and
+independently verified DNS response. No change to inf01, Phase A
+maintenance approval or archive.

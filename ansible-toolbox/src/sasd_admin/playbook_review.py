@@ -18,7 +18,7 @@ REVIEWED = {
     "diagnose/services/failed-units": "927f35b574c17dd7d35590d54c6d50c1b125396713b5cf11c6bf92b6c76644a4",
     "diagnose/services/timers": "63b9170f8c80984a30e832efdcb3be8e23cbe8daba335e3765a4adc6e0db21e1",
     "diagnose/logging/journal-usage": "6c578ce149b3a034e7ff6873c5b7499628576e6bab85e431841e93b0825614a5",
-    "diagnose/network/interfaces": "7366e841684576c5c4b965b664cedc1c9a3f7594b2717937cb0a2a89f9318565",
+    "diagnose/network/interfaces": "9d2884adc2042584f07e920c731b261e1534182f460de7c2cfe912b2a6d314cd",
     "diagnose/network/routes": "dbc045914352a4386b5a5b61ca45e0a22ef36301ad9965d99f0bf8a59e4fb9e5",
     "diagnose/network/listeners": "ea277faaae21d1a6b07007189e7e4793dbe0464ed012c5379917cb95e531e96a",
     "diagnose/network/dns-local": "adf0973703a714fc768baf17fc1ee102b36b98e49091c2e142a2cb40f1b4ecef",

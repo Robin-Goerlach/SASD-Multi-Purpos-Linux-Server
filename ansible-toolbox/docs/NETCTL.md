@@ -84,3 +84,10 @@ Bookworm/Rocky/openSUSE and actual infrastructure acceptance remain open.
 The existing routes playbook now aligns with the all-table route scope of
 sasd-netctl routes/routes6 and adds explicit IPv4 and IPv6 rule observations.
 See PHASE-B-NETWORK.md; no changes to the CLI or routing state.
+
+## 0.32.1 link incident playbook
+
+The existing interfaces playbook now requests detailed link statistics and
+`ip neigh show nud all` (current cache only, including states omitted by the
+normal default filter). The ad-hoc neighbors command remains unchanged.
+Neither an empty cache nor a stale entry proves a network fault.

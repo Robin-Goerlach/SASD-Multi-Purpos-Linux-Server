@@ -102,7 +102,7 @@
     {
       "id": "diagnose/network/interfaces",
       "path": "playbooks/diagnose/network/interfaces.yml",
-      "description": "Linkstatus, Adressen, Statistik",
+      "description": "Linkstatus, Adressen, Detailstatistik und Nachbarschaftscache",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },

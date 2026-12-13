@@ -1,5 +1,5 @@
 ---
-- name: "Linkstatus, Adressen, Statistik"
+- name: "Linkstatus, Adressen, Detailstatistik und Nachbarschaftscache"
   hosts: sasd_targets
   gather_facts: false
   any_errors_fatal: true
@@ -8,7 +8,7 @@
       ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
     - name: "Run bounded read-only probes"
       ansible.builtin.command: {"argv":"{{ item.argv }}"}
-      loop: [{"label":"ip -brief link","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-brief","link"],"required":true},{"label":"ip -brief address","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-brief","address"],"required":true},{"label":"ip -s link","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-s","link"],"required":true}]
+      loop: [{"label":"ip -brief link","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-brief","link"],"required":true},{"label":"ip -brief address","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-brief","address"],"required":true},{"label":"ip -details -statistics link show","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","-details","-statistics","link","show"],"required":true},{"label":"ip neigh show nud all","argv":["/usr/bin/timeout","--kill-after=2s","20s","ip","neigh","show","nud","all"],"required":true}]
       loop_control: {"label":"{{ item.label }}"}
       register: "sasd_probe"
       changed_when: false

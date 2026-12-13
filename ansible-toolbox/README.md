@@ -186,3 +186,7 @@ The existing lab_smoke.py gains an explicit optional --playbook-source-root to e
 ## Version 0.31.13 — Phase A development integration candidate
 
 The lab smoke harness checks the fixed installed executables' versions before any preview or live probe. It rejects ambiguous numeric result fields and duplicate JSON keys. No production authorization or new operation. See [Phase A integration review](docs/PHASE-A-INTEGRATION-REVIEW.md).
+
+## Version 0.32.0 — Phase B network diagnosis
+
+Phase A development baseline 0.31.13 was merged through PR #2, not operationally accepted. The existing routes diagnosis now collects all visible IPv4/IPv6 route tables and policy rules for both families. No route changes, new CLI or maintenance dispatch. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).

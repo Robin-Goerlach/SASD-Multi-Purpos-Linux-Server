@@ -1,4 +1,4 @@
-# Playbook development — 0.31.13
+# Playbook development — 0.32.0
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -25,7 +25,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.11 | Phase A maintenance evidence review | full mount observations, reviewed cache mount identities, skip/action consistency, pre-HTTP state gate, native synthetic assertion tests |
 | 0.31.12 | Phase A coverage and lab preparation | H01–H17 mapping against archived list; G groups only; optional diagnostic runner smoke, no target acceptance |
 | 0.31.13 | Phase A integration candidate | scope comparison, version preflight before smoke, explicit review checklist |
-| next | development PR review and first Bookworm lab | preserve unaccepted status; no automatic merge or production rollout |
+| 0.32.0 | Phase B route/policy diagnosis | extend existing routes playbook; no network changes, keep Phase A acceptance open |
+| next | Phase B DNS/DHCP/time/Pi gap review | reuse existing diagnostics and verified scope; no invented H18–H27 titles |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

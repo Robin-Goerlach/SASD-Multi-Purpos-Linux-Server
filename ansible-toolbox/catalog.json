@@ -109,7 +109,7 @@
     {
       "id": "diagnose/network/routes",
       "path": "playbooks/diagnose/network/routes.yml",
-      "description": "IPv4/IPv6-Routen und Regeln",
+      "description": "IPv4/IPv6: alle sichtbaren Routingtabellen und Policy-Regeln",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },

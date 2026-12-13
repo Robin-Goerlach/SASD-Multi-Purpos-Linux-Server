@@ -1,0 +1,47 @@
+"""Phase B route/policy diagnostic contract; no real target contact."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from sasd_admin import inventory, playbook_catalog, playbook_runner
+from sasd_admin.playbook_review import TASKS
+
+ROOT = Path(__file__).resolve().parents[1]
+ID = "diagnose/network/routes"
+
+
+class PhaseBPlaybookTests(unittest.TestCase):
+    def test_exact_route_and_policy_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        blob = blobs[ID]
+        play = inventory.load_yaml(blob)[0]
+        self.assertTrue(playbook_catalog.exact(catalog, ID)["execution_enabled"])
+        self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+        self.assertEqual(play["hosts"], "sasd_targets")
+        self.assertIs(play["gather_facts"], False)
+        tasks = play["tasks"]
+        self.assertEqual(tuple(task["name"] for task in tasks), TASKS)
+        self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                         ["ansible_play_hosts_all | length == 1"])
+        commands = [
+            ["ip", "-4", "route", "show", "table", "all"],
+            ["ip", "-6", "route", "show", "table", "all"],
+            ["ip", "-4", "rule", "show"],
+            ["ip", "-6", "rule", "show"],
+        ]
+        expected = [{"label": " ".join(argv), "required": True,
+                     "argv": ["/usr/bin/timeout", "--kill-after=2s", "20s"] + argv}
+                    for argv in commands]
+        probe = tasks[1]
+        self.assertEqual(probe["loop"], expected)
+        self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+        self.assertIs(probe["changed_when"], False)
+        self.assertIs(probe["failed_when"], False)
+        self.assertIs(probe["check_mode"], False)
+        self.assertNotIn("become", probe)
+        self.assertEqual(playbook_runner.approved(ID, blob),
+                         [(row["label"], True) for row in expected])
+
+if __name__ == "__main__":
+    unittest.main()

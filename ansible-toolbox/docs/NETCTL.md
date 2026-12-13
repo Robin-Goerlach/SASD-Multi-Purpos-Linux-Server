@@ -78,3 +78,9 @@ only localhost for name resolution. No real SSH or elevated firewall
 queries. Time synchronization and forwarding are fixture-tested only here;
 Bookworm/Rocky/openSUSE and actual infrastructure acceptance remain open.
 
+
+## 0.32.0 routing incident playbook
+
+The existing routes playbook now aligns with the all-table route scope of
+sasd-netctl routes/routes6 and adds explicit IPv4 and IPv6 rule observations.
+See PHASE-B-NETWORK.md; no changes to the CLI or routing state.

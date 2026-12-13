@@ -1,4 +1,4 @@
-# Laboratory acceptance plan — 0.31.12
+# Laboratory acceptance plan — 0.31.13
 
 Status: prepared, not executed against actual hosts. All environments
 below need independent evidence. CI local connection tests do not establish
@@ -165,3 +165,13 @@ mock command dispatch; actual SSH and resource tests are still required.
 
 See [Phase A coverage and laboratory sequence](PHASE-A-ACCEPTANCE-MATRIX.md)
 for incident-specific acceptance cases and merge prerequisites.
+
+## N. Final smoke preflight (0.31.13)
+
+Before any preview/live invocation, the harness checks the installed version
+of each of its five fixed ad-hoc executables using local --version, plus
+playbookctl if requested. A failed/mismatched version stops the run before
+remote contact; the baseline JSON contract remains unchanged. This check
+is not an executable signature or protection against concurrent replacement.
+Use a trusted stable installation. Duplicate JSON keys and boolean numeric
+result fields fail rather than being accepted as successful evidence.

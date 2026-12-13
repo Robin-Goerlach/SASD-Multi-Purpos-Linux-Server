@@ -124,6 +124,43 @@ class LabSmokeTests(unittest.TestCase):
                     "--confirm-disposable-lab", "--playbook-source-root", "relative"]), 3)
                 run.assert_not_called()
 
+    def test_local_version_preflight(self):
+        for include in (False, True):
+            with self.subTest(include=include), \
+                 patch.object(smoke.remote, "executable", side_effect=lambda tool: "/mock/" + tool), \
+                 patch.object(smoke.remote, "run_process", return_value={
+                     "rc": 0, "stdout": __version__ + "\n"}) as run:
+                smoke.check_tool_versions(include)
+                expected = ["hostctl", "diskctl", "cpuctl", "memctl", "svcctl"]
+                if include:
+                    expected.append("playbookctl")
+                self.assertEqual([call.args for call in run.call_args_list],
+                                 [(["/mock/" + tool, "--version"], 10) for tool in expected])
+
+    def test_version_mismatch_stops_before_preview_or_live(self):
+        with tempfile.TemporaryDirectory() as work:
+            inv = Path(work) / "inventory.yml"
+            inv.touch()
+            with patch.object(smoke.remote, "select_target"), \
+                 patch.object(smoke.remote, "executable", return_value="/mock/hostctl"), \
+                 patch.object(smoke.remote, "run_process", return_value={
+                     "rc": 0, "stdout": "0.29.0\n"}) as run, \
+                 contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(smoke.main(["--inventory", str(inv), "--host", "lab01",
+                    "--confirm-disposable-lab"]), 3)
+                run.assert_called_once_with(["/mock/hostctl", "--version"], 10)
+
+    def test_ad_hoc_numeric_envelope_is_not_boolean(self):
+        data = {"schema_version": 1, "exit_code": 0, "tool_id": "host.ping",
+                "host": "lab01", "changed": False, "execution_mode": "preview",
+                "probe_invoked": False, "status": "planned",
+                "data": {"local_validation_passed": True, "verification_passed": None}}
+        valid = lambda d, rc=0: smoke.valid_result(d, rc, "host.ping", "lab01", True)
+        self.assertTrue(valid(data))
+        self.assertFalse(valid(dict(data, schema_version=True)))
+        self.assertFalse(valid(dict(data, exit_code=False)))
+        self.assertFalse(valid(data, False))
+
 
 if __name__ == "__main__":
     unittest.main()

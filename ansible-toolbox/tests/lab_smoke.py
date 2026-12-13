@@ -83,9 +83,22 @@ def run_playbooks(args, folder, rows, catalog_hash):
             return 7
     return 0
 
+def check_tool_versions(include_playbooks):
+    """Check all fixed executables locally before any preview or live probe."""
+    tools = tuple(dict.fromkeys(tool for tool, _, _ in STEPS))
+    if include_playbooks:
+        tools += ("playbookctl",)
+    for tool in tools:
+        executable = remote.executable(tool)
+        result = remote.run_process([executable, "--version"], 10)
+        if (type(result["rc"]) is not int or result["rc"] != 0
+                or result["stdout"].strip() != __version__):
+            raise ValueError("Missing or mismatched installed toolbox version: " + tool)
+
 def valid_result(data, rc, identity, host, preview):
-    return (isinstance(data, dict) and rc == 0 and
-            data.get("schema_version") == 1 and data.get("exit_code") == 0 and
+    return (isinstance(data, dict) and type(rc) is int and rc == 0 and
+            type(data.get("schema_version")) is int and data["schema_version"] == 1 and
+            type(data.get("exit_code")) is int and data["exit_code"] == 0 and
             data.get("tool_id") == identity and data.get("host") == host and
             data.get("changed") is False and
             data.get("execution_mode") == ("preview" if preview else "execute") and
@@ -114,8 +127,9 @@ def main(argv=None):
         if args.playbook_source_root is not None:
             remote.select_target(args.inventory, args.host, required_group="sasd_targets")
             prepared = prepare_playbooks(args.playbook_source_root)
+        check_tool_versions(prepared is not None)
     except (ValueError,OSError,remote.InventoryError,remote.RemoteError) as exc:
-        print("Invalid lab target: "+str(exc),file=sys.stderr)
+        print("Lab preflight failed; check target, source and installed versions.",file=sys.stderr)
         return 3
     folder=Path(tempfile.mkdtemp(prefix="sasd-lab-smoke-"))
     print("Private local evidence directory:",folder,flush=True)
@@ -130,7 +144,7 @@ def main(argv=None):
                 if preview:
                     argv.append("--dry-run")
                 result=remote.run_process(argv,40)
-                data=json.loads(result["stdout"])
+                data=json.loads(result["stdout"], object_pairs_hook=inventory.unique_json)
                 fd=os.open(folder/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
                 with os.fdopen(fd,"w",encoding="utf-8") as stream:
                     json.dump(data,stream,ensure_ascii=True,allow_nan=False)
@@ -138,7 +152,7 @@ def main(argv=None):
                     print(name+": failed or unexpected result; stop.",file=sys.stderr)
                     return 7
                 print(name+": passed",flush=True)
-            except (OSError,ValueError,TypeError,remote.RemoteError):
+            except (OSError,ValueError,TypeError,RecursionError,inventory.InventoryError,remote.RemoteError):
                 print(name+": execution or evidence failure; stop.",file=sys.stderr)
                 return 7
     if prepared is not None:

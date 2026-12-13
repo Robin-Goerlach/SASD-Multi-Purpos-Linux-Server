@@ -243,3 +243,77 @@ The reviewed hash and output labels change intentionally: old
 getent hosts localhost is no longer reported. No catalog-count or
 CLI change. Keep resolver/search domains and IP evidence outside Git.
 Next: DHCP provider-specific diagnosis, without active solicit/renew.
+
+## 0.32.3 — DHCP configuration and lease evidence
+
+0.32.2 passed all three push workflows. Reuse dhcpctl rather than expose
+raw leases through a new playbook. The root sasd_ap.py renderer provides
+the exact supported profile: dnsmasq port=0, one interface,
+bind-interfaces, dhcp-authoritative, one IPv4 range with 12h leases,
+explicit empty router option, empty DNS-server option or one IPv4 DNS
+server, and the fixed SASD leasefile. dnsmasq normally supplies default
+router/DNS options; explicit empty options suppress those defaults
+(see Debian Bookworm dnsmasq(8):
+https://manpages.debian.org/bookworm/dnsmasq-base/dnsmasq.8.en.html).
+Missing options must therefore not be treated as intentional suppression.
+
+The reader previously ignored every dhcp-option line. Now it requires
+the known profile directives and two exact named options; no router
+value, tagged options, includes, duplicate or arbitrary options, or
+multiple DNS addresses. DNS address must be a usable nonzero host address
+inside the configured subnet, not proof of actual AP address. A config
+outside this profile fails as unsupported; this is not a generic dnsmasq
+syntax checker or an effective configuration audit. An isolated AP with
+no DNS or gateway may be entirely intentional. No raw config or client
+identifiers in results. File reads remain bounded; compare ctime as well
+as mtime and size to detect some concurrent changes. Not atomic, not
+a full path/namespace audit. Strict controller evidence validation
+rejects duplicate JSON keys and inconsistent option fields.
+
+Existing pool and interfaces commands return additive option evidence:
+configured_dhcp_options (router_suppressed, dns_servers, bind_interfaces,
+authoritative, lease_seconds), client_options_verified=false. Pool adds
+recorded_active_addresses_outside_pool, recorded_duplicate_active_addresses,
+recorded_expired_rows and recorded_infinite_rows. Counts are based on
+the target clock and observed lease file, not active network clients.
+Pool occupancy still counts distinct nonexpired in-range addresses.
+Actual available addresses remains null even at 100% recorded occupancy.
+Duplicate active records are not proof of a real address collision.
+No DHCP client solicit/renew/release, packet capture, scans, edits,
+daemon start, auto-install or privilege changes.
+
+For a confirmed disposable target with existing non-root read access:
+
+    dhcpctl status -g lab01
+    dhcpctl interfaces -g lab01 --format json
+    dhcpctl pool -g lab01 --format json
+    dhcpctl conflicts -g lab01
+    dhcpctl errors -g lab01
+    playbookctl run diagnose/network/listeners lab01 -g --source-root . --confirm-diagnostic --format json
+
+Compare configured interface and address to existing interfaces/routes
+diagnostics and local UDP 67 socket evidence. A listener does not prove
+that DHCP requests arrive or that the intended daemon responds. Socket
+wildcards do not by themselves prove incorrect interface filtering.
+Do not infer client options from disk config alone. Use a separately
+authorized isolated test-client experiment for actual DHCP exchange
+during lab acceptance, not automated by the toolbox. No gateway or DNS
+option can be the expected SASD AP behavior; verify client expectations
+independently. No change to root AP or Pi-hole configuration.
+
+| Proposed lab case (not run) | Evidence expected |
+| --- | --- |
+| Isolated rendered profile | Empty configured DNS list, router suppressed |
+| Pi-hole rendered profile | One configured DNS address; compare to actual AP |
+| Missing/extra/duplicate option or unsupported provider | Reject; no configuration fix |
+| 100% recorded occupancy | Actual available addresses remains unknown |
+| Duplicate/out-of-range/expired/infinite lease records | Separate counts, no live conflict inference |
+| Lease file absent or unreadable | pool fails; interfaces may still report config |
+| Service inactive or socket present but no client lease | Separate state/socket/record evidence |
+| Wrong target or permissions | Existing executor gates; no escalation |
+
+New tests exercise the fixed reader against disposable temporary files
+and validate synthetic result envelopes. No real DHCP traffic or
+production/VM acceptance. Existing provider remains SASD AP dnsmasq
+IPv4 only; Kea, ISC DHCP and Pi-hole DHCP not implemented here.
+Next: time synchronization, distinguishing provider state from offset.

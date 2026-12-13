@@ -22,7 +22,7 @@ REVIEWED = {
     "diagnose/network/routes": "dbc045914352a4386b5a5b61ca45e0a22ef36301ad9965d99f0bf8a59e4fb9e5",
     "diagnose/network/listeners": "ea277faaae21d1a6b07007189e7e4793dbe0464ed012c5379917cb95e531e96a",
     "diagnose/network/dns-local": "b54b12de6c86777b8b6b80e164c689dcedbbe3d26afc7993282757895017bf2c",
-    "diagnose/network/time-sync": "edb42b9fa233fa631a607ee5e78eab7b2a74bbb584901a0d0c51d1e54469e2af",
+    "diagnose/network/time-sync": "c8172f7a6c4eab2ed57e72da61e3b76aca85f1c7ef295be60dab21554a781eb3",
     "diagnose/security/firewall-status": "8f40840cb529e583cb97e485490deb0ffbfe5da70bad0dcd08b2ec41c886511f",
     "diagnose/packages/debian-health": "040ec4bae1ee3f6c29341b1089c2a1fdf775123a6eb7781a71136529de5abfac",
     "diagnose/hardware/kernel-errors": "f535bab93760164cc104d6946d1c1367b133c72927520507eb8e79d08dfbe092",

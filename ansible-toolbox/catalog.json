@@ -130,7 +130,7 @@
     {
       "id": "diagnose/network/time-sync",
       "path": "playbooks/diagnose/network/time-sync.yml",
-      "description": "Systemzeit und Zeitsynchronisation",
+      "description": "Systemzeit, Synchronisationsstatus und Zeitquellen (timesyncd/Chrony)",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },

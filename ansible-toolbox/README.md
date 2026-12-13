@@ -202,3 +202,7 @@ Extend dns-local with resolver path/link evidence, the NSS hosts policy and opti
 ## Version 0.32.3 — Phase B DHCP diagnosis
 
 Extend existing dhcpctl pool/interfaces with strict SASD rendered DHCP option evidence, recorded out-of-pool/duplicate/expired/infinite lease counts and stricter JSON validation. No new CLI, playbook, DHCP packet exchange or configuration change. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.4 — Phase B time synchronization diagnosis
+
+Extend existing time-sync with timesyncd runtime status and numeric Chrony tracking. Distinguish reported synchronization, provider-estimated clock error and independently verified clock accuracy. No time correction, provider selection, extra dependency or new CLI/playbook. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).

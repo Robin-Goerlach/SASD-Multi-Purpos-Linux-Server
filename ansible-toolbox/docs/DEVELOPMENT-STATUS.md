@@ -1,4 +1,4 @@
-# Development status — 0.32.3
+# Development status — 0.32.4
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -103,8 +103,9 @@ remain substantial.
 | 0.32.0 | Phase B route and policy evidence, existing playbook extended; three push CI workflows passed; lab pending |
 | 0.32.1 | Phase B detailed link and neighbor cache observations; three push CI workflows passed; lab pending |
 | 0.32.2 | Phase B local DNS resolver and NSS observations; three local probes passed, resolvectl unavailable; three push CI workflows passed; lab pending |
-| 0.32.3 | Phase B DHCP rendered-option validation and recorded lease anomalies; CI and lab pending |
-| next | Phase B time/Pi gaps; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
+| 0.32.3 | Phase B DHCP rendered-option validation and recorded lease anomalies; three push CI workflows passed; lab pending |
+| 0.32.4 | Phase B time provider detail; local date succeeded, timedated unavailable, chronyc absent; CI and lab pending |
+| next | Phase B Pi/WLAN gaps; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

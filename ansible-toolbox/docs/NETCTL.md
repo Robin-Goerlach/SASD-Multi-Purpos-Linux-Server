@@ -91,3 +91,10 @@ The existing interfaces playbook now requests detailed link statistics and
 `ip neigh show nud all` (current cache only, including states omitted by the
 normal default filter). The ad-hoc neighbors command remains unchanged.
 Neither an empty cache nor a stale entry proves a network fault.
+
+## 0.32.4 time incident playbook
+
+The existing time-sync playbook adds `timedatectl timesync-status` and
+uses `chronyc -n tracking` for the Chrony report without reverse lookups.
+The ad-hoc `sasd-netctl time-sync` remains unchanged. Provider reports
+are not independent clock measurements; see PHASE-B-NETWORK.md.

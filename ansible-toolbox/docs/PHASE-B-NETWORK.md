@@ -317,3 +317,93 @@ and validate synthetic result envelopes. No real DHCP traffic or
 production/VM acceptance. Existing provider remains SASD AP dnsmasq
 IPv4 only; Kea, ISC DHCP and Pi-hole DHCP not implemented here.
 Next: time synchronization, distinguishing provider state from offset.
+
+## 0.32.4 — time service status versus clock accuracy
+
+0.32.3 passed all three push workflows. Extend the existing
+diagnose/network/time-sync playbook; no new operation or CLI.
+Four fixed commands, each with a 20-second timeout:
+
+    date --iso-8601=seconds
+    timedatectl status
+    timedatectl timesync-status
+    chronyc -n tracking
+
+Only date is required. The first two commands are unchanged. The new
+timesync-status query provides provider-specific runtime evidence for
+systemd-timesyncd, including reported server, stratum, offset, delay
+and poll state when available. It is a single status observation, not
+--monitor. Chrony tracking retains the existing command with -n to
+avoid reverse DNS lookups; it queries the local daemon (Unix command
+socket or local loopback monitoring protocol), not an explicitly
+selected upstream NTP server. It can report reference time, system
+time correction, last/RMS offset, stratum, root delay/dispersion and
+leap status. Exact fields depend on installed versions and runtime
+state. No configured upstream address or name is inferred from absence.
+
+The provider probes are intentionally optional. On a normal system
+with only one provider, another provider may be missing or inactive,
+causing the existing runner to return partial evidence (or timeout
+where applicable). This is not a time-synchronization failure verdict.
+A successful provider command can also report unsynchronized state.
+Do not install a second time daemon to make the result complete.
+Use existing sasd-netctl time-sync for the generic systemd indicators
+and svcctl status for explicitly known service units. Keep observations
+independent; no auto-detection/decision engine or new runtime dependency.
+
+| Observation | Interpretation boundary |
+| --- | --- |
+| Local time and UTC offset | Target's own wall clock/time zone, not UTC accuracy |
+| NTP enabled / service active | Service/configuration state, not synchronization accuracy |
+| System clock synchronized | Reported indicator, not independently measured error |
+| Timesyncd offset and delay | Provider's estimate from its time exchange |
+| Chrony tracking correction/offset | Provider-estimated difference; not an external UTC measurement |
+| Chrony reference time, leap state or root dispersion | Evidence for assessing freshness, synchronization and uncertainty |
+| Provider absent/inaccessible | Missing evidence; no health conclusion |
+
+For a confirmed disposable target with existing non-root read access,
+matching installed version/checkout and verified SSH identity:
+
+    playbookctl run diagnose/network/time-sync lab01 -g --source-root . --confirm-diagnostic --format json
+    sasd-netctl time-sync -g lab01 --format json
+
+No fixed NTP server, external time service, date setting, hwclock write,
+set-ntp, makestep, restart or package installation. Queries themselves
+request existing status; ordinary daemon synchronization and background
+network activity can continue. Sequential samples do not form an atomic
+snapshot. A simple subtraction of controller and remote wall-clock
+timestamps includes transport/scheduling uncertainty; it does not
+establish an accurate offset. Independent clock accuracy verification
+with an authorized trusted reference and explicit tolerance remains open.
+No automatic threshold, correction or clock-health verdict.
+
+References for Bookworm command semantics:
+https://manpages.debian.org/bookworm/systemd/timedatectl.1.en.html
+https://manpages.debian.org/bookworm/chrony/chronyc.1.en.html
+https://manpages.debian.org/bookworm/systemd-timesyncd/systemd-timesyncd.8.en.html
+
+Local development container: date returned 0; both timedatectl queries
+returned 1 (no successful runtime observation); chronyc returned 127
+(unavailable). No live provider/Ansible/SSH acceptance. Regression tests
+pin the exact four native commands, required/optional flags and runner
+contract. The reviewed playbook hash and Chrony probe label change;
+use a matching installed runner and source. Four bounded commands can
+approach the 90-second total deadline. Controller output bounds retained;
+target-side resource and privacy acceptance remains open. Keep time
+source addresses and operational reports outside Git.
+
+### Proposed acceptance (not executed)
+
+| Case | Expected observation |
+| --- | --- |
+| Bookworm with timesyncd | Native provider evidence matches console; absent Chrony is partial evidence |
+| Bookworm with Chrony | Tracking evidence matches console; absent timesyncd is partial evidence |
+| Provider active but no valid synchronization | No inferred healthy clock |
+| Stale reference, no server or elevated uncertainty | Interpret provider evidence; no automatic correction |
+| Different time zones with same instant | No clock error inferred from display offset |
+| Missing tool, denied access, warnings or timeout | Incomplete/failed evidence according to existing runner |
+| Independently established inaccurate clock | Do not accept service state as proof of clock accuracy |
+| Before/after configuration | No intentional time or provider change |
+
+Next: Pi/WLAN diagnostics, reuse existing hardware/network tools and
+root AP design without changing the infrastructure configuration.

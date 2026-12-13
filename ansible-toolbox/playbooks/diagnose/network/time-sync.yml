@@ -1,5 +1,5 @@
 ---
-- name: "Systemzeit und Zeitsynchronisation"
+- name: "Systemzeit, Synchronisationsstatus und Zeitquellen"
   hosts: sasd_targets
   gather_facts: false
   any_errors_fatal: true
@@ -8,7 +8,7 @@
       ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
     - name: "Run bounded read-only probes"
       ansible.builtin.command: {"argv":"{{ item.argv }}"}
-      loop: [{"label":"date --iso-8601=seconds","argv":["/usr/bin/timeout","--kill-after=2s","20s","date","--iso-8601=seconds"],"required":true},{"label":"timedatectl status","argv":["/usr/bin/timeout","--kill-after=2s","20s","timedatectl","status"],"required":false},{"label":"chronyc tracking","argv":["/usr/bin/timeout","--kill-after=2s","20s","chronyc","tracking"],"required":false}]
+      loop: [{"label":"date --iso-8601=seconds","argv":["/usr/bin/timeout","--kill-after=2s","20s","date","--iso-8601=seconds"],"required":true},{"label":"timedatectl status","argv":["/usr/bin/timeout","--kill-after=2s","20s","timedatectl","status"],"required":false},{"label":"timedatectl timesync-status","argv":["/usr/bin/timeout","--kill-after=2s","20s","timedatectl","timesync-status"],"required":false},{"label":"chronyc -n tracking","argv":["/usr/bin/timeout","--kill-after=2s","20s","chronyc","-n","tracking"],"required":false}]
       loop_control: {"label":"{{ item.label }}"}
       register: "sasd_probe"
       changed_when: false

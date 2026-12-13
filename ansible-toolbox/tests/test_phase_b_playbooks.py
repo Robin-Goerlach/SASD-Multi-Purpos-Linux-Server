@@ -108,5 +108,37 @@ class PhaseBPlaybookTests(unittest.TestCase):
         self.assertEqual(playbook_runner.approved(identity, blob),
                          [(row["label"], row["required"]) for row in expected])
 
+    def test_exact_time_provider_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        identity = "diagnose/network/time-sync"
+        blob = blobs[identity]
+        play = inventory.load_yaml(blob)[0]
+        self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])
+        self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+        self.assertEqual(play["hosts"], "sasd_targets")
+        self.assertIs(play["gather_facts"], False)
+        tasks = play["tasks"]
+        self.assertEqual(tuple(task["name"] for task in tasks), TASKS)
+        self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                         ["ansible_play_hosts_all | length == 1"])
+        specs = [
+            (["date", "--iso-8601=seconds"], True),
+            (["timedatectl", "status"], False),
+            (["timedatectl", "timesync-status"], False),
+            (["chronyc", "-n", "tracking"], False),
+        ]
+        expected = [{"label": " ".join(argv), "required": required,
+                     "argv": ["/usr/bin/timeout", "--kill-after=2s", "20s"] + argv}
+                    for argv, required in specs]
+        probe = tasks[1]
+        self.assertEqual(probe["loop"], expected)
+        self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+        self.assertIs(probe["changed_when"], False)
+        self.assertIs(probe["failed_when"], False)
+        self.assertIs(probe["check_mode"], False)
+        self.assertNotIn("become", probe)
+        self.assertEqual(playbook_runner.approved(identity, blob),
+                         [(row["label"], row["required"]) for row in expected])
+
 if __name__ == "__main__":
     unittest.main()

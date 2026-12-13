@@ -1,4 +1,4 @@
-# Playbook development — 0.32.5
+# Playbook development — 0.32.6
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -31,7 +31,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.32.3 | Phase B DHCP configured options and lease anomalies | extend existing dhcpctl pool/interfaces, no active lease exchange or new command |
 | 0.32.4 | Phase B time synchronization evidence | extend existing time-sync with timesyncd status and numeric Chrony tracking; no clock changes |
 | 0.32.5 | Phase B SASD AP incident | new independently callable diagnostic playbook for WLAN PHY, rfkill and fixed AP service chain; no network changes |
-| next | Phase B redundant network paths and explicit verification | reuse existing scripts; add only scenario-specific playbooks where needed |
+| 0.32.6 | Phase B redundant path incident | one independent snapshot of link, routing and optional nexthop objects; no path switching or redundancy verdict |
+| next | Phase B independent endpoint verification | separate path-specific acceptance, no failover engine |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

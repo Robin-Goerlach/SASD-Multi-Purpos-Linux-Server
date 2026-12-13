@@ -499,3 +499,81 @@ native AP query or SSH/hardware acceptance was run. No production changes.
 Keep the next increments similarly narrow: a specific redundant-path
 incident with independent observations, then explicit verification,
 without creating a failover framework or additional CLI family.
+
+## 0.32.6 — suspected failure of one redundant network path
+
+0.32.5 passed all three push workflows. New standalone playbook:
+diagnose/network/redundant-paths. Reuse fixed native read-only commands
+from the interfaces/routes diagnoses and add optional kernel nexthop
+objects in one incident-specific collection. No additional CLI, helper,
+generic workflow or SCR dependency. The intended target is one
+explicitly authorized host, not a simultaneous multi-host topology
+measurement.
+
+    playbookctl run diagnose/network/redundant-paths lab01 -g --source-root . --confirm-diagnostic --format json
+
+    ip -details -statistics link show
+    ip -4 route show table all
+    ip -6 route show table all
+    ip nexthop show
+
+The first three are required, nexthop objects optional for older
+kernels/iproute2. Each has the existing 20-second timeout; no implicit
+become. The fourth can show separately managed nexthop IDs and groups,
+including entries referenced by nhid routes. It is not a complete list
+of every inline route nexthop, and a successful empty table is valid.
+All four returned zero locally, with no stderr. The local nexthop table
+was empty. No actual redundant-path hardware, bond or multipath failure
+was exercised. No Ansible or SSH target execution.
+
+For the proposed independent Main Bus A/B architecture, compare the
+operator's expected distinct interface identities and subnets with the
+separate interfaces and routes playbooks. Use their IP address and
+IPv4/IPv6 policy-rule observations as needed: this incident collection
+does not repeat every probe. For bonding, detailed link output may
+show bond mode, member relationships, active member and monitor state,
+depending on the kernel/driver. For ECMP, route and nexthop evidence may
+show alternative candidates, not an actual flow's route or availability.
+Do not conflate active-backup bonding (one logical interface) and two
+independent routed subnets. No hardcoded real interface names, addresses,
+gateways, topology or minimum number of links. No automatic interpretation.
+
+| Observation | Interpretation boundary |
+| --- | --- |
+| One carrier absent | Link-level hint, not proof of which switch/cable failed |
+| Two links up | Not proof of independent switches, paths or endpoint reachability |
+| Bond with active member | Not proof a standby can take over |
+| Multiple routes/nexthops | Configured path candidates, not current per-flow success |
+| Empty nexthop object table | Inline routes may still exist |
+| Counters changed | Compare the same interface over a known interval; no automatic loss estimate |
+| Missing tool or provider evidence | Existing failure/partial/timeout result; no fallback mutation |
+
+Source: Debian Bookworm ip-route(8), ip-nexthop(8) and Linux bonding
+documentation:
+https://manpages.debian.org/bookworm/iproute2/ip-route.8.en.html
+https://manpages.debian.org/bookworm/iproute2/ip-nexthop.8.en.html
+https://docs.kernel.org/networking/bonding.html
+
+### Independent acceptance, not executed
+
+| Case | Expected |
+| --- | --- |
+| Disposable host, two independently configured NICs | Compare local link/address/route and policy evidence with console |
+| Disposable redundant link or lab bond, one link intentionally disconnected by operator | Observe remaining link/member and route state; no repair by playbook |
+| Lab ECMP/nexthop group | Compare visible IDs, member candidates and route references with native console |
+| No bond, empty nexthop table | No inferred redundancy or failure |
+| Missing optional nexthop command, IPv6 failure or timeout | Existing incomplete/failure semantics |
+| Controller loses management path | No report is not evidence that target is down |
+| Before/after configuration | No intentional changes |
+
+Use isolated test networks and console access; do not disconnect a real
+administrative path. Test each independently authorized endpoint/path
+from the intended vantage point. Existing verifyctl TCP/HTTP checks use
+the controller's routing; they do not bind to a specified source
+interface or demonstrate a particular backup path. A path-specific
+measurement and explicit expected condition remain the next gap.
+No route get, route changes, neighbor refresh, active scan, link-down,
+bond-member change, failover or repair. The playbook observes only the
+current namespace, sequentially, not atomically. No physical topology
+or availability verdict; target-side resource/privacy acceptance remains
+open. Protect IP/MAC addresses and topology evidence outside Git.

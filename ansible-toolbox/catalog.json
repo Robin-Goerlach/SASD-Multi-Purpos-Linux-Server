@@ -259,6 +259,13 @@
       "description": "SASD-WLAN-AP: Funkinterface, AP-Fähigkeit, rfkill und fünf AP-Dienste (nur Diagnose)",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/redundant-paths",
+      "path": "playbooks/diagnose/network/redundant-paths.yml",
+      "description": "Redundante Netzwerkpfade: Link-/Bonding-Details, alle IPv4-/IPv6-Routingtabellen und optionale Nexthop-Objekte; keine Umschaltung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

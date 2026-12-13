@@ -36,7 +36,7 @@ Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
 [Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md) und
 [Log-Wiederöffnung](docs/DELETED-OPEN-LOG.md). Keine geplanten Wartungsplatzhalter verbleiben.
-`playbookctl run` führt ausschließlich die 29 geprüften Diagnose-Playbooks aus.
+`playbookctl run` führt ausschließlich die 30 geprüften Diagnose-Playbooks aus.
 
 Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -54,7 +54,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 29 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 30 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -96,7 +96,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 29 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 30 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -210,3 +210,7 @@ Extend existing time-sync with timesyncd runtime status and numeric Chrony track
 ## Version 0.32.5 — independently callable SASD AP diagnosis
 
 New `diagnose/network/sasd-ap-status` playbook covers one concrete incident: WLAN/AP unavailable. Observe existing interfaces, PHY capabilities, radio blocks and the five SASD AP units without changing them. The 201 ad-hoc commands stay frozen. No general engine, additional CLI or runtime package installation. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.6 — independently callable redundant-path diagnosis
+
+New `diagnose/network/redundant-paths` bundles fixed link and route observations with optional kernel nexthop objects. Useful for separate network paths and bonding/multipath investigations. It does not identify a proven working backup path or perform failover. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md). Parallel German Markdown translations started separately; existing English originals retained.

@@ -1,4 +1,4 @@
-# Development status — 0.31.11
+# Development status — 0.31.12
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -97,8 +97,9 @@ remain substantial.
 | 0.31.8 | H14 fixed failed HTTP fixture, one start and independent function/state checks; three push CI workflows passed; lab pending |
 | 0.31.9 | H14 separate inactive fixture activation, explicit desired state and no administrative hold; three push CI workflows passed; lab pending |
 | 0.31.10 | H15 fixed synthetic log reload and independent descriptor/write checks; all seven candidates implemented-unverified; three push CI workflows passed; lab pending |
-| 0.31.11 | Maintenance evidence consolidation: reviewed mount identities, action/skip consistency and synthetic assertion regression matrix; CI and lab pending |
-| next | review remaining Phase A gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
+| 0.31.11 | Maintenance evidence consolidation: reviewed mount identities, action/skip consistency and synthetic assertion regression matrix; three push CI workflows passed; lab pending |
+| 0.31.12 | Phase A coverage reconciliation and optional native diagnostic smoke; no maintenance execution; CI and lab pending |
+| next | review Phase A candidate for PR, remaining resource/privacy work and disposable Bookworm acceptance; then Phase B; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

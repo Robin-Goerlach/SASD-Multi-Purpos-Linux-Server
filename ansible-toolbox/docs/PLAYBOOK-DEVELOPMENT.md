@@ -1,4 +1,4 @@
-# Playbook development — 0.31.11
+# Playbook development — 0.31.12
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -23,7 +23,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.9 | H14 inactive HTTP fixture | separate running intent and no administrative hold; one start, independent verification; one placeholder unchanged |
 | 0.31.10 | H15 fixed synthetic log fixture | exact descriptor/inode and write verification; seven candidates, no runner apply |
 | 0.31.11 | Phase A maintenance evidence review | full mount observations, reviewed cache mount identities, skip/action consistency, pre-HTTP state gate, native synthetic assertion tests |
-| next | Phase A coverage and lab preparation | original H/G hitlist reconciliation, practical test plan, remaining review; no production release |
+| 0.31.12 | Phase A coverage and lab preparation | H01–H17 mapping against archived list; G groups only; optional diagnostic runner smoke, no target acceptance |
+| next | Phase A PR review and first Bookworm lab | preserve unaccepted status; no automatic merge or production rollout |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

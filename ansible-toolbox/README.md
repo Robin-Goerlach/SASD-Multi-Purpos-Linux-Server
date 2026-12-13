@@ -178,3 +178,7 @@ H15 implements a fixed disposable Debian 12 fixture reload, exact deleted descri
 ## Version 0.31.11 — Phase A maintenance evidence consolidation
 
 Seven candidates reviewed for action/skip consistency, pre/post evidence and mount identity where applicable. Package-cache apply now requires the reviewed mount_identity from check mode. No new operations, dependencies or production authorization. See [Consolidation](docs/PHASE-A-CONSOLIDATION.md).
+
+## Version 0.31.12 — Phase A coverage and lab preparation
+
+The existing lab_smoke.py gains an explicit optional --playbook-source-root to exercise two fixed reviewed diagnostic playbooks on the same disposable lab host after the ad-hoc baseline. No maintenance execution. See [Phase A coverage and acceptance matrix](docs/PHASE-A-ACCEPTANCE-MATRIX.md). CI is not actual lab acceptance; all seven maintenance candidates remain unaccepted.

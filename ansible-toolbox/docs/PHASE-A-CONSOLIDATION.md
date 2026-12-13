@@ -58,3 +58,9 @@ condition observations remain distinct; no retry or automatic rollback.
   review before Phase B. Do not infer completion from catalog counts.
 
 No main merge, production rollout or SCR changes in this increment.
+
+## Follow-up 0.31.12
+
+See PHASE-A-ACCEPTANCE-MATRIX.md for exact Phase A title reconciliation,
+remaining gaps and the lab sequence. The optional smoke extension checks
+read-only native dispatch evidence, not health or native maintenance.

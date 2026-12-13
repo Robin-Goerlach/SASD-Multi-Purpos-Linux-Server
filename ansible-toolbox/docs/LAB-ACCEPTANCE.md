@@ -1,4 +1,4 @@
-# Ad-hoc laboratory acceptance plan — 0.27.0
+# Laboratory acceptance plan — 0.31.12
 
 Status: prepared, not executed against actual hosts. All environments
 below need independent evidence. CI local connection tests do not establish
@@ -139,3 +139,29 @@ See [Deleted-open log](DELETED-OPEN-LOG.md). Separate disposable Bookworm fixtur
 [Consolidation](PHASE-A-CONSOLIDATION.md) adds mandatory mount-identity
 review for cache apply and negative action/skip consistency cases.
 The assertion-only CI matrix is not a native mutation/SSH acceptance.
+
+## M. Optional native diagnostic runner smoke (0.31.12)
+
+On the same explicitly confirmed disposable Bookworm VM, with matching
+installed toolbox and independently verified SSH identity, add the absolute
+reviewed checkout path to the existing smoke command:
+
+    python3 tests/lab_smoke.py --inventory /absolute/private/hosts.yml --host lab01 --confirm-disposable-lab --playbook-source-root /absolute/reviewed/ansible-toolbox
+
+Without the new option the existing nine preview and nine live ad-hoc
+steps are unchanged. With it, preflight also requires sasd_targets and
+reviewed catalog bytes for two fixed diagnostic playbooks; after all
+baseline steps pass, run disk-usage and process-limits sequentially
+using playbookctl with strict normal known-host checking. No arbitrary
+IDs, maintenance, become, new SSH trust or automatic retries. Check the
+installed version, source/catalog digests, exact host/ID, complete
+diagnosis, zero changes and explicit absence of a health verdict.
+Each report is saved privately with mode 0600; no raw output printed.
+Any failure or partial observation stops; do not infer host health.
+Use matching trusted checkout, stable inventory/SSH configuration and
+console-confirmed host. This smoke cannot validate all 28 playbooks,
+negative SSH cases or target-side resource/privacy limits. Local tests
+mock command dispatch; actual SSH and resource tests are still required.
+
+See [Phase A coverage and laboratory sequence](PHASE-A-ACCEPTANCE-MATRIX.md)
+for incident-specific acceptance cases and merge prerequisites.

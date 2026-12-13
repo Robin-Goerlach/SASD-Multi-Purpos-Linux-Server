@@ -1,4 +1,4 @@
-# Playbook development — 0.32.4
+# Playbook development — 0.32.5
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -30,7 +30,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.32.2 | Phase B local DNS configuration and NSS evidence | extend existing dns-local; explicit active queries remain in dnsctl and verifyctl |
 | 0.32.3 | Phase B DHCP configured options and lease anomalies | extend existing dhcpctl pool/interfaces, no active lease exchange or new command |
 | 0.32.4 | Phase B time synchronization evidence | extend existing time-sync with timesyncd status and numeric Chrony tracking; no clock changes |
-| next | Phase B Pi/WLAN gap review | reuse existing diagnostics and verified scope; no invented H18–H27 titles |
+| 0.32.5 | Phase B SASD AP incident | new independently callable diagnostic playbook for WLAN PHY, rfkill and fixed AP service chain; no network changes |
+| next | Phase B redundant network paths and explicit verification | reuse existing scripts; add only scenario-specific playbooks where needed |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -135,3 +136,13 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.10 H15 deleted-open log
 
 [Deleted-open log](DELETED-OPEN-LOG.md) covers a fixed synthetic test writer, native reload, same invocation, exact descriptor switch and observed continued writes. No actual evidence deletion, generic signal or production support. All seven candidates are present; none lab-accepted. Consolidate safety, coverage and practical testing next, not a new framework.
+
+## Scope checkpoint 0.32.5
+
+The product is a collection of independently callable Ansible playbooks and
+small diagnostic/verification scripts. Existing primitives may be corrected
+for an actual incident, but new work should deliver a concrete, separately
+callable operation rather than indefinite CLI or runner expansion. Do not
+introduce a policy/scheduling layer or dependency on SCR. Keep network
+changes console-only. Count proven incident coverage, not CLI or file count.
+See PHASE-B-NETWORK.md for the dedicated AP diagnosis and remaining gaps.

@@ -252,6 +252,13 @@
       "description": "Systemweite Datei-Handle-, Thread- und PID-Grenzen",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/sasd-ap-status",
+      "path": "playbooks/diagnose/network/sasd-ap-status.yml",
+      "description": "SASD-WLAN-AP: Funkinterface, AP-Fähigkeit, rfkill und fünf AP-Dienste (nur Diagnose)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

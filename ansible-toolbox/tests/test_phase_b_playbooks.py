@@ -140,5 +140,42 @@ class PhaseBPlaybookTests(unittest.TestCase):
         self.assertEqual(playbook_runner.approved(identity, blob),
                          [(row["label"], row["required"]) for row in expected])
 
+    def test_exact_sasd_ap_status_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        identity = "diagnose/network/sasd-ap-status"
+        blob = blobs[identity]
+        play = inventory.load_yaml(blob)[0]
+        self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])
+        self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+        self.assertEqual(play["hosts"], "sasd_targets")
+        self.assertIs(play["gather_facts"], False)
+        tasks = play["tasks"]
+        self.assertEqual(tuple(task["name"] for task in tasks), TASKS)
+        self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                         ["ansible_play_hosts_all | length == 1"])
+        specs = [
+            ("WLAN interfaces", ["iw", "dev"]),
+            ("WLAN PHY capabilities", ["iw", "list"]),
+            ("WLAN radio blocks", ["rfkill", "list", "wlan"]),
+            ("SASD AP service states", [
+                "systemctl", "--no-pager", "--all", "show",
+                "--property=Id,LoadState,ActiveState,SubState,Result,UnitFileState,Requires,BindsTo,After",
+                "--", "sasd-ap-firewall.service", "sasd-wlan-address.service", "sasd-hostapd.service", "sasd-dhcp.service", "sasd-sshd.service"]),
+        ]
+        expected = [{"label": label, "required": True,
+                     "argv": ["/usr/bin/timeout", "--kill-after=2s", "20s"] + argv}
+                    for label, argv in specs]
+        probe = tasks[1]
+        self.assertEqual(probe["loop"], expected)
+        self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+        self.assertIs(probe["changed_when"], False)
+        self.assertIs(probe["failed_when"], False)
+        self.assertIs(probe["check_mode"], False)
+        for task in tasks:
+            self.assertNotIn("become", task)
+            self.assertNotIn("ansible.builtin.shell", task)
+        self.assertEqual(playbook_runner.approved(identity, blob),
+                         [(row["label"], True) for row in expected])
+
 if __name__ == "__main__":
     unittest.main()

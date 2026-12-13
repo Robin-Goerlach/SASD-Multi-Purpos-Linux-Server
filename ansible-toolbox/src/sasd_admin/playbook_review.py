@@ -4,6 +4,7 @@ A matching digest pins code identity, not authorization or lab acceptance.
 Update only after reviewing the entire playbook and its result contract.
 """
 REVIEWED = {
+    "diagnose/network/sasd-ap-status": "ad75d34e8374edbe7c00b2e1fd907cb4df341566f9610febe45c2ab5bff5b9bb",
     "diagnose/filesystem/disk-usage": "f06c1caaaea9fc3568e8fe8441761ba8707db52ba3e7c1b0aa5bc69c017cd943",
     "diagnose/filesystem/root-breakdown": "6767fe2ce56ddf5dcbb527431135850b317d40b33648aa0e565fd910904d1ccb",
     "diagnose/filesystem/tmp-usage": "c0509dd2ef69f6f6bfc8ff33fb67575870cf109a676937a6814bfdc54a06facc",

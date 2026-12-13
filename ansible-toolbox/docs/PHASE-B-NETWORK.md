@@ -407,3 +407,95 @@ source addresses and operational reports outside Git.
 
 Next: Pi/WLAN diagnostics, reuse existing hardware/network tools and
 root AP design without changing the infrastructure configuration.
+
+## 0.32.5 — SASD AP unavailable: one independent diagnostic playbook
+
+0.32.4 passed all three push workflows. Scope review: Phase B had
+primarily refined existing commands/playbooks. This increment returns
+to the original individually callable incident playbooks and scripts
+rather than adding a new CLI or generic execution layer. The AP-specific
+diagnosis is separate from the generic interfaces/routes playbooks and
+from root sasd_ap.py deployment/status and sasd_health.py site checks.
+No dependency on the separate SCR project.
+
+New ID: diagnose/network/sasd-ap-status. From the trusted toolbox
+checkout, on a confirmed disposable target with existing non-root read
+access and verified SSH identity:
+
+    playbookctl run diagnose/network/sasd-ap-status lab01 -g --source-root . --confirm-diagnostic --format json
+
+The four required observations are fixed; no arbitrary interface,
+path, command or systemd unit is supplied by the caller:
+
+    iw dev
+    iw list
+    rfkill list wlan
+    systemctl --no-pager --all show --property=Id,LoadState,ActiveState,SubState,Result,UnitFileState,Requires,BindsTo,After -- sasd-ap-firewall.service sasd-wlan-address.service sasd-hostapd.service sasd-dhcp.service sasd-sshd.service
+
+The five exact unit names are from the existing root sasd_ap.py renderer.
+The AP status command reads selected state and dependency properties,
+not ExecStart, Environment, credentials or entire unit files. No
+hostapd.conf, WPA PSK, passphrase, client list or lease file read.
+iw dev may disclose existing SSID, MAC, channel and interface details;
+iw list may return large PHY capability reports. Treat all output as
+private; no commit of captured evidence. rfkill list wlan uses the
+documented legacy human-readable format, not parsed into a machine
+decision; the newer fixed-column output can be considered separately
+if structured radio-block results are needed.
+
+| Observation | Interpretation |
+| --- | --- |
+| iw dev has no interface | No interface observed, not proof hardware is absent |
+| iw list reports AP mode | Driver advertises capability, not proof of usable AP/channel |
+| Soft/hard block | Radio-block evidence, not permission to unblock |
+| sasd-wlan-address/hostapd unit inactive or failed | Unit state and dependency evidence, not a unique cause |
+| All five active | Service state only, not client association, DHCP or firewall verification |
+
+All four commands are required for a completed diagnostic collection on
+the intended SASD AP target. Missing tools, unit query failure, permissions,
+timeout and warnings follow existing runner failure/partial rules. A
+nonzero native status may suppress that probe's stdout in the runner;
+use independent svcctl status for each unit if detailed evidence is needed.
+Empty successful output is not interpreted as healthy. No automatic
+fault classification or provider selection. No new runtime requirement
+for the rest of the toolbox: iw and rfkill are prerequisites only for
+this AP playbook (already listed in root AP installation instructions).
+20-second timeouts per probe, existing controller report limits and
+single-host guard; actual target-side output bounds remain a release
+gate. An oversized PHY report may fail rather than be truncated as
+complete. Bookworm-first; real Pi hardware and other platforms unverified.
+
+Re-use separately when needed: hwctl info/firmware/throttling and
+diagnose/hardware/kernel-errors for model, firmware, power and driver
+evidence; diagnose/network/interfaces/routes/listeners and dhcpctl for
+IP and socket/lease context; svcctl status/dependencies and logctl unit
+for explicitly authorized service observations. A separate approved
+client-side test is needed to demonstrate association, DHCP assignment,
+SSH and DNS where intended. Never use a real WLAN outage to test
+automatic recovery. No scanning, radio unblock, AP reconfiguration,
+firmware load, service restart or network/firewall change; existing
+console-only deployment/rollback rules stay binding.
+
+References:
+https://wireless.docs.kernel.org/en/latest/en/users/documentation/iw.html
+https://manpages.debian.org/bookworm/rfkill/rfkill.8.en.html
+
+### Proposed acceptance, not executed
+
+| Case | Expected |
+| --- | --- |
+| Disposable supported Pi with configured AP | Four observations compare with independent console |
+| Radio blocked / wrong mode | Visible state, no unblock or interface change |
+| Missing wireless device / unsupported AP | Evidence only, no false health assertion |
+| Missing or failed AP units | State or failed query; separate unit observations |
+| Missing tool, denied permission, timeout, large report | Existing runner incomplete/failed |
+| Active units but client cannot connect | No inferred AP success; separate client-side verification |
+| Before/after configuration | No intentional changes |
+
+The new exact-command/hash/catalog regression test and existing runner
+tests exercise the contract, not actual Wi-Fi. Development container
+does not provide iw, rfkill or Ansible, and PID 1 is not systemd; no
+native AP query or SSH/hardware acceptance was run. No production changes.
+Keep the next increments similarly narrow: a specific redundant-path
+incident with independent observations, then explicit verification,
+without creating a failover framework or additional CLI family.

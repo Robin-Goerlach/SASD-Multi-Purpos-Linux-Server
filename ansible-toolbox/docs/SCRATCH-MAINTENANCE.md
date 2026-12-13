@@ -107,3 +107,10 @@ Record exact versions, producer release evidence, private identities,
 native result and independent capacity, sentinel files and directory
 identity. Restore snapshot between cases. No producer lifecycle or
 concurrency integration, actual SSH or production acceptance yet.
+
+## 0.31.11 consolidation
+
+Recheck directory and exact file mount immediately before unlink. A skipped
+unlink is valid only if the initial capacity threshold was already met;
+otherwise require actual invocation with zero exit and absence of the file.
+No atomic guarantee, no automatic retry.

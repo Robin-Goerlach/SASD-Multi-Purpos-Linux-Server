@@ -97,3 +97,16 @@ Record exact versions, native result, capacity and file inventory,
 metadata and installed package state. Restore snapshot between cases.
 No actual cleanup in CI, no acceptance of Leap 15.x/Tumbleweed or
 other versions. Native path/lock behavior and real SSH remain open.
+
+## 0.31.11 reviewed mount and action evidence
+
+Check mode now reports mount_identity (mount ID, major:minor, target).
+Before apply add sasd_zypper_expected_mount_identity as the exact JSON string
+from the independently reviewed preview. This is required even if the
+capacity goal is already met. Apply compares the full observation and
+rechecks it immediately before the action, then after. A matching mount
+name alone is insufficient. These are namespace-local observations, not
+an atomic lock or protection against remount races; the maintenance window
+remains mandatory. A skipped cleanup is accepted only when the initial
+capacity condition was already met. An expected action must have run and
+returned zero. The actual final capacity condition is still required.

@@ -80,3 +80,16 @@ postcheck is unknown. Delta may reflect other activity.
 Record exact versions, cache file inventory, native rc, capacity, metadata
 and package state. Restore snapshot between cases. No cleanup run in CI.
 AlmaLinux, other DNF versions and Zypper remain separate validation targets.
+
+## 0.31.11 reviewed mount and action evidence
+
+Check mode now reports mount_identity (mount ID, major:minor, target).
+Before apply add sasd_dnf_expected_mount_identity as the exact JSON string
+from the independently reviewed preview. This is required even if the
+capacity goal is already met. Apply compares the full observation and
+rechecks it immediately before the action, then after. A matching mount
+name alone is insufficient. These are namespace-local observations, not
+an atomic lock or protection against remount races; the maintenance window
+remains mandatory. A skipped cleanup is accepted only when the initial
+capacity condition was already met. An expected action must have run and
+returned zero. The actual final capacity condition is still required.

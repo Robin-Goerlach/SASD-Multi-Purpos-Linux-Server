@@ -1,4 +1,4 @@
-# Playbook development — 0.31.10
+# Playbook development — 0.31.11
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -22,7 +22,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.8 | H14 fixed failed HTTP fixture | one authorized start and independent state/HTTP checks; two placeholders unchanged |
 | 0.31.9 | H14 inactive HTTP fixture | separate running intent and no administrative hold; one start, independent verification; one placeholder unchanged |
 | 0.31.10 | H15 fixed synthetic log fixture | exact descriptor/inode and write verification; seven candidates, no runner apply |
-| next | Phase A consolidation | code/security review, coverage matrix, lab preparation and unresolved original hitlist; no production release |
+| 0.31.11 | Phase A maintenance evidence review | full mount observations, reviewed cache mount identities, skip/action consistency, pre-HTTP state gate, native synthetic assertion tests |
+| next | Phase A coverage and lab preparation | original H/G hitlist reconciliation, practical test plan, remaining review; no production release |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

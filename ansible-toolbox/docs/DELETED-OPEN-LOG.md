@@ -120,3 +120,9 @@ inode IDs, PID, native status, file growth and capacity evidence. Real
 service-specific reopen (nginx, rsyslog etc.) requires separate provider
 review and evidence policy; none supported by this candidate. No H15
 acceptance claim. Consolidation is the next development block.
+
+## 0.31.11 consolidation
+
+Validate numeric mount ID and major:minor and re-observe both directory and
+replacement mount immediately before reload. Same-name remounts can change
+identity; observations remain non-atomic and namespace-local.

@@ -99,3 +99,11 @@ whole positive apply path. Record exact versions, before/after unit state,
 native result, HTTP condition and private journal evidence on the VM.
 Restore snapshot between cases. General service activation remains out of
 scope; no release or H14 acceptance claim.
+
+## 0.31.11 consolidation
+
+Require the reviewed active/running state before contacting the fixture
+HTTP endpoint. If the start is skipped, require the initial running state
+and unchanged observed MainPID/InvocationID through verification. If the
+initial state required action, skipped or missing native execution is not
+success. The existing independent final HTTP and state conditions remain.

@@ -1,4 +1,4 @@
-# Development status — 0.31.10
+# Development status — 0.31.11
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -96,7 +96,8 @@ remain substantial.
 | 0.31.7 | H06 single explicitly released scratch file, identity/mount and capacity checks; three push CI workflows passed; lab pending |
 | 0.31.8 | H14 fixed failed HTTP fixture, one start and independent function/state checks; three push CI workflows passed; lab pending |
 | 0.31.9 | H14 separate inactive fixture activation, explicit desired state and no administrative hold; three push CI workflows passed; lab pending |
-| 0.31.10 | H15 fixed synthetic log reload and independent descriptor/write checks; all seven candidates implemented-unverified; CI and lab pending |
+| 0.31.10 | H15 fixed synthetic log reload and independent descriptor/write checks; all seven candidates implemented-unverified; three push CI workflows passed; lab pending |
+| 0.31.11 | Maintenance evidence consolidation: reviewed mount identities, action/skip consistency and synthetic assertion regression matrix; CI and lab pending |
 | next | review remaining Phase A gaps, then Phase B network/infrastructure; no generalized policy or remediation engine; parallel lab acceptance and remote output/privacy review remain required before release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 

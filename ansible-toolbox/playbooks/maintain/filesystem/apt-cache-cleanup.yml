@@ -105,14 +105,18 @@
         fail_msg: "Nested cache mount or unavailable mount evidence."
     - name: Observe affected filesystem
       ansible.builtin.command:
-        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, TARGET, -T, /var/cache/apt/archives]
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, 'ID,MAJ:MIN,TARGET', -T, /var/cache/apt/archives]
       register: apt_mount_before
       changed_when: false
       check_mode: false
     - name: Require exact approved mount
       ansible.builtin.assert:
         that:
-          - apt_mount_before.stdout == sasd_apt_expected_mount
+          - "apt_mount_before.stdout_lines | length == 1"
+          - "apt_mount_before.stdout.split() | length == 3"
+          - "apt_mount_before.stdout.split()[0] is match('^[0-9]+$')"
+          - "apt_mount_before.stdout.split()[1] is match('^[0-9]+:[0-9]+$')"
+          - "apt_mount_before.stdout.split()[2] == sasd_apt_expected_mount"
         fail_msg: "Cache is not on the filesystem specified by the operator."
     - name: Refuse unexpected entries in download cache
       ansible.builtin.command:
@@ -142,6 +146,9 @@
           - '1'
           - -uid
           - '0'
+          - '!'
+          - -perm
+          - /022
           - '('
           - -name
           - '*.deb'
@@ -199,9 +206,29 @@
           available_before_bytes: "{{ apt_df_before.stdout_lines[1].split()[0] | int }}"
           cache_before_allocated_bytes: "{{ apt_du_before.stdout.split()[0] | int }}"
           expected_mount: "{{ sasd_apt_expected_mount }}"
+          mount_identity: "{{ apt_mount_before.stdout }}"
           minimum_available_bytes: "{{ sasd_apt_min_available_bytes }}"
           action_needed: "{{ (apt_df_before.stdout_lines[1].split()[0] | int) < sasd_apt_min_available_bytes }}"
           note: "Check mode measures only; no APT simulation or native lock acquisition."
+    - name: Require reviewed mount identity before apply
+      ansible.builtin.assert:
+        that:
+          - sasd_apt_expected_mount_identity is defined
+          - sasd_apt_expected_mount_identity == apt_mount_before.stdout
+        fail_msg: "Review exact mount identity from check mode before apply."
+      when: not ansible_check_mode
+    - name: Re-observe mount immediately before cleanup
+      ansible.builtin.command:
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, 'ID,MAJ:MIN,TARGET', -T, /var/cache/apt/archives]
+      register: apt_mount_recheck
+      changed_when: false
+      when: not ansible_check_mode
+    - name: Require unchanged mount before cleanup
+      ansible.builtin.assert:
+        that:
+          - apt_mount_recheck.stdout == apt_mount_before.stdout
+        fail_msg: "Affected mount changed; no action."
+      when: not ansible_check_mode
     - name: Attempt native obsolete package archive cleanup only if needed
       ansible.builtin.command:
         argv:
@@ -231,7 +258,7 @@
         - (apt_df_before.stdout_lines[1].split()[0] | int) < sasd_apt_min_available_bytes
     - name: Re-observe mount after attempted or unnecessary action
       ansible.builtin.command:
-        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, TARGET, -T, /var/cache/apt/archives]
+        argv: [/usr/bin/timeout, --kill-after=2s, 20s, /usr/bin/findmnt, -rn, -o, 'ID,MAJ:MIN,TARGET', -T, /var/cache/apt/archives]
       register: apt_mount_after
       changed_when: false
       when: not ansible_check_mode
@@ -276,7 +303,7 @@
     - name: Require successful action if attempted and actual capacity condition
       ansible.builtin.assert:
         that:
-          - (apt_cleanup.skipped | default(false)) or (apt_cleanup.rc | default(-1) == 0)
+          - "(((apt_df_before.stdout_lines[1].split()[0] | int) >= sasd_apt_min_available_bytes) and (apt_cleanup.skipped | default(false) is sameas true)) or (((apt_df_before.stdout_lines[1].split()[0] | int) < sasd_apt_min_available_bytes) and not (apt_cleanup.skipped | default(false)) and (apt_cleanup.rc | default(-1) == 0))"
           - (apt_df_after.stdout_lines[1].split()[0] | int) >= sasd_apt_min_available_bytes
         fail_msg: "APT failed or capacity goal not met. Inspect evidence; do not retry automatically."
       when: not ansible_check_mode

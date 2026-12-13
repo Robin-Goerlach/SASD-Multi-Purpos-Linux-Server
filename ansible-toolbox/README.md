@@ -174,3 +174,7 @@ H14 separates clean inactive/dead from failed state. The same pinned HTTP fixtur
 ## Version 0.31.10 — Deleted-open synthetic log reopen
 
 H15 implements a fixed disposable Debian 12 fixture reload, exact deleted descriptor and replacement inode checks, stable service identity and continued writes. No deletion, truncation, restart, arbitrary signals or production log handling. See [Deleted-open log](docs/DELETED-OPEN-LOG.md). All seven maintenance candidates exist, none accepted or executable through playbookctl. Consolidate before Phase B.
+
+## Version 0.31.11 — Phase A maintenance evidence consolidation
+
+Seven candidates reviewed for action/skip consistency, pre/post evidence and mount identity where applicable. Package-cache apply now requires the reviewed mount_identity from check mode. No new operations, dependencies or production authorization. See [Consolidation](docs/PHASE-A-CONSOLIDATION.md).

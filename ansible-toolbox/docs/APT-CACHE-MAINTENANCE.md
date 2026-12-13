@@ -118,3 +118,17 @@ Record exact commit, versions, before/after package database, list metadata,
 cache file inventory, native result, independent verification and all
 failures. Restore snapshot between cases. No acceptance claim from syntax
 or static tests. DNF/Zypper and broader Debian versions remain separate.
+
+## 0.31.11 reviewed mount and action evidence
+
+Check mode now reports mount_identity (mount ID, major:minor, target).
+Before apply add sasd_apt_expected_mount_identity as the exact JSON string
+from the independently reviewed preview. This is required even if the
+capacity goal is already met. Apply compares the full observation and
+rechecks it immediately before the action, then after. A matching mount
+name alone is insufficient. These are namespace-local observations, not
+an atomic lock or protection against remount races; the maintenance window
+remains mandatory. A skipped cleanup is accepted only when the initial
+capacity condition was already met. An expected action must have run and
+returned zero. The actual final capacity condition is still required.
+Group/other-writable archive files are now rejected.\n

@@ -133,3 +133,9 @@ See [Inactive service activation](INACTIVE-SERVICE-ACTIVATION.md). Separate disp
 ## K. H15 synthetic deleted-open log (0.31.10)
 
 See [Deleted-open log](DELETED-OPEN-LOG.md). Separate disposable Bookworm fixture experiment. Local Python process test is not a systemd reload or actual SSH acceptance. No production or baseline smoke mutation.
+
+## L. Phase A maintenance consolidation (0.31.11)
+
+[Consolidation](PHASE-A-CONSOLIDATION.md) adds mandatory mount-identity
+review for cache apply and negative action/skip consistency cases.
+The assertion-only CI matrix is not a native mutation/SSH acceptance.

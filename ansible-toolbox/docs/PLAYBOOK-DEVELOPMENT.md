@@ -1,4 +1,4 @@
-# Playbook development — 0.32.8
+# Playbook development — 0.33.0
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -34,7 +34,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.32.6 | Phase B redundant path incident | one independent snapshot of link, routing and optional nexthop objects; no path switching or redundancy verdict |
 | 0.32.7 | Phase B bound TCP verification | existing verifyctl tcp with paired source/device arguments and independent evidence; no fallback, failover or new command |
 | 0.32.8 | Phase B integration candidate | bilingual incident/acceptance matrix and native loopback regression cases; no runtime changes |
-| next | Phase B development merge review | explicit decision after CI and diff review; then Phase C concrete security diagnostics |
+| 0.33.0 | Phase C suspicious SSH authentication | one independent diagnostic playbook for visible authentication samples, service units and TCP listeners; no blocking |
+| next | Phase C suspicious outgoing connections | review existing socket/process evidence and add only a concrete read-only incident operation |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

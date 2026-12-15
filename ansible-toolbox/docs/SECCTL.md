@@ -80,3 +80,7 @@ probes, native local Ansible account inspection and disposable authorized_keys
 fixture. No privileged native sshd/nft, actual SSH or production hosts.
 Debian Bookworm, Rocky and openSUSE acceptance still required.
 
+
+## 0.33.0 SSH incident playbook
+
+See [Phase C security](PHASE-C-SECURITY.md). Existing secctl commands remain unchanged; the dedicated playbook includes separate visible accepted and failed authentication samples for the three known units, loaded service units and TCP listeners, without automatic blocking or configuration inspection.

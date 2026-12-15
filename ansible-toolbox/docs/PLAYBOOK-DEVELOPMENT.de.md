@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.8; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.0; historische Quellstandangabe beibehalten. -->
 
-# Playbook-Entwicklung — 0.32.7
+# Playbook-Entwicklung — 0.33.0
 
 Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos eingefroren; Laborabnahme und verbleibende Remote-Ressourcen-/Datenschutzprüfung sind weiterhin Freigabevoraussetzungen. Der Monitoringserver bleibt ein separater Aufrufer.
 
@@ -34,7 +34,8 @@ Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos e
 | 0.32.6 | Phase-B-Störung redundanter Pfade | eine unabhängige Momentaufnahme von Link, Routing und optionalen Nexthop-Objekten; keine Pfadumschaltung oder Redundanzbewertung |
 | 0.32.7 | Phase B gebundene TCP-Verifikation | bestehendes verifyctl tcp mit gepaarten Quell-/Geräteargumenten und unabhängigen Nachweisen; keine Ausweichverbindung, kein Failover oder neues Kommando |
 | 0.32.8 | Phase-B-Integrationskandidat | zweisprachige Störungs-/Abnahmematrix und native Loopback-Regressionen; keine Laufzeitänderungen |
-| als Nächstes | Phase-B-Entwicklungsmerge prüfen | explizite Entscheidung nach CI- und Diff-Prüfung; danach konkrete Phase-C-Sicherheitsdiagnosen |
+| 0.33.0 | Phase C auffällige SSH-Authentifizierung | eigenständiges Diagnose-Playbook für sichtbare Authentifizierungsstichproben, Dienst-Units und TCP-Listener; keine Sperren |
+| als Nächstes | Phase C auffällige ausgehende Verbindungen | vorhandene Socket-/Prozessnachweise prüfen, nur konkrete rein lesende Störungsoperation ergänzen |
 | später | Phase B–D | Netzwerk, Sicherheit, Backup-/Speicher-/Anwendungswiederherstellung, Konsolengrenzen |
 | bedingt | Phase E–F | anbieterspezifische und risikoreiche/manuelle Fälle; nicht automatisch ausführbar |
 

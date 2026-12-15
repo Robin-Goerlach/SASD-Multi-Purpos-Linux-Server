@@ -1,0 +1,25 @@
+---
+- name: "SSH-Authentifizierung: sichtbare Journalmeldungen, Dienste und TCP-Listener"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: "Require exactly one inventory target"
+      ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
+    - name: "Run bounded read-only probes"
+      ansible.builtin.command: {"argv":"{{ item.argv }}"}
+      loop: [{"label":"Recent visible SSH authentication failures","argv":["/usr/bin/timeout","--kill-after=2s","20s","journalctl","--boot=0","--no-pager","--lines=100","--output=short-iso","--unit=ssh.service","--unit=sshd.service","--unit=sasd-sshd.service","--case-sensitive=yes","--grep=Failed (password|publickey|keyboard-interactive)|Invalid user|authentication failure|maximum authentication attempts exceeded"],"required":false},{"label":"Recent visible SSH accepted authentication","argv":["/usr/bin/timeout","--kill-after=2s","20s","journalctl","--boot=0","--no-pager","--lines=100","--output=short-iso","--unit=ssh.service","--unit=sshd.service","--unit=sasd-sshd.service","--case-sensitive=yes","--grep=Accepted (publickey|password|keyboard-interactive|hostbased|gssapi-with-mic)"],"required":false},{"label":"Loaded SSH service units","argv":["/usr/bin/timeout","--kill-after=2s","20s","systemctl","--no-pager","--full","--plain","--no-legend","list-units","--all","--type=service","--","ssh.service","sshd.service","sasd-sshd.service"],"required":false},{"label":"Listening TCP sockets","argv":["/usr/bin/timeout","--kill-after=2s","20s","ss","-H","-lnt"],"required":true}]
+      loop_control: {"label":"{{ item.label }}"}
+      register: "sasd_probe"
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: "Report each probe and return code"
+      ansible.builtin.debug: {"msg":{"probe":"{{ item.item.label }}","rc":"{{ item.rc | default(-1) }}","stdout":"{{ item.stdout | default('') }}","stderr":"{{ item.stderr | default(item.msg | default('')) }}"}}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+    - name: "Fail if a required probe did not complete"
+      ansible.builtin.assert: {"that":["item.rc | default(-1) == 0"],"fail_msg":"Required probe failed or timed out; do not treat diagnosis as complete."}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+      when: "item.item.required"

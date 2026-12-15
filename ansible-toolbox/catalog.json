@@ -266,6 +266,13 @@
       "description": "Redundante Netzwerkpfade: Link-/Bonding-Details, alle IPv4-/IPv6-Routingtabellen und optionale Nexthop-Objekte; keine Umschaltung",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/ssh-authentication",
+      "path": "playbooks/diagnose/security/ssh-authentication.yml",
+      "description": "SSH-Authentifizierung: begrenzte sichtbare Fehlversuchs-/Accepted-Meldungen, bekannte SSH-Dienste und TCP-Listener; keine Sperren oder Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

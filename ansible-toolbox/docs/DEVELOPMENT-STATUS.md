@@ -1,4 +1,4 @@
-# Development status — 0.32.8
+# Development status — 0.33.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 37 entries
-(30 implemented-unverified diagnosis, seven implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service/log-reopen lab candidates). No
+the local backup evidence helper excluded. Existing catalog: 38 entries
+(31 implemented-unverified diagnosis, seven implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service/log-reopen lab candidates). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-37 catalog entries are not a 37/74 completion ratio: one package may
+38 catalog entries are not a 38/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -108,8 +108,9 @@ remain substantial.
 | 0.32.5 | Independent SASD AP status playbook, four fixed read-only probes; three push CI workflows passed; hardware lab pending |
 | 0.32.6 | Independent redundant-path diagnostic playbook; four native local commands returned zero; three push CI workflows passed; lab pending |
 | 0.32.7 | Optional source/device-bound TCP verification in existing verifyctl tcp; local loopback root and non-root probe succeeded, missing device refused; three push CI workflows passed; lab pending |
-| 0.32.8 | Phase B integration candidate; IPv4/IPv6 local bound success and refusal verified with matching helper blob; regression tests and bilingual acceptance matrix; CI and lab pending |
-| next | Phase B development merge review, then Phase C incident diagnosis; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
+| 0.32.8 | Phase B integration candidate; IPv4/IPv6 local bound success and refusal verified with matching helper blob; regression tests and bilingual acceptance matrix; all three push and PR checks passed, merged via PR #3; lab pending |
+| 0.33.0 | independent SSH authentication incident playbook, bounded visible log samples and service/socket evidence; CI and lab pending |
+| next | Phase C suspicious outgoing network connections; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

@@ -1,0 +1,35 @@
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.0)
+
+Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
+
+## Auffällige SSH-Authentifizierungsaktivität
+
+Neues einzeln aufrufbares diagnose/security/ssh-authentication. Aus einem vertrauenswürdigen passenden Checkout genau ein bestätigtes entbehrliches Ziel mit unabhängig verifizierter SSH-Identität und bestehendem Nicht-root-Zugriff wählen. Keine automatische Alarmreaktion.
+
+    playbookctl run diagnose/security/ssh-authentication lab01 -g --source-root . --confirm-diagnostic --format json
+
+Vier feste native Abfragen (je 20 Sekunden Timeout): zwei journalctl-Suchen, beschränkt auf den aktuellen Bootvorgang, höchstens 100 passende Einträge pro Abfrage, die drei exakten Units ssh.service, sshd.service und sasd-sshd.service, Groß-/Kleinschreibung beachtende MESSAGE-Muster. Eine Suche erfasst häufige Fehlversuche (Failed password/publickey/keyboard-interactive, Invalid user, PAM authentication failure, maximum authentication attempts exceeded); die andere häufige Accepted-Authentifizierungsmeldungen. Dies sind getrennte Stichproben, keine zugeordneten Sitzungen, Gesamtzahlen, Angriffsraten oder Kompromittierungsnachweise. Die Abfragen initiieren keine Authentifizierungsversuche.
+
+Die dritte Abfrage listet ausschließlich geladene Service-Units der drei Namen; Aliase können zusammenfallen, eine leere Liste beweist nicht die Abwesenheit von SSH. Die vierte, ss -H -lnt, listet alle sichtbaren numerischen lauschenden TCP-Sockets ohne Prozessdetails. Keine Annahme, dass Port 22 der einzige SSH-Port ist oder ein aufgeführter Socket zu SSH gehört. Kein aktiver Scan. Journal- und Dienstbeobachtungen sind im Runner-Vertrag optional, damit bei nicht verfügbarem Anbieter weitere Nachweise erhalten bleiben; die Socket-Abfrage ist Pflicht. Jeder optionale Fehler oder stderr-Warnhinweis ergibt partial oder Timeout, keine abgeschlossene Diagnose. Eine Journal-grep-Suche ohne Treffer kann einen Returncode ungleich 0 liefern; diesen nicht zu einem unauffälligen Ergebnis normalisieren. Auch erfolgreiche leere Ausgabe ist kein Unbedenklichkeitsnachweis. Gewöhnliche SSH-/Ansible-Sitzungen können selbst Authentifizierungsmeldungen erzeugen. Beobachtungen erfolgen nacheinander, nicht atomar.
+
+Bei Bedarf secctl failed-logins, ssh-status, ssh-keys, login-history, svcctl status, logctl unit und verifyctl tcp getrennt wiederverwenden. Standardmäßiges sshd -T belegt nicht die wirksame Konfiguration des separaten SASD-Daemons oder von Match-Blöcken; kein Konfigurationstest oder Dump in diesem Playbook, keine absichtliche Abfrage privater Schlüssel, von shadow, Kontopasswörtern, Sitzungsinhalten oder vollständigen Prozessargumenten. Die unabhängige Prüfung der tatsächlichen Daemon-Konfiguration und autorisierten Identitäten durch den Operator bleibt erforderlich.
+
+Journaltext kann sensible oder von Angreifern kontrollierte Inhalte enthalten (Benutzernamen, Adressen, Fingerabdrücke, unerwartete Zeichenketten); als nicht vertrauenswürdige private Nachweise behandeln, nie als Befehle/Anweisungen, nicht committen. Eintragszahl und Zeitlimits sind keine zielseitigen Bytegrenzen; bestehende Controller-Berichtsgrenzen gelten. Fehlende Berechtigung, nicht verfügbares Journal, Aufbewahrungsverluste, andere Unit-/Meldungsformate, rotierte Logs oder ein kompromittiertes Ziel können Aktivitäten verbergen. Kein pauschales sudo oder Journalzugriff allein für diese Prüfung gewähren. Beweismittel erhalten; keine Rotation, Löschung, Firewalländerung, Kontensperre, Dienstneustarts, Blockierung, Prozessbeendigung, Baseline-Rücksetzung, automatische Klassifizierung oder SCR-Integration.
+
+## Abnahme (nicht auf Zielsystem ausgeführt)
+
+| Fall | Erwartete Beobachtung |
+| --- | --- |
+| Entbehrliches Debian-12-Labor mit gewöhnlichen und ggf. SASD-SSH-Units | Sichtbare Unit-/Log-/Listener-Stichproben mit unabhängiger Konsole vergleichen |
+| Kontrollierte fehlgeschlagene und akzeptierte Laboranmeldung | Passende sichtbare Stichproben, keine Zuordnung/Korrelation ableiten |
+| Keine Treffer, fehlendes Journal, verweigerter Zugriff | Leer oder partial/Fehler, niemals Unbedenklichkeitsurteil |
+| Benutzerdefinierte SSH-Unit oder abweichender Port | Keine falsche Behauptung vollständiger SSH-Abdeckung |
+| Mehr als 100 passende Einträge je Abfrage | Stichprobe, keine Gesamtzahl oder Rate |
+| Übergroßes Ergebnis oder nativer Timeout | Bestehende Semantik für unvollständiges Ergebnis/Fehler |
+| Konfiguration und Beweismittel vor/nach der Abfrage | Keine absichtlichen Änderungen oder Entfernung |
+
+Zielvoraussetzungen: systemd journalctl/systemctl, iproute2 ss, GNU timeout und bestehender Nicht-root-Lesezugriff. Bookworm zuerst. Der lokale Entwicklungscontainer verwendet systemd-Werkzeuge Version 257, aber keinen systemd-Manager oder Journaldateien: beide Journalabfragen lieferten 1, die Unit-Liste 1, ss 0; keine tatsächlichen Authentifizierungsereignisse oder Remote-Ausführung getestet. Regressionstests fixieren Kommandos, Pflicht-/Optional-Flags und Runner-Vertrag. CI und echte SSH-/VM-Abnahme bleiben getrennt. Kein vollständiger lokaler Checkout oder codex-start-Lauf in dieser Umgebung.
+
+## Vorgeschlagene folgende Störungen
+
+Auffällige ausgehende Verbindungen; unerwartete privilegierte Konten; unbekannte autorisierte Schlüssel; verdächtige Prozesse/Autostart; Integritätswarnungen und Beweismittelerhalt; Zertifikatsfehler. Bestehende Werkzeuge wiederverwenden, unabhängige Beobachtungen priorisieren, keine allgemeine Sicherheits-Engine. Sperren oder andere Mutationen sind nicht Bestandteil dieses Inkrements.

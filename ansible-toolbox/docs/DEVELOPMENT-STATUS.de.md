@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. -->
+<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.7; historische Quellstandangabe beibehalten. -->
 
-# Entwicklungsstand — 0.32.6
+# Entwicklungsstand — 0.32.7
 
 Dies ist eine Momentaufnahme der Implementierung, keine Abnahme. Die ursprüngliche Grundlagen-Hitliste G01–G36 und die Szenario-Arbeitspakete H01–H74 bleiben die Planungsreferenz; eine CLI-Operation nicht als abgeschlossenes H-Paket zählen.
 
@@ -80,8 +80,9 @@ Der Monitoringserver bleibt ein separates Projekt. Aus Kommandoanzahlen lässt s
 | 0.32.3 | Phase-B-Validierung generierter DHCP-Optionen und aufgezeichneter Lease-Anomalien; drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.32.4 | Phase-B-Zeitdienstanbieter-Details; lokales date erfolgreich, timedated nicht verfügbar, chronyc fehlt; drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.32.5 | unabhängiges SASD-AP-Zustands-Playbook, vier feste rein lesende Abfragen; drei Push-CI-Workflows bestanden; Hardwarelabor ausstehend |
-| 0.32.6 | unabhängiges Redundanzpfad-Diagnose-Playbook; vier native lokale Kommandos lieferten null als Returncode; CI und Labor ausstehend |
-| als Nächstes | Phase B unabhängige Endpunktverifikation; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
+| 0.32.6 | unabhängiges Redundanzpfad-Diagnose-Playbook; vier native lokale Kommandos lieferten 0 als Returncode; drei Push-CI-Workflows bestanden; Labor ausstehend |
+| 0.32.7 | optionale quell-/gerätegebundene TCP-Verifikation in bestehendem verifyctl tcp; lokale Loopback-Abfrage als root und Nicht-root erfolgreich, fehlendes Gerät verweigert; CI und Labor ausstehend |
+| als Nächstes | Phase-B-Konsolidierung und Abnahmeprüfung; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
 | zurückgestellt | Btrfs-spezifische Dateisystem-/Subvolume-/Scrub-Berichte bei Bedarf realer Hosts; keine Migrationsvoraussetzung |
 
 Release-Versionen nach 0.20 sind vorläufig. Ad-hoc-Umfang nach diesen Blöcken nicht weiter ausbauen; als Nächstes registrierte Wartungs-/Wiederherstellungs-Playbooks implementieren. Vollständige SQL-Diagnosen bleiben von einer separaten Zugangsdatenrichtlinie abhängig.

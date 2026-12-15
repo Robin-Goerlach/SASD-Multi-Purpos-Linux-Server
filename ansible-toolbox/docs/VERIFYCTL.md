@@ -66,3 +66,43 @@ active service state with a real disposable loopback HTTP mismatch and cover
 inactive, failed and unavailable service observations. See
 [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). No aggregation,
 retry or automatic recovery is introduced.
+
+## 0.32.7 — explicitly bound TCP verification
+
+Existing verifyctl tcp accepts optional --source-address and --interface
+together. No new CLI, command ID or mandatory package. The selected
+inventory address must be a literal IPv4/IPv6 address of the same family
+as the explicit source; no DNS names, scope IDs, link-local, multicast,
+unspecified, IPv4-mapped IPv6 or all-ones IPv4 broadcast addresses. Exact
+conventional Linux interface names (1–15 ASCII characters) only.
+
+    verifyctl tcp -g lab-bus-a --port 22 --source-address 192.0.2.20 --interface enp1s0 --format json
+    verifyctl tcp -g lab-bus-b --port 22 --source-address 198.51.100.20 --interface enp2s0 --format json
+
+Documentation addresses and interface names only; inventory entries
+must designate explicitly authorized endpoint IPs on the intended paths.
+The execution perspective is the controller's current network namespace.
+The child uses Linux SO_BINDTODEVICE and reads it back before connect,
+binds the source IP, attempts one TCP connection, then verifies the
+socket's actual local/peer addresses, destination port and device
+binding again. No unbound fallback, DNS lookup, shell, SSH, payload,
+protocol authentication or application verification. Normal TCP traffic
+and server logs are possible. Existing permission is required; do not
+grant root, sudo or CAP_NET_RAW just to pass the check. Unsupported or
+denied source/device binding returns 5; failed connection 4; timeout 6;
+malformed/inconsistent evidence 7. The existing bounded controller runner
+and a 5-second socket timeout apply. A failed connection is not proof
+the physical path is down; verification_passed is null on unavailable
+evidence (or omitted on pre-report errors). Require process and result
+exit 0, status ok, exact endpoint/condition and data.verification_passed
+true. No change to unbound TCP behavior. --dry-run validates the argument
+pair and addresses locally but never opens sockets or checks actual
+device existence/permissions. No claim that a source belongs to a
+specific NIC, that physical switches/cables are independent, that both
+directions take a particular path or that an IP endpoint identifies the
+same service/host. A local, virtual, tunneled or routed path can satisfy
+the socket condition. No simultaneous multi-host check, failover or
+routing change. See PHASE-B-NETWORK.md for lab acceptance.
+
+Linux socket documentation:
+https://man7.org/linux/man-pages/man7/socket.7.html

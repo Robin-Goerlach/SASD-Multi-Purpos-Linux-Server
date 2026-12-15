@@ -86,6 +86,7 @@ SPECIFIC = {
     "certificate.tls": ["Controller trust store and correct endpoint identity"],
     "hardware.throttling": ["Raspberry Pi device-tree model and vcgencmd"],
     "lvm.usage": ["Live device-mapper utilization counters (normal lvs, not --readonly)"],
+    "verify.tcp": ["Optional bound mode requires literal same-family IPs, Linux device binding and existing permission"],
     "verify.https": ["Controller trust store and correct endpoint identity"],
     "verify.dns": ["dig on target and explicitly authorized DNS server"],
     "verify.database": ["pg_isready or mariadb-admin on target; native liveness only"],

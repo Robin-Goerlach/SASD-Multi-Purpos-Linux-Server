@@ -1,4 +1,4 @@
-<!-- Deutsche Übersetzung von VERIFYCTL.md; Quellstand: 9a94434fc25fa07405d868aab2f12a321d126267. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. -->
+<!-- Deutsche Übersetzung von VERIFYCTL.md; Quellstand: 9a94434fc25fa07405d868aab2f12a321d126267. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.7; historische Quellstandangabe beibehalten. -->
 
 # verifyctl 0.24.0 – explizite Verifikationsbedingungen
 
@@ -24,3 +24,48 @@ data.verification_passed true = vorgegebene Bedingung beobachtet; false = beobac
 ## 0.31.3 Zustands- gegenüber Protokollverifikation
 
 Eine erfolgreiche Dienstzustandsprüfung darf eine fehlgeschlagene HTTP-/TLS-/DNS- oder andere unabhängig angeforderte Bedingung nicht überstimmen. Die Tests kombinieren jetzt einen synthetischen aktiven Dienstzustand mit einer tatsächlichen Abweichung eines entbehrlichen Loopback-HTTP-Servers und decken inaktive, ausgefallene und nicht verfügbare Dienstbeobachtungen ab. Siehe [Phase-A-Dienstnachweise](PHASE-A-SERVICE-VERIFICATION.md). Keine Aggregation, Wiederholung oder automatische Wiederherstellung wird eingeführt.
+
+## 0.32.7 — Explizit gebundene TCP-Verifikation
+
+Das bestehende verifyctl tcp akzeptiert optional --source-address und
+--interface gemeinsam. Keine neue CLI, Kommando-ID oder Pflichtabhängigkeit.
+Die ausgewählte Inventaradresse muss eine wörtliche IPv4-/IPv6-Adresse
+derselben Familie wie die explizite Quelladresse sein; keine DNS-Namen,
+Scope-IDs, Link-Local-, Multicast-, unspezifizierten, IPv4-gemappten
+IPv6- oder IPv4-Broadcast-Adressen 255.255.255.255. Nur exakte herkömmliche
+Linux-Schnittstellennamen (1–15 ASCII-Zeichen).
+
+    verifyctl tcp -g lab-bus-a --port 22 --source-address 192.0.2.20 --interface enp1s0 --format json
+    verifyctl tcp -g lab-bus-b --port 22 --source-address 198.51.100.20 --interface enp2s0 --format json
+
+Ausschließlich Dokumentationsadressen und Schnittstellennamen; Inventareinträge
+müssen ausdrücklich freigegebene Endpunkt-IP-Adressen der vorgesehenen
+Pfade bezeichnen. Ausführungsperspektive ist der aktuelle Netzwerk-Namespace
+des Controllers. Der Kindprozess nutzt Linux SO_BINDTODEVICE und liest
+die Bindung vor connect zurück, bindet die Quell-IP, versucht genau eine
+TCP-Verbindung und verifiziert anschließend die tatsächlichen lokalen
+und Peer-Adressen, den Zielport und erneut die Gerätebindung des Sockets.
+Keine ungebundene Ausweichverbindung, DNS-Auflösung, Shell, SSH,
+Nutzdatenübertragung, Protokollauthentifizierung oder Anwendungsverifikation.
+Normaler TCP-Verkehr und Serverlogs sind möglich. Bestehende Berechtigung
+ist erforderlich; kein root, sudo oder CAP_NET_RAW allein für diese Prüfung
+gewähren. Nicht unterstützte/verweigerte Quell-/Gerätebindung ergibt 5,
+fehlgeschlagene Verbindung 4, Timeout 6, fehlerhafte/widersprüchliche
+Nachweise 7. Bestehender begrenzter Controller-Runner und Socket-Timeout
+von 5 Sekunden gelten. Eine fehlgeschlagene Verbindung beweist keinen
+physischen Pfadausfall; verification_passed ist null bei nicht verfügbaren
+Nachweisen (oder fehlt bei Fehlern vor Berichtserstellung).
+Prozess- und Ergebnis-Exitcode 0, Status ok, exakten Endpunkt/exakte
+Bedingung und data.verification_passed true verlangen. Keine Änderung
+des ungebundenen TCP-Verhaltens. --dry-run validiert Argumentpaar und
+Adressen lokal, öffnet niemals Sockets und prüft nicht die tatsächliche
+Existenz/Berechtigung der Schnittstelle. Kein Nachweis, dass eine
+Quelladresse zu einer bestimmten NIC gehört, physische Switches/Kabel
+unabhängig sind, beide Richtungen einen bestimmten Pfad nehmen oder
+eine Endpunkt-IP denselben Dienst/Host identifiziert. Ein lokaler,
+virtueller, getunnelter oder gerouteter Pfad kann die Socket-Bedingung
+erfüllen. Keine gleichzeitige Multi-Host-Prüfung, Failover oder Routingänderung.
+Siehe PHASE-B-NETWORK.md für die Laborabnahme.
+
+Linux-Socket-Dokumentation:
+https://man7.org/linux/man-pages/man7/socket.7.html

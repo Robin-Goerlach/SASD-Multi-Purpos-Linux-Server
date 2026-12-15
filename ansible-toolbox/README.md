@@ -214,3 +214,7 @@ New `diagnose/network/sasd-ap-status` playbook covers one concrete incident: WLA
 ## Version 0.32.6 — independently callable redundant-path diagnosis
 
 New `diagnose/network/redundant-paths` bundles fixed link and route observations with optional kernel nexthop objects. Useful for separate network paths and bonding/multipath investigations. It does not identify a proven working backup path or perform failover. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md). Parallel German Markdown translations started separately; existing English originals retained.
+
+## Version 0.32.7 — independent bound TCP verification
+
+Existing verifyctl tcp accepts paired --source-address and --interface for one Linux device-bound connection to an explicitly authorized literal inventory IP. No new command, playbook count, dependency or automatic failover. See [VERIFYCTL.md](docs/VERIFYCTL.md), [deutsche Fassung](docs/VERIFYCTL.de.md) and [Phase B](docs/PHASE-B-NETWORK.md).

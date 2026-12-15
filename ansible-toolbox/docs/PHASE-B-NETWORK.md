@@ -577,3 +577,69 @@ bond-member change, failover or repair. The playbook observes only the
 current namespace, sequentially, not atomically. No physical topology
 or availability verdict; target-side resource/privacy acceptance remains
 open. Protect IP/MAC addresses and topology evidence outside Git.
+
+## 0.32.7 — independent TCP endpoint checks on selected controller devices
+
+0.32.6 and subsequent translation-only commits passed CI. Keep the
+redundant-paths diagnostic playbook unchanged. Add one narrowly scoped
+Python probe to the existing verifyctl tcp command rather than a new
+CLI, generic workflow or new playbook requiring arbitrary extra-vars.
+The two optional parameters must be used together. See
+[VERIFYCTL.md](VERIFYCTL.md) for precise requirements, result semantics,
+and [German version](VERIFYCTL.de.md). No root privilege request.
+
+Main Bus A/B example (illustrative reserved addresses, not SASD site
+settings): configure two private active inventory aliases pointing to
+the same intended remote service's separately authorized addresses,
+one per bus. From a controller already configured for both subnets:
+
+    verifyctl tcp -g lab-bus-a --port 22 --source-address 192.0.2.20 --interface enp1s0 --format json
+    verifyctl tcp -g lab-bus-b --port 22 --source-address 198.51.100.20 --interface enp2s0 --format json
+
+The operations run individually. They measure two socket conditions,
+not automatic failover or simultaneous availability. The bound mode
+requires literal same-family addresses and conventional interface names;
+uses the kernel socket option and source bind without modifying host
+configuration. A path binding cannot attest physical topology, source
+address assignment, actual egress or return path on all routed/virtual
+configurations, service identity or availability over time. Do not infer
+that a bond member or a particular ECMP next hop carried a flow from a
+successful bond/VRF/logical-device-bound connection. No route changes,
+interface changes, packet capture, forced failover, arbitrary commands,
+application payload or additional privileges. The ordinary unbound
+verifyctl tcp operation is unchanged. For remote target-side vantage
+points use an authorized controller on that network; this does not bind
+the SSH connection used by other playbooks.
+
+Local probe experiment: the isolated helper completed TCP connections
+to a disposable loopback listener on lo as root and as nobody, with
+observed peer address 127.0.0.1. A nonexistent device returned 5 with no
+output, and the listener accepted no subsequent connection. This is
+not a real redundant link, bond, physical failure or actual remote
+acceptance. No Ansible or real SSH execution. Added tests cover native
+loopback (conditional on existing binding permission), invalid preview
+inputs, exact child dispatch, no fallback on binding failure, strict
+result evidence including duplicate JSON keys, and no success on errors.
+CI and hardware acceptance remain separate.
+
+### Proposed lab acceptance (not executed)
+
+| Case | Expected condition |
+| --- | --- |
+| Two isolated physical networks and two authorized endpoint addresses | Separate successful bound observations; verify topology separately |
+| Operator disconnects one disposable lab link with console available | Test both independently; failed connection gives unknown verification, surviving path may still succeed |
+| Restore lab link by operator | Re-run both separately; no automated action or retry |
+| Two NICs on same switch or a virtual/bond device | No inferred physical independence from two successes |
+| Wrong source or missing/denied device | Fail binding, never fall back to ordinary TCP |
+| DNS alias, mismatched family, incomplete argument pair | Reject before connection |
+| Refused or timed-out TCP | No successful verification, no physical fault attribution |
+| Socket bound but service returns wrong application response | Separate application verification; TCP alone is insufficient |
+| Loss of controller management path | No report is not evidence that target is down |
+| Before/after network configuration | No intentional changes |
+
+Use existing interfaces/routes/redundant-paths playbooks when investigating
+a failed observation. For real physical path independence, compare
+approved topology, switch ports and link evidence and run controlled
+fault-injection only on a disposable lab, with an independent console.
+No new runner or SCR integration. Next: consolidate Phase B scope,
+documentation and acceptance gaps before merge; no production release.

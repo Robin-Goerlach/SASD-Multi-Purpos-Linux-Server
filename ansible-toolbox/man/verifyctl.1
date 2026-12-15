@@ -7,7 +7,7 @@ verifyctl \- explicit single-host verification conditions
 .SH COMMANDS
 .TP
 .B tcp
-Require --port.
+Require --port. Optional --source-address and --interface must be paired; literal same-family inventory/source IPs and Linux device binding required. No fallback or physical path guarantee. See VERIFYCTL.md.
 .TP
 .B http, https
 Require --port, --path and --expect-status; optional --name.

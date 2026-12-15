@@ -1,4 +1,4 @@
-# Development status — 0.31.13
+# Development status — 0.32.8
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -9,8 +9,8 @@ reference; do not count a CLI operation as a completed H package.
 0.28.0: all six CI runs succeeded. 0.29.0 implements a diagnostic-only native playbook runner.
 26 primary administration CLIs including inventory, sasdctl and playbookctl; 201 individual
 diagnostic command names, including reused implementations; aliases and
-the local backup evidence helper excluded. Existing catalog: 35 entries
-(28 implemented-unverified diagnosis, seven implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service/log-reopen lab candidates). No
+the local backup evidence helper excluded. Existing catalog: 37 entries
+(30 implemented-unverified diagnosis, seven implemented-unverified APT/DNF/Zypper/scratch/failed-service/inactive-service/log-reopen lab candidates). No
 production deployment or physical lab acceptance implied. Original full
 hitlist documents were supplied separately, not found in this branch.
 
@@ -45,7 +45,7 @@ growing collection.
 | F | H70–H74 | 5 | high-risk/manual recovery |
 
 A–D = 51 prioritized packages; E–F = 23 conditional/manual packages.
-35 catalog entries are not a 35/74 completion ratio: one package may
+37 catalog entries are not a 37/74 completion ratio: one package may
 combine several probes, one playbook can cover multiple scenarios, and
 some work is controller-side or manual only. Map existing playbooks and
 new primitives to H acceptance criteria before adding new files. Original
@@ -99,8 +99,17 @@ remain substantial.
 | 0.31.10 | H15 fixed synthetic log reload and independent descriptor/write checks; all seven candidates implemented-unverified; three push CI workflows passed; lab pending |
 | 0.31.11 | Maintenance evidence consolidation: reviewed mount identities, action/skip consistency and synthetic assertion regression matrix; three push CI workflows passed; lab pending |
 | 0.31.12 | Phase A coverage reconciliation and optional native diagnostic smoke; no maintenance execution; three push CI workflows passed; lab pending |
-| 0.31.13 | Final candidate scope review, installed-version preflight and stricter smoke evidence; CI and lab pending |
-| next | development PR review, remaining resource/privacy work and disposable Bookworm acceptance; then Phase B; no general engine or production release |
+| 0.31.13 | Final candidate scope review, installed-version preflight and stricter smoke evidence; three push CI workflows passed; merged via PR #2 as development baseline; lab pending |
+| 0.32.0 | Phase B route and policy evidence, existing playbook extended; three push CI workflows passed; lab pending |
+| 0.32.1 | Phase B detailed link and neighbor cache observations; three push CI workflows passed; lab pending |
+| 0.32.2 | Phase B local DNS resolver and NSS observations; three local probes passed, resolvectl unavailable; three push CI workflows passed; lab pending |
+| 0.32.3 | Phase B DHCP rendered-option validation and recorded lease anomalies; three push CI workflows passed; lab pending |
+| 0.32.4 | Phase B time provider detail; local date succeeded, timedated unavailable, chronyc absent; three push CI workflows passed; lab pending |
+| 0.32.5 | Independent SASD AP status playbook, four fixed read-only probes; three push CI workflows passed; hardware lab pending |
+| 0.32.6 | Independent redundant-path diagnostic playbook; four native local commands returned zero; three push CI workflows passed; lab pending |
+| 0.32.7 | Optional source/device-bound TCP verification in existing verifyctl tcp; local loopback root and non-root probe succeeded, missing device refused; three push CI workflows passed; lab pending |
+| 0.32.8 | Phase B integration candidate; IPv4/IPv6 local bound success and refusal verified with matching helper blob; regression tests and bilingual acceptance matrix; CI and lab pending |
+| next | Phase B development merge review, then Phase C incident diagnosis; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

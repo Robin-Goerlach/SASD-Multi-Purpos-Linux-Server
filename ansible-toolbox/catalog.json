@@ -102,14 +102,14 @@
     {
       "id": "diagnose/network/interfaces",
       "path": "playbooks/diagnose/network/interfaces.yml",
-      "description": "Linkstatus, Adressen, Statistik",
+      "description": "Linkstatus, Adressen, Detailstatistik und Nachbarschaftscache",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
     {
       "id": "diagnose/network/routes",
       "path": "playbooks/diagnose/network/routes.yml",
-      "description": "IPv4/IPv6-Routen und Regeln",
+      "description": "IPv4/IPv6: alle sichtbaren Routingtabellen und Policy-Regeln",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
@@ -123,14 +123,14 @@
     {
       "id": "diagnose/network/dns-local",
       "path": "playbooks/diagnose/network/dns-local.yml",
-      "description": "Lokale Resolver-Konfiguration",
+      "description": "Lokale Resolver-Konfiguration, NSS und Laufzeitstatus",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
     {
       "id": "diagnose/network/time-sync",
       "path": "playbooks/diagnose/network/time-sync.yml",
-      "description": "Systemzeit und Zeitsynchronisation",
+      "description": "Systemzeit, Synchronisationsstatus und Zeitquellen (timesyncd/Chrony)",
       "kind": "diagnose",
       "status": "implemented-unverified"
     },
@@ -250,6 +250,20 @@
       "id": "diagnose/system/process-limits",
       "path": "playbooks/diagnose/system/process-limits.yml",
       "description": "Systemweite Datei-Handle-, Thread- und PID-Grenzen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/sasd-ap-status",
+      "path": "playbooks/diagnose/network/sasd-ap-status.yml",
+      "description": "SASD-WLAN-AP: Funkinterface, AP-Fähigkeit, rfkill und fünf AP-Dienste (nur Diagnose)",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/network/redundant-paths",
+      "path": "playbooks/diagnose/network/redundant-paths.yml",
+      "description": "Redundante Netzwerkpfade: Link-/Bonding-Details, alle IPv4-/IPv6-Routingtabellen und optionale Nexthop-Objekte; keine Umschaltung",
       "kind": "diagnose",
       "status": "implemented-unverified"
     }

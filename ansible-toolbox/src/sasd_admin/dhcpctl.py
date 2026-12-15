@@ -6,6 +6,7 @@ import re
 import sys
 from . import logctl, svcctl
 from .cli_common import run_cli
+from .inventory import InventoryError, unique_json
 from .remote import RemoteError, ansible_probe
 
 DESCRIPTIONS = {
@@ -25,10 +26,10 @@ def need(condition):
 def report_view(command, raw):
     need(isinstance(raw, str) and len(raw) <= 262144)
     try:
-        document = json.loads(raw)
+        document = json.loads(raw, object_pairs_hook=unique_json)
         expected = {"observed_epoch"}
         if command in {"pool", "interfaces"}:
-            expected.add("pool")
+            expected.update({"pool", "options"})
         if command != "interfaces":
             expected.add("leases")
         need(isinstance(document, dict) and set(document) == expected)
@@ -62,17 +63,37 @@ def report_view(command, raw):
             network = ipaddress.IPv4Network(pool["network"])
             need(network.network_address < start <= end < network.broadcast_address
                  and re.fullmatch(r"[A-Za-z0-9_.-]{1,15}", pool["interface"]) is not None)
+            options = document["options"]
+            need(isinstance(options, dict) and set(options) == {
+                "router_suppressed", "dns_servers", "bind_interfaces", "authoritative", "lease_seconds"})
+            need(options["router_suppressed"] is True and options["bind_interfaces"] is True
+                 and options["authoritative"] is True and type(options["lease_seconds"]) is int
+                 and options["lease_seconds"] == 43200)
+            dns = options["dns_servers"]
+            need(isinstance(dns, list) and len(dns) <= 1)
+            for address in dns:
+                need(isinstance(address, str) and str(ipaddress.IPv4Address(address)) == address
+                     and not ipaddress.IPv4Address(address).is_unspecified
+                     and network.network_address < ipaddress.IPv4Address(address) < network.broadcast_address)
             data["configured_pool"] = pool
+            data["configured_dhcp_options"] = options
             data["effective_config_verified"] = False
+            data["client_options_verified"] = False
             if command == "pool":
                 capacity = int(end) - int(start) + 1
-                occupied = sum(start <= ipaddress.IPv4Address(address) <= end for address in active)
+                in_pool = {address: count for address, count in active.items()
+                           if start <= ipaddress.IPv4Address(address) <= end}
+                occupied = len(in_pool)
                 data.update(configured_addresses=capacity, recorded_active_addresses=occupied,
                             recorded_occupancy_percent=round(100 * occupied / capacity, 2),
                             addresses_without_active_record=capacity - occupied,
+                            recorded_active_addresses_outside_pool=len(active) - occupied,
+                            recorded_duplicate_active_addresses=sum(count > 1 for count in active.values()),
+                            recorded_expired_rows=sum(row["state"] == "expired" for row in leases),
+                            recorded_infinite_rows=sum(row["state"] == "infinite" for row in leases),
                             actual_available_addresses=None)
         return data
-    except (ValueError, KeyError, TypeError, RecursionError) as exc:
+    except (ValueError, KeyError, TypeError, RecursionError, InventoryError) as exc:
         raise RemoteError("Invalid DHCP evidence; no raw data disclosed.") from exc
 
 def execute(target, command, timeout):

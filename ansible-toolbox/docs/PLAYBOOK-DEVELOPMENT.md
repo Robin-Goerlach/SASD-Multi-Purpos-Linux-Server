@@ -1,4 +1,4 @@
-# Playbook development — 0.31.13
+# Playbook development — 0.32.8
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -25,7 +25,16 @@ release gates. The monitoring server remains a separate caller.
 | 0.31.11 | Phase A maintenance evidence review | full mount observations, reviewed cache mount identities, skip/action consistency, pre-HTTP state gate, native synthetic assertion tests |
 | 0.31.12 | Phase A coverage and lab preparation | H01–H17 mapping against archived list; G groups only; optional diagnostic runner smoke, no target acceptance |
 | 0.31.13 | Phase A integration candidate | scope comparison, version preflight before smoke, explicit review checklist |
-| next | development PR review and first Bookworm lab | preserve unaccepted status; no automatic merge or production rollout |
+| 0.32.0 | Phase B route/policy diagnosis | extend existing routes playbook; no network changes, keep Phase A acceptance open |
+| 0.32.1 | Phase B link and neighbor evidence | extend existing interfaces playbook; passive cache only; no link changes or reachability inference |
+| 0.32.2 | Phase B local DNS configuration and NSS evidence | extend existing dns-local; explicit active queries remain in dnsctl and verifyctl |
+| 0.32.3 | Phase B DHCP configured options and lease anomalies | extend existing dhcpctl pool/interfaces, no active lease exchange or new command |
+| 0.32.4 | Phase B time synchronization evidence | extend existing time-sync with timesyncd status and numeric Chrony tracking; no clock changes |
+| 0.32.5 | Phase B SASD AP incident | new independently callable diagnostic playbook for WLAN PHY, rfkill and fixed AP service chain; no network changes |
+| 0.32.6 | Phase B redundant path incident | one independent snapshot of link, routing and optional nexthop objects; no path switching or redundancy verdict |
+| 0.32.7 | Phase B bound TCP verification | existing verifyctl tcp with paired source/device arguments and independent evidence; no fallback, failover or new command |
+| 0.32.8 | Phase B integration candidate | bilingual incident/acceptance matrix and native loopback regression cases; no runtime changes |
+| next | Phase B development merge review | explicit decision after CI and diff review; then Phase C concrete security diagnostics |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 
@@ -130,3 +139,13 @@ See [Phase A service evidence](PHASE-A-SERVICE-VERIFICATION.md). Pending jobs ar
 ## 0.31.10 H15 deleted-open log
 
 [Deleted-open log](DELETED-OPEN-LOG.md) covers a fixed synthetic test writer, native reload, same invocation, exact descriptor switch and observed continued writes. No actual evidence deletion, generic signal or production support. All seven candidates are present; none lab-accepted. Consolidate safety, coverage and practical testing next, not a new framework.
+
+## Scope checkpoint 0.32.5
+
+The product is a collection of independently callable Ansible playbooks and
+small diagnostic/verification scripts. Existing primitives may be corrected
+for an actual incident, but new work should deliver a concrete, separately
+callable operation rather than indefinite CLI or runner expansion. Do not
+introduce a policy/scheduling layer or dependency on SCR. Keep network
+changes console-only. Count proven incident coverage, not CLI or file count.
+See PHASE-B-NETWORK.md for the dedicated AP diagnosis and remaining gaps.

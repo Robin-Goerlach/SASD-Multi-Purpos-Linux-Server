@@ -4,6 +4,8 @@ A matching digest pins code identity, not authorization or lab acceptance.
 Update only after reviewing the entire playbook and its result contract.
 """
 REVIEWED = {
+    "diagnose/network/redundant-paths": "c184e5ebc2b43740f2e03ee34cca8892bbd80304a92088d58205c81187672aa3",
+    "diagnose/network/sasd-ap-status": "ad75d34e8374edbe7c00b2e1fd907cb4df341566f9610febe45c2ab5bff5b9bb",
     "diagnose/filesystem/disk-usage": "f06c1caaaea9fc3568e8fe8441761ba8707db52ba3e7c1b0aa5bc69c017cd943",
     "diagnose/filesystem/root-breakdown": "6767fe2ce56ddf5dcbb527431135850b317d40b33648aa0e565fd910904d1ccb",
     "diagnose/filesystem/tmp-usage": "c0509dd2ef69f6f6bfc8ff33fb67575870cf109a676937a6814bfdc54a06facc",
@@ -18,11 +20,11 @@ REVIEWED = {
     "diagnose/services/failed-units": "927f35b574c17dd7d35590d54c6d50c1b125396713b5cf11c6bf92b6c76644a4",
     "diagnose/services/timers": "63b9170f8c80984a30e832efdcb3be8e23cbe8daba335e3765a4adc6e0db21e1",
     "diagnose/logging/journal-usage": "6c578ce149b3a034e7ff6873c5b7499628576e6bab85e431841e93b0825614a5",
-    "diagnose/network/interfaces": "7366e841684576c5c4b965b664cedc1c9a3f7594b2717937cb0a2a89f9318565",
-    "diagnose/network/routes": "845e1d48b8f208541ec06ecaee068284ce8455451057582d23d0d8fff72087a2",
+    "diagnose/network/interfaces": "9d2884adc2042584f07e920c731b261e1534182f460de7c2cfe912b2a6d314cd",
+    "diagnose/network/routes": "dbc045914352a4386b5a5b61ca45e0a22ef36301ad9965d99f0bf8a59e4fb9e5",
     "diagnose/network/listeners": "ea277faaae21d1a6b07007189e7e4793dbe0464ed012c5379917cb95e531e96a",
-    "diagnose/network/dns-local": "adf0973703a714fc768baf17fc1ee102b36b98e49091c2e142a2cb40f1b4ecef",
-    "diagnose/network/time-sync": "edb42b9fa233fa631a607ee5e78eab7b2a74bbb584901a0d0c51d1e54469e2af",
+    "diagnose/network/dns-local": "b54b12de6c86777b8b6b80e164c689dcedbbe3d26afc7993282757895017bf2c",
+    "diagnose/network/time-sync": "c8172f7a6c4eab2ed57e72da61e3b76aca85f1c7ef295be60dab21554a781eb3",
     "diagnose/security/firewall-status": "8f40840cb529e583cb97e485490deb0ffbfe5da70bad0dcd08b2ec41c886511f",
     "diagnose/packages/debian-health": "040ec4bae1ee3f6c29341b1089c2a1fdf775123a6eb7781a71136529de5abfac",
     "diagnose/hardware/kernel-errors": "f535bab93760164cc104d6946d1c1367b133c72927520507eb8e79d08dfbe092",

@@ -110,7 +110,9 @@ def validate(namespace, command, target, args):
         from . import verifyctl, certctl
         if command in {"tcp", "http", "https"}:
             verifyctl.port_number(take("port"))
-            if command != "tcp":
+            if command == "tcp":
+                verifyctl.tcp_path_parameters(target, take("source_address"), take("interface"))
+            else:
                 require(verifyctl.exact_path(take("path")), "Use a simple absolute path.")
                 expected = take("expect_status")
                 require(type(expected) is int and 200 <= expected <= 599, "Expected HTTP status must be 200..599.")

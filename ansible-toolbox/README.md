@@ -36,7 +36,7 @@ Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
 [Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md) und
 [Log-Wiederöffnung](docs/DELETED-OPEN-LOG.md). Keine geplanten Wartungsplatzhalter verbleiben.
-`playbookctl run` führt ausschließlich die 28 geprüften Diagnose-Playbooks aus.
+`playbookctl run` führt ausschließlich die 30 geprüften Diagnose-Playbooks aus.
 
 Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -54,7 +54,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 28 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 30 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -96,7 +96,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 28 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 30 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -186,3 +186,39 @@ The existing lab_smoke.py gains an explicit optional --playbook-source-root to e
 ## Version 0.31.13 — Phase A development integration candidate
 
 The lab smoke harness checks the fixed installed executables' versions before any preview or live probe. It rejects ambiguous numeric result fields and duplicate JSON keys. No production authorization or new operation. See [Phase A integration review](docs/PHASE-A-INTEGRATION-REVIEW.md).
+
+## Version 0.32.0 — Phase B network diagnosis
+
+Phase A development baseline 0.31.13 was merged through PR #2, not operationally accepted. The existing routes diagnosis now collects all visible IPv4/IPv6 route tables and policy rules for both families. No route changes, new CLI or maintenance dispatch. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.1 — Phase B interface diagnosis
+
+The existing interfaces playbook adds detailed link/statistics and passive ARP/IPv6 neighbor-cache evidence, including all neighbor states. No discovery, flush, link changes or health inference. Existing CLI and catalog size are unchanged. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.2 — Phase B local DNS diagnosis
+
+Extend dns-local with resolver path/link evidence, the NSS hosts policy and optional systemd-resolved runtime status. Remove the implicit localhost lookup; approved active queries remain explicit dnsctl/verifyctl operations. No resolver changes or cache flush. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.3 — Phase B DHCP diagnosis
+
+Extend existing dhcpctl pool/interfaces with strict SASD rendered DHCP option evidence, recorded out-of-pool/duplicate/expired/infinite lease counts and stricter JSON validation. No new CLI, playbook, DHCP packet exchange or configuration change. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.4 — Phase B time synchronization diagnosis
+
+Extend existing time-sync with timesyncd runtime status and numeric Chrony tracking. Distinguish reported synchronization, provider-estimated clock error and independently verified clock accuracy. No time correction, provider selection, extra dependency or new CLI/playbook. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.5 — independently callable SASD AP diagnosis
+
+New `diagnose/network/sasd-ap-status` playbook covers one concrete incident: WLAN/AP unavailable. Observe existing interfaces, PHY capabilities, radio blocks and the five SASD AP units without changing them. The 201 ad-hoc commands stay frozen. No general engine, additional CLI or runtime package installation. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.6 — independently callable redundant-path diagnosis
+
+New `diagnose/network/redundant-paths` bundles fixed link and route observations with optional kernel nexthop objects. Useful for separate network paths and bonding/multipath investigations. It does not identify a proven working backup path or perform failover. See [Phase B network diagnosis](docs/PHASE-B-NETWORK.md). Parallel German Markdown translations started separately; existing English originals retained.
+
+## Version 0.32.7 — independent bound TCP verification
+
+Existing verifyctl tcp accepts paired --source-address and --interface for one Linux device-bound connection to an explicitly authorized literal inventory IP. No new command, playbook count, dependency or automatic failover. See [VERIFYCTL.md](docs/VERIFYCTL.md), [deutsche Fassung](docs/VERIFYCTL.de.md) and [Phase B](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.8 — Phase B development integration candidate
+
+Scope and remaining lab gaps documented in [Phase B integration review](docs/PHASE-B-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-B-INTEGRATION-REVIEW.de.md). Additional IPv4/IPv6 bound TCP success/refusal regression tests; no runtime or playbook changes. No operational acceptance or automatic merge.

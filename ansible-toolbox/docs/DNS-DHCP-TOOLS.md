@@ -40,7 +40,9 @@ Not a transactional snapshot or full ancestry audit. Existing read access
 required; do not broaden permissions. Missing file is an error.
 
 Pool reader accepts the known single IPv4 12h SASD rendered range,
-interface and lease path, rejects unknown directives/includes/extra ranges.
+interface, lease path and explicit isolated-AP router/DNS options. It
+rejects missing required directives, unknown or duplicate options, includes,
+extra ranges and unsupported profiles rather than assuming defaults.
 It estimates unique active recorded addresses in the configured range;
 0 expiry means infinite, others use epoch seconds and target clock.
 Addresses without an active record are NOT necessarily available. On-disk
@@ -59,3 +61,29 @@ DNS/DHCP/Pi-hole integration, actual read permissions and distribution
 acceptance remain open.
 References: https://bind9.readthedocs.io/en/stable/manpages.html and
 ../../docs/PIHOLE.md.
+
+## 0.32.2 DNS incident sequence
+
+Use the existing dns-local playbook for local configuration and resolver
+runtime evidence, then dnsctl lookup for one approved NSS name, dnsctl
+records for one explicit server, and verifyctl dns for an expected exact
+address set. These are separate observations, not an automatic decision
+or repair chain. See PHASE-B-NETWORK.md for examples and limitations.
+
+## 0.32.3 DHCP configuration and lease evidence
+
+pool/interfaces now include configured_dhcp_options: explicit suppression
+of router option, zero or one configured DNS server, bind-interfaces,
+authoritative mode and 43200-second lease duration. Only the exact SASD
+rendered profile family is supported; missing DNS suppression/address,
+nonempty router option, tagged/unknown options and extra DNS servers
+reject. An explicit DNS address must be a nonzero usable host address
+inside the pool subnet; the parser cannot prove that it is the actual
+AP address. client_options_verified is always false. No live packet
+observation or effective daemon configuration claim. pool additionally
+reports the number of distinct active recorded addresses outside the pool,
+distinct duplicate active addresses (including outside the pool), expired
+rows and infinite rows. Existing occupancy remains unique in-range active
+addresses, not actual availability. These are additive public JSON fields;
+unsupported configurations previously tolerated may now reject. Raw lease
+identifiers remain omitted. See PHASE-B-NETWORK.md.

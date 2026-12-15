@@ -18,3 +18,6 @@ SASD dnsmasq IPv4 provider only. Recorded occupancy is not actual availability. 
 No automatic changes or elevation.
 .SH SEE ALSO
 .BR inventory (1), svcctl (1), dig (1), dnsmasq (8)
+
+.SH CONFIGURATION EVIDENCE
+pool and interfaces report the supported SASD profile's configured router/DNS options, not client-received options. Missing or unsupported options fail. pool reports distinct out-of-pool and duplicate active addresses and expired/infinite record counts; none establishes actual availability or live collisions.

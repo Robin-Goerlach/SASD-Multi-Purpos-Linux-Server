@@ -5,15 +5,15 @@ from pathlib import Path
 import re
 import sys
 
-from . import certctl, dbctl, dnsctl, svcctl
+from . import certctl, dbctl, dnsctl, svcctl, tcp_path_probe
 from .cli_common import run_cli
 from .db_probes import DB_ENGINES
-from .inventory import require
+from .inventory import InventoryError, require, unique_json
 from .remote import (RemoteError, ansible_probe, certificate_operation_spec,
                      local_probe, run_process, service_operation_spec)
 
 DESCRIPTIONS = {
-    "tcp": "Verify one explicit TCP port from the controller",
+    "tcp": "Verify one TCP port, optionally with exact controller source and device binding",
     "http": "Verify expected HTTP GET status from the controller",
     "https": "Verify expected HTTPS GET status and TLS trust/name",
     "dns": "Verify exact direct A/AAAA address set from target perspective",
@@ -58,6 +58,48 @@ def finish(result, passed, perspective, condition):
     if passed is None and result["exit_code"] == 0:
         result.update(status="failed", exit_code=7, error="Verification evidence unavailable.")
     return result
+
+
+def tcp_path_parameters(target, source, interface):
+    if source is None and interface is None:
+        return None
+    require(source is not None and interface is not None,
+            "--source-address and --interface must be specified together.")
+    try:
+        return tcp_path_probe.parameters(target["address"], source, interface)
+    except ValueError as exc:
+        raise InventoryError(str(exc)) from exc
+
+
+def bound_tcp_check(path, port, timeout):
+    destination, source, interface = path
+    run = run_process([sys.executable, "-I", str(Path(__file__).with_name("tcp_path_probe.py")),
+                       destination, source, interface, str(port)], timeout)
+    rc = run["rc"]
+    need(type(rc) is int and rc in {0, 4, 5, 6, 7} and not run["stderr"])
+    result = {"status": "ok" if rc == 0 else "failed", "exit_code": rc,
+              "backend_rc": rc, "duration_ms": run["duration_ms"], "data": {},
+              "endpoint": {"address": destination, "port": port},
+              "note": "One device-bound TCP connection; no application, physical path or failover proof."}
+    if rc == 0:
+        try:
+            data = json.loads(run["stdout"], object_pairs_hook=unique_json)
+        except (ValueError, TypeError, RecursionError, InventoryError) as exc:
+            raise RemoteError("Malformed bound TCP evidence.") from exc
+        expected = {"source_address": source, "peer": destination, "port": port,
+                    "interface": interface, "device_bound": True}
+        need(isinstance(data, dict) and data == expected
+             and type(data["port"]) is int and data["device_bound"] is True)
+        result["data"] = data
+    else:
+        need(not run["stdout"])
+        result["error"] = {4: "Bound TCP connection failed.",
+                           5: "Required source/device binding unavailable or denied.",
+                           6: "Bound TCP connection timed out.",
+                           7: "Bound TCP evidence unavailable."}[rc]
+    return finish(result, True if rc == 0 else None, "controller",
+                  {"tcp_connected": True, "source_address": source, "interface": interface,
+                   "device_bound": True})
 
 
 def http_check(target, command, port, name, path, expected, timeout):
@@ -150,6 +192,10 @@ def filesystem_bytes(raw, mount):
 def execute(target, command, timeout, args):
     if command == "tcp":
         port=port_number(args.port)
+        path=tcp_path_parameters(target, getattr(args, "source_address", None),
+                                 getattr(args, "interface", None))
+        if path is not None:
+            return bound_tcp_check(path, port, timeout)
         result=local_probe({**target,"port":port},"tcp",timeout)
         data=result.get("data",{})
         if result["exit_code"]==0:
@@ -213,6 +259,9 @@ def main(argv=None, *, describe=False):
     def configure(command,parser):
         if command in {"tcp","http","https","database"}:
             parser.add_argument("--port",type=int,required=True)
+        if command == "tcp":
+            parser.add_argument("--source-address", help="Literal local source IP; requires --interface and literal inventory IP")
+            parser.add_argument("--interface", help="Exact Linux device; requires --source-address; no fallback")
         if command in {"http","https"}:
             parser.add_argument("--name",help="HTTP Host / TLS identity; does not change destination")
             parser.add_argument("--path",required=True)

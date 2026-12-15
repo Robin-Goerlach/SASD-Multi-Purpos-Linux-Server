@@ -218,3 +218,7 @@ New `diagnose/network/redundant-paths` bundles fixed link and route observations
 ## Version 0.32.7 — independent bound TCP verification
 
 Existing verifyctl tcp accepts paired --source-address and --interface for one Linux device-bound connection to an explicitly authorized literal inventory IP. No new command, playbook count, dependency or automatic failover. See [VERIFYCTL.md](docs/VERIFYCTL.md), [deutsche Fassung](docs/VERIFYCTL.de.md) and [Phase B](docs/PHASE-B-NETWORK.md).
+
+## Version 0.32.8 — Phase B development integration candidate
+
+Scope and remaining lab gaps documented in [Phase B integration review](docs/PHASE-B-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-B-INTEGRATION-REVIEW.de.md). Additional IPv4/IPv6 bound TCP success/refusal regression tests; no runtime or playbook changes. No operational acceptance or automatic merge.

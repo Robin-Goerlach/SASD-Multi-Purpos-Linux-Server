@@ -1,4 +1,4 @@
-<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.7; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.8; historische Quellstandangabe beibehalten. -->
 
 # Playbook-Entwicklung — 0.32.7
 
@@ -33,7 +33,8 @@ Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos e
 | 0.32.5 | Phase-B-SASD-AP-Störung | neues einzeln aufrufbares Diagnose-Playbook für WLAN-PHY, rfkill und feste AP-Dienstkette; keine Netzwerkänderungen |
 | 0.32.6 | Phase-B-Störung redundanter Pfade | eine unabhängige Momentaufnahme von Link, Routing und optionalen Nexthop-Objekten; keine Pfadumschaltung oder Redundanzbewertung |
 | 0.32.7 | Phase B gebundene TCP-Verifikation | bestehendes verifyctl tcp mit gepaarten Quell-/Geräteargumenten und unabhängigen Nachweisen; keine Ausweichverbindung, kein Failover oder neues Kommando |
-| als Nächstes | Phase-B-Konsolidierung | Störungsabdeckung und praktische Abnahmelücken vor Merge überprüfen |
+| 0.32.8 | Phase-B-Integrationskandidat | zweisprachige Störungs-/Abnahmematrix und native Loopback-Regressionen; keine Laufzeitänderungen |
+| als Nächstes | Phase-B-Entwicklungsmerge prüfen | explizite Entscheidung nach CI- und Diff-Prüfung; danach konkrete Phase-C-Sicherheitsdiagnosen |
 | später | Phase B–D | Netzwerk, Sicherheit, Backup-/Speicher-/Anwendungswiederherstellung, Konsolengrenzen |
 | bedingt | Phase E–F | anbieterspezifische und risikoreiche/manuelle Fälle; nicht automatisch ausführbar |
 

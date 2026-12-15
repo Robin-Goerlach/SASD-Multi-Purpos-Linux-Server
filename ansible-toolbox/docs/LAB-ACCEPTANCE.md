@@ -175,3 +175,7 @@ remote contact; the baseline JSON contract remains unchanged. This check
 is not an executable signature or protection against concurrent replacement.
 Use a trusted stable installation. Duplicate JSON keys and boolean numeric
 result fields fail rather than being accepted as successful evidence.
+
+## O. Phase B integration and network acceptance (0.32.8)
+
+See [Phase B integration review](PHASE-B-INTEGRATION-REVIEW.md) and [German version](PHASE-B-INTEGRATION-REVIEW.de.md) for separate network incident acceptance conditions. No new probes in baseline smoke, no automatic link fault or production access. Local IPv4/IPv6 loopback success and refusal are not dual-path acceptance; retain private evidence and explicit acceptance per platform.

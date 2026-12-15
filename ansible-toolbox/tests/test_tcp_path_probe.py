@@ -119,6 +119,58 @@ class PathTests(unittest.TestCase):
             with self.assertRaises(socket.timeout):
                 listener.accept()
 
+    @unittest.skipUnless(sys.platform.startswith("linux") and hasattr(socket, "SO_BINDTODEVICE"),
+                         "Linux device binding unavailable")
+    def test_native_bound_ipv4_reserved_non_listening_port(self):
+        with socket.socket() as reserved:
+            reserved.bind(("127.0.0.1", 0))
+            try:
+                reserved.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, b"lo\x00")
+            except OSError as exc:
+                self.skipTest("Existing device binding permission unavailable: " + type(exc).__name__)
+            # Hold the bound port without listen(), so another ordinary
+            # listener cannot take it between selection and the probe.
+            args = SimpleNamespace(port=reserved.getsockname()[1],
+                                   source_address="127.0.0.1", interface="lo")
+            result = ctl.execute({"address": "127.0.0.1"}, "tcp", 10, args)
+            self.assertEqual(result["exit_code"], 4, result)
+            self.assertIsNone(result["data"]["verification_passed"])
+
+    @unittest.skipUnless(sys.platform.startswith("linux") and hasattr(socket, "SO_BINDTODEVICE")
+                         and socket.has_ipv6, "Linux IPv6 device binding unavailable")
+    def test_native_bound_ipv6_success_and_refusal(self):
+        # Skip only if the independent setup lacks IPv6 loopback or binding
+        # permission. Fail on any unexpected result from the actual probe.
+        try:
+            listener = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
+        except OSError as exc:
+            self.skipTest("IPv6 socket unavailable: " + type(exc).__name__)
+        with listener:
+            try:
+                listener.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, b"lo\x00")
+                listener.bind(("::1", 0))
+            except OSError as exc:
+                self.skipTest("Existing IPv6 loopback/binding unavailable: " + type(exc).__name__)
+            listener.settimeout(1)
+            args = SimpleNamespace(port=listener.getsockname()[1],
+                                   source_address="::1", interface="lo")
+            # Test the reserved port before starting the listener.
+            result = ctl.execute({"address": "::1"}, "tcp", 10, args)
+            self.assertEqual(result["exit_code"], 4, result)
+            self.assertIsNone(result["data"]["verification_passed"])
+            listener.listen(1)
+            result = ctl.execute({"address": "::1"}, "tcp", 10, args)
+            self.assertEqual(result["exit_code"], 0, result)
+            self.assertIs(result["data"]["verification_passed"], True)
+            self.assertEqual(result["data"]["source_address"], "::1")
+            self.assertEqual(result["data"]["peer"], "::1")
+            self.assertEqual(result["data"]["interface"], "lo")
+            self.assertIs(result["data"]["device_bound"], True)
+            accepted, peer = listener.accept()
+            accepted.close()
+            self.assertEqual(peer[0], "::1")
+
     @unittest.skipUnless(hasattr(socket, "SO_BINDTODEVICE"), "Device binding constant unavailable")
     def test_denied_or_unconfirmed_binding_never_connects(self):
         with patch.object(probe.socket, "socket") as factory:

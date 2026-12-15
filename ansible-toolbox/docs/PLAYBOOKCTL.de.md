@@ -1,4 +1,4 @@
-<!-- Deutsche Übersetzung von PLAYBOOKCTL.md; Quellstand: 6bd9220c0b8eb2b48f1ee8928b367052d7d47b25. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.7; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOKCTL.md; Quellstand: 6bd9220c0b8eb2b48f1ee8928b367052d7d47b25. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.8; historische Quellstandangabe beibehalten. -->
 
 # playbookctl 0.32.7 — Katalog, Validierung, Syntax und Diagnoserunner
 

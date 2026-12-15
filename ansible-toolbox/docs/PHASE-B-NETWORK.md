@@ -643,3 +643,7 @@ approved topology, switch ports and link evidence and run controlled
 fault-injection only on a disposable lab, with an independent console.
 No new runner or SCR integration. Next: consolidate Phase B scope,
 documentation and acceptance gaps before merge; no production release.
+
+## 0.32.8 — development integration review
+
+See [Phase B integration review](PHASE-B-INTEGRATION-REVIEW.md) and [German version](PHASE-B-INTEGRATION-REVIEW.de.md) for the concrete incident matrix, exact CI baseline, local IPv4/IPv6 probe results and remaining lab gates. The 0.32.6 statement about unbound verification is historical: 0.32.7 introduced optional source/device binding for TCP only. No operational acceptance; review CI and exact PR diff before explicit development merge.

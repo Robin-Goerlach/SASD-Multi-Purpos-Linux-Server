@@ -1,4 +1,4 @@
-# Development status — 0.32.7
+# Development status — 0.32.8
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -107,8 +107,9 @@ remain substantial.
 | 0.32.4 | Phase B time provider detail; local date succeeded, timedated unavailable, chronyc absent; three push CI workflows passed; lab pending |
 | 0.32.5 | Independent SASD AP status playbook, four fixed read-only probes; three push CI workflows passed; hardware lab pending |
 | 0.32.6 | Independent redundant-path diagnostic playbook; four native local commands returned zero; three push CI workflows passed; lab pending |
-| 0.32.7 | Optional source/device-bound TCP verification in existing verifyctl tcp; local loopback root and non-root probe succeeded, missing device refused; CI and lab pending |
-| next | Phase B consolidation and acceptance review; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
+| 0.32.7 | Optional source/device-bound TCP verification in existing verifyctl tcp; local loopback root and non-root probe succeeded, missing device refused; three push CI workflows passed; lab pending |
+| 0.32.8 | Phase B integration candidate; IPv4/IPv6 local bound success and refusal verified with matching helper blob; regression tests and bilingual acceptance matrix; CI and lab pending |
+| next | Phase B development merge review, then Phase C incident diagnosis; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

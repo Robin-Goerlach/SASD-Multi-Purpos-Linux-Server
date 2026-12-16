@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.2)
+# Phase C — incident-specific security diagnostics (0.33.3)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -161,3 +161,83 @@ argv, source equality, single-target runner and required/optional flags.
 | Before/after account and policy state | No intentional changes |
 
 Next: unknown authorized SSH keys, with existing current-account scope.
+
+## 0.33.3 — unexpected authorized SSH keys
+
+0.33.2 passed all three push workflows. New standalone
+diagnose/security/authorized-keys uses two exact existing secctl
+collectors from security_probes.py. No new CLI, dependency, scheduler
+or target package installation.
+
+    playbookctl run diagnose/security/authorized-keys lab01 -g --source-root . --confirm-diagnostic --format json
+
+Both probes use a fixed python3 -I -c argument and a 20-second
+outer timeout. The embedded source is pinned by the reviewed runner
+and regression-tested for equality to the existing collectors.
+
+1. Required: SSH_KEYS_PROBE. Reads the effective remote account's
+   default .ssh/authorized_keys only, with no-follow opens of the
+   directory and file, owner/write-mode checks and single-link regular
+   file requirement. Reads at most 128 KiB plus one byte for overflow
+   detection and accepts at most 512 recognized or unsupported lines
+   excluding blanks/comments. Outputs account name, file mode,
+   recognized key types, SHA-256 fingerprints of decoded blobs,
+   options-present flags and count of unsupported/malformed lines.
+   Never intentionally emits raw key blobs, comments or options.
+2. Optional: SSH_CONFIG_PROBE. Runs default /usr/sbin/sshd -T with
+   a 10-second subprocess timeout and returns only the existing
+   allowlisted settings, such as permitrootlogin, pubkeyauthentication,
+   passwordauthentication, strictmodes and authenticationmethods.
+   It does not emit complete configuration, custom AuthorizedKeysFile
+   paths, external commands or private host keys. This operation
+   may be denied to non-root and is not a query of the running daemon.
+
+Required collector failures, including missing files, are not empty
+successful observations. Optional failure is partial evidence. An
+existing empty file can yield a successful empty records list; nonzero
+unsupported_lines means the list is incomplete even if exit code is zero.
+The playbook's generic runner reports projected JSON as stdout and does
+not apply secctl's additional structured validation. Use the existing
+independent command for validated metadata:
+
+    secctl ssh-keys -g lab01 --format json
+
+Compare recognized fingerprints against an independently approved
+per-account baseline. A difference is an investigation trigger, not
+proof that a key is unauthorized or was used. No automatic baseline
+creation/comparison/update, login test, key removal or account locking.
+Only the effective diagnostic account is observed. Other accounts,
+nondefault key files, SSH certificate authorities, AuthorizedKeysCommand,
+Match blocks and custom service configuration are not covered. The
+parser is not a complete authorized_keys grammar or cryptographic key
+validation. An options-present flag does not describe restrictions.
+Home ancestors, ACLs and concurrent changes are not fully verified.
+NSS lookup of the effective UID may use the configured provider.
+Do not grant extra privileges merely to make probes succeed.
+No intentional configuration changes; ordinary read access-time
+effects and SSH/Ansible logging may occur. Keep evidence private.
+
+Local fixture tests (not real account files): collector source SHA-256
+5f32011d07754a7883632a9632422898ed643e7aa667c5d5c0d84eeed54f594d
+matches the copied source. With only the home path replaced by a
+temporary directory, the isolated child process passed six cases:
+expected fingerprint and redaction including one unsupported line,
+empty file, oversized file, group/other writable file, missing file,
+and symlink. No actual default daemon configuration query was tested
+locally. Additional fixture regressions cover empty, oversized, writable
+and missing key files; the existing fixture covers redaction and symlink.
+No complete local Git checkout (DNS resolution failed), codex-start,
+native Ansible or real SSH/VM acceptance. Bookworm first; Python 3,
+GNU timeout and existing permissions; installed OpenSSH server optional
+for configuration evidence.
+
+| Proposed lab case (not run) | Expected observation |
+| --- | --- |
+| Approved and additional synthetic public keys | Fingerprints for independent baseline comparison |
+| Restricted key and unsupported record | Options flag, unsupported count; no option contents |
+| Empty file versus absent/unsafe file | Empty observation versus required probe failure |
+| Default sshd -T denied | Partial evidence, no automatic elevation |
+| Custom service, CA, different account or key source | No effective authorization claim |
+| Before/after key and configuration contents | No intentional changes |
+
+Next: suspicious processes and autostart, with passive scoped observations.

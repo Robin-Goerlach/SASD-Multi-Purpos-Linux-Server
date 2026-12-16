@@ -125,6 +125,35 @@ class SecurityTests(unittest.TestCase):
         self.assertNotEqual(run["rc"], 0)
         self.assertEqual(run["stdout"], "")
 
+    def test_native_key_parser_empty_and_unsafe_fixtures(self):
+        directory = self.directory / ".ssh"
+        directory.mkdir(mode=0o700)
+        key = directory / "authorized_keys"
+        script = security_probes.SSH_KEYS_PROBE.replace(
+            "Path(account.pw_dir)", "Path("+repr(str(self.directory))+")")
+
+        def run():
+            return remote.run_process([sys.executable, "-I", "-c", script], 5)
+
+        key.write_text("")
+        key.chmod(0o600)
+        result = run()
+        self.assertEqual(result["rc"], 0)
+        self.assertEqual(secctl.ssh_keys_view(result["stdout"])["records"], [])
+        key.write_text("x" * 131073)
+        result = run()
+        self.assertNotEqual(result["rc"], 0)
+        self.assertEqual(result["stdout"], "")
+        key.write_text("synthetic private marker")
+        key.chmod(0o666)
+        result = run()
+        self.assertNotEqual(result["rc"], 0)
+        self.assertEqual(result["stdout"], "")
+        key.unlink()
+        result = run()
+        self.assertNotEqual(result["rc"], 0)
+        self.assertEqual(result["stdout"], "")
+
     @unittest.skipUnless(shutil.which("ansible"), "Ansible unavailable")
     def test_native_local_accounts(self):
         # No privileged commands or access to actual SSH keys in CI.

@@ -1,4 +1,4 @@
-# Playbook development — 0.33.2
+# Playbook development — 0.33.3
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -37,7 +37,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.33.0 | Phase C suspicious SSH authentication | one independent diagnostic playbook for visible authentication samples, service units and TCP listeners; no blocking |
 | 0.33.1 | Phase C suspicious network connections | standalone passive socket and local-address evidence; no direction or compromise verdict |
 | 0.33.2 | Phase C unexpected privileged accounts | reuse exact existing account probe; supplementary file metadata; no effective policy verdict |
-| next | Phase C unknown authorized SSH keys | reuse current-account fingerprint probe; no key changes |
+| 0.33.3 | Phase C unknown authorized SSH keys | existing current-account fingerprint and selected default daemon settings probes; no effective authorization verdict |
+| next | Phase C suspicious processes and autostart | collect scoped passive evidence; no process or service changes |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

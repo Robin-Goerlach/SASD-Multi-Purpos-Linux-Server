@@ -287,6 +287,13 @@
       "description": "Privilegierte Konten: lokale UID/GID-/Shell- und sudo/wheel-Metadaten, Dateimetadaten; keine wirksame Berechtigungsprüfung oder Kontenänderung",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/authorized-keys",
+      "path": "playbooks/diagnose/security/authorized-keys.yml",
+      "description": "Autorisierte SSH-Schlüssel des aktuellen Kontos: Fingerabdrücke und ausgewählte Standard-SSH-Einstellungen; keine wirksame Zugangsprüfung oder Schlüsseländerung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from sasd_admin import inventory, playbook_catalog, playbook_runner
 from sasd_admin.playbook_review import TASKS
-from sasd_admin.security_probes import ACCOUNT_PROBE
+from sasd_admin.security_probes import ACCOUNT_PROBE, SSH_KEYS_PROBE, SSH_CONFIG_PROBE
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,6 +118,42 @@ class PhaseCPlaybookTests(unittest.TestCase):
                     for label, argv, required in specs]
         probe = tasks[1]
         # Pin the self-contained playbook to the existing ad-hoc collector.
+        self.assertEqual(probe["loop"], expected)
+        self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
+        self.assertIs(probe["changed_when"], False)
+        self.assertIs(probe["failed_when"], False)
+        self.assertIs(probe["check_mode"], False)
+        for task in tasks:
+            self.assertNotIn("become", task)
+            self.assertNotIn("ansible.builtin.shell", task)
+        self.assertEqual(playbook_runner.approved(identity, blob),
+                         [(row["label"], row["required"]) for row in expected])
+
+    def test_exact_authorized_keys_probes(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        identity = "diagnose/security/authorized-keys"
+        blob = blobs[identity]
+        play = inventory.load_yaml(blob)[0]
+        self.assertTrue(playbook_catalog.exact(catalog, identity)["execution_enabled"])
+        self.assertEqual(set(play), {"name", "hosts", "gather_facts", "any_errors_fatal", "tasks"})
+        self.assertEqual(play["hosts"], "sasd_targets")
+        self.assertIs(play["gather_facts"], False)
+        self.assertIs(play["any_errors_fatal"], True)
+        tasks = play["tasks"]
+        self.assertEqual(tuple(task["name"] for task in tasks), TASKS)
+        self.assertEqual(tasks[0]["ansible.builtin.assert"]["that"],
+                         ["ansible_play_hosts_all | length == 1"])
+        specs = [
+            ("Current account default authorized_keys fingerprints",
+             ["python3", "-I", "-c", SSH_KEYS_PROBE], True),
+            ("Selected default SSH daemon settings",
+             ["python3", "-I", "-c", SSH_CONFIG_PROBE], False),
+        ]
+        expected = [{"label": label, "required": required,
+                     "argv": ["/usr/bin/timeout", "--kill-after=2s", "20s"] + argv}
+                    for label, argv, required in specs]
+        probe = tasks[1]
+        # Both self-contained probes must remain identical to secctl.
         self.assertEqual(probe["loop"], expected)
         self.assertEqual(probe["ansible.builtin.command"], {"argv": "{{ item.argv }}"})
         self.assertIs(probe["changed_when"], False)

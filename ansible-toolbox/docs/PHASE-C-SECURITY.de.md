@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.2)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.3)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -169,3 +169,94 @@ Quelltextgleichheit, Ein-Ziel-Runner und Pflicht-/Optional-Flags.
 | Konten- und Richtlinienzustand vorher/nachher | Keine absichtlichen Änderungen |
 
 Als Nächstes: unbekannte autorisierte SSH-Schlüssel im bestehenden Geltungsbereich des aktuellen Kontos.
+
+## 0.33.3 — unerwartete autorisierte SSH-Schlüssel
+
+0.33.2 bestand alle drei Push-Workflows. Neues eigenständiges
+diagnose/security/authorized-keys nutzt zwei exakte vorhandene
+secctl-Abfragen aus security_probes.py. Keine neue CLI, Abhängigkeit,
+Zeitplanung oder Paketinstallation auf dem Ziel.
+
+    playbookctl run diagnose/security/authorized-keys lab01 -g --source-root . --confirm-diagnostic --format json
+
+Beide Abfragen verwenden ein festes python3 -I -c Argument und
+20 Sekunden äußeres Zeitlimit. Der eingebettete Quelltext ist durch
+den überprüften Runner fixiert; Regressionstests prüfen die Gleichheit
+mit den bestehenden Abfragen.
+
+1. Pflicht: SSH_KEYS_PROBE. Liest ausschließlich die standardmäßige
+   .ssh/authorized_keys des effektiven Remote-Kontos, mit Öffnen ohne
+   Symlink-Auflösung für Verzeichnis und Datei, Eigentümer- und
+   Schreibberechtigungsprüfungen sowie einer regulären Datei mit genau
+   einem Hardlink. Liest höchstens 128 KiB plus ein Byte zur
+   Größenprüfung und akzeptiert höchstens 512 erkannte oder nicht
+   unterstützte Zeilen ohne Leerzeilen/Kommentare. Liefert Kontoname,
+   Dateimodus, erkannte Schlüsseltypen, SHA-256-Fingerabdrücke der
+   dekodierten Blobs, Optionsindikatoren und Anzahl nicht unterstützter/
+   fehlerhafter Zeilen. Keine absichtliche Ausgabe roher Schlüsselblobs,
+   Kommentare oder Optionen.
+2. Optional: SSH_CONFIG_PROBE. Führt standardmäßiges /usr/sbin/sshd -T
+   mit 10 Sekunden Subprozess-Zeitlimit aus und liefert ausschließlich
+   bereits zugelassene Einstellungen wie permitrootlogin,
+   pubkeyauthentication, passwordauthentication, strictmodes und
+   authenticationmethods. Keine vollständige Konfiguration,
+   benutzerdefinierten AuthorizedKeysFile-Pfade, externen Kommandos
+   oder privaten Hostschlüssel ausgeben. Nicht-root-Zugriff kann
+   verweigert werden; keine Abfrage des laufenden Daemons.
+
+Fehler der Pflichtabfrage einschließlich fehlender Datei sind keine
+erfolgreichen leeren Beobachtungen. Optionaler Fehler bedeutet
+partielle Nachweise. Eine vorhandene leere Datei kann eine erfolgreiche
+leere records-Liste ergeben; unsupported_lines ungleich 0 bedeutet
+eine unvollständige Liste, auch bei Exitcode 0.
+Der allgemeine Playbook-Runner meldet reduziertes JSON als stdout,
+ohne zusätzliche strukturierte secctl-Validierung. Für validierte
+Metadaten das vorhandene unabhängige Kommando nutzen:
+
+    secctl ssh-keys -g lab01 --format json
+
+Erkannte Fingerabdrücke mit einer unabhängig freigegebenen
+kontenspezifischen Baseline vergleichen. Eine Abweichung ist ein
+Untersuchungsanlass, kein Nachweis eines unberechtigten oder verwendeten
+Schlüssels. Keine automatische Baseline-Erstellung, kein Vergleich/
+Update, Anmeldetest, Schlüsselentfernung oder Kontensperre.
+Ausschließlich das effektive Diagnosekonto wird beobachtet.
+Andere Konten, abweichende Schlüsseldateien, SSH-Zertifizierungsstellen,
+AuthorizedKeysCommand, Match-Blöcke und benutzerdefinierte
+Dienstkonfiguration sind nicht abgedeckt. Der Parser ist keine
+vollständige authorized_keys-Grammatik oder kryptografische
+Schlüsselvalidierung. Der Optionsindikator beschreibt keine
+Einschränkungen. Übergeordnete Home-Pfade, ACLs und gleichzeitige
+Änderungen werden nicht vollständig geprüft. NSS-Auflösung der
+effektiven UID kann den konfigurierten Anbieter verwenden.
+Keine zusätzlichen Rechte allein für erfolgreiche Abfragen gewähren.
+Keine absichtlichen Konfigurationsänderungen; gewöhnliche
+Zugriffszeit-Effekte und SSH-/Ansible-Protokollierung sind möglich.
+Nachweise privat halten.
+
+Lokale Testdateien (keine echten Kontendateien): SHA-256 der Abfrage
+5f32011d07754a7883632a9632422898ed643e7aa667c5d5c0d84eeed54f594d
+entspricht dem kopierten Quelltext. Ausschließlich der Home-Pfad
+wurde durch ein temporäres Verzeichnis ersetzt; der isolierte
+Kindprozess bestand sechs Fälle: erwarteter Fingerabdruck und
+Schwärzung einschließlich einer nicht unterstützten Zeile, leere
+Datei, übergroße Datei, für Gruppe/andere beschreibbare Datei,
+fehlende Datei und Symlink. Keine tatsächliche Standard-Daemon-
+Konfigurationsabfrage lokal getestet. Zusätzliche Regressionstests
+decken leere, übergroße, beschreibbare und fehlende Dateien ab;
+bestehender Test prüft Schwärzung und Symlink.
+Kein vollständiger lokaler Git-Checkout (DNS-Auflösung fehlgeschlagen),
+codex-start, natives Ansible oder reale SSH-/VM-Abnahme.
+Bookworm zuerst; Python 3, GNU timeout und bestehende Rechte;
+installierter OpenSSH-Server optional für Konfigurationsnachweise.
+
+| Vorgeschlagener Laborfall (nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Freigegebene und zusätzliche synthetische öffentliche Schlüssel | Fingerabdrücke für unabhängigen Baseline-Vergleich |
+| Eingeschränkter Schlüssel und nicht unterstützter Eintrag | Optionsindikator, Anzahl nicht unterstützter Zeilen; keine Optionsinhalte |
+| Leere gegenüber fehlender/unsicherer Datei | Leere Beobachtung gegenüber Fehler der Pflichtabfrage |
+| Standard-sshd -T verweigert | Partielle Nachweise, keine automatische Rechteerhöhung |
+| Benutzerdefinierter Dienst, CA, anderes Konto oder Schlüsselquelle | Keine Aussage zur wirksamen Autorisierung |
+| Schlüssel- und Konfigurationsinhalte vorher/nachher | Keine absichtlichen Änderungen |
+
+Als Nächstes: verdächtige Prozesse und Autostart mit eingegrenzten passiven Beobachtungen.

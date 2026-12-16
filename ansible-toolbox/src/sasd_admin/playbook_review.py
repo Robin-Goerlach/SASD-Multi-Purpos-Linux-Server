@@ -4,6 +4,7 @@ A matching digest pins code identity, not authorization or lab acceptance.
 Update only after reviewing the entire playbook and its result contract.
 """
 REVIEWED = {
+    "diagnose/security/authorized-keys": "b73c54f80533cf4dff35323be6bc6305a91000d32bb29eb75288a2ac1e5d7bd1",
     "diagnose/security/privileged-accounts": "500a0913371fdcd62c56ffd7af79182d57a9ce6f342335130ad101eb14e64673",
     "diagnose/security/outgoing-connections": "3f357c615dfca692efa2e8f1c3a98e089a067a3e9a08b2f6999f52d17795168e",
     "diagnose/security/ssh-authentication": "26c60bc633b410a4687f3ebd1ebd9a0a4789c7c653ecdce08d2f9ee4f8bac317",

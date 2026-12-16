@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.0)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.1)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -33,3 +33,61 @@ Zielvoraussetzungen: systemd journalctl/systemctl, iproute2 ss, GNU timeout und 
 ## Vorgeschlagene folgende Störungen
 
 Auffällige ausgehende Verbindungen; unerwartete privilegierte Konten; unbekannte autorisierte Schlüssel; verdächtige Prozesse/Autostart; Integritätswarnungen und Beweismittelerhalt; Zertifikatsfehler. Bestehende Werkzeuge wiederverwenden, unabhängige Beobachtungen priorisieren, keine allgemeine Sicherheits-Engine. Sperren oder andere Mutationen sind nicht Bestandteil dieses Inkrements.
+
+## 0.33.1 — auffällige ausgehende Netzwerkverbindungen
+
+0.33.0 bestand alle drei Push-Workflows. Neues eigenständiges
+diagnose/security/outgoing-connections verwendet den bestehenden Diagnoserunner,
+keine neue CLI oder Abhängigkeit.
+
+    playbookctl run diagnose/security/outgoing-connections lab01 -g --source-root . --confirm-diagnostic --format json
+
+    ss -H -ntp
+    ss -H -nup
+    ss -H -lntp
+    ip -brief address
+
+Alle vier Beobachtungen sind Pflicht und jeweils auf 20 Sekunden begrenzt.
+Numerische Socket-Endpunkte vermeiden Namens-/Dienstauflösung. Die Option -p
+fordert sichtbare Prozessnamen, PIDs und Dateideskriptoren an, keine
+Kommandozeilen, Umgebung oder Nutzdaten. Bestehende Rechte können
+Prozesszuordnungen verbergen, selbst wenn ss 0 zurückgibt. Fehlende Zuordnung
+ist unbekannt, kein anonymer Angreifer. Keine Rechtevergabe, um sie sichtbar
+zu machen. TCP-Listener und lokale Adressen sind Kontext, kein Nachweis,
+welcher Prozess eine Verbindung initiierte. Die standardmäßigen nicht
+lauschenden TCP-/UDP-Ansichten sind keine Historie und erfassen nicht alle
+Socket-Zustände oder unverbundenen UDP-Verkehr. Insbesondere kurzlebige
+Verbindungen, Raw-Sockets, andere Netzwerk-Namespaces und vergangener
+Verkehr können unsichtbar sein. Aufeinanderfolgende Momentaufnahmen können
+sich unterscheiden; PID-Wiederverwendung und wechselnde Socket-Eigentümer
+verhindern zuverlässige Zuordnung aus getrennten Stichproben.
+Ein entfernter Endpunkt kann intern, extern, legitim oder nicht autorisiert
+sein; keine Klassifizierung anhand Port, Adressbereich oder Prozessname,
+kein Urteil über ausgehende Richtung. Keine automatische DNS-/Reverse-
+Auflösung, Scans, Verbindungsversuche, Paketerfassung, Nutzdaten,
+Firewalländerungen oder Socket-Beendigung. Normale SSH-Sitzungen erscheinen
+selbst in den Socket-Nachweisen.
+
+sasd-netctl connections/listeners/routes, procctl list und svcctl status
+zur getrennten Bestätigung wiederverwenden; mit freigegebenem Dienst-/
+Endpunktinventar und vorhandenen unabhängigen Logs vergleichen. Einen
+unerwarteten Endpunkt nicht zur Klassifizierung kontaktieren. Private
+Nachweise außerhalb von Git erhalten. Namen, Adressen und PIDs können
+sensibel oder von Angreifern kontrolliert sein. Bestehende Ausgabelimits
+nach Modulausführung gelten; keine harte zielseitige Bytegrenze.
+Alle vier exakten nativen Kommandos lieferten lokal 0 mit leerem stderr;
+UDP-Ausgabe war leer. Keine erfassten Socket-Daten committed. Kein natives
+Ansible, entferntes SSH oder realer Störungsfall ausgeführt.
+Bookworm mit iproute2 und GNU timeout zuerst; bestehende Nicht-root-Rechte.
+
+| Vorgeschlagener Laborfall (nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Freigegebener entbehrlicher Loopback-TCP-Client/Server | Endpunkte und verfügbare Eigentümerschaft beobachten; beide Enden können erscheinen |
+| Entbehrlicher verbundener UDP-Socket | Sichtbaren Socket beobachten, keine Datagrammhistorie |
+| Legitime eingehende Verbindung | Keine automatische Einstufung als ausgehend |
+| Anderes Konto besitzt Socket oder abweichender Namespace | Fehlende Eigentümerschaft/Sichtbarkeit unbekannt |
+| Kurzlebige Verbindung oder keine Treffer | Keine Aussage über Abwesenheit früheren Verkehrs |
+| Fehlendes Werkzeug, Timeout oder übergroße Ausgabe | Bestehender Fehler-/Unvollständigkeitsvertrag |
+| Konfiguration vor/nach der Abfrage | Keine absichtlichen Konfigurationsänderungen |
+
+Als Nächstes: unerwartete privilegierte Konten. Keine Sperr- oder Remediation-Engine.

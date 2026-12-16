@@ -273,6 +273,13 @@
       "description": "SSH-Authentifizierung: begrenzte sichtbare Fehlversuchs-/Accepted-Meldungen, bekannte SSH-Dienste und TCP-Listener; keine Sperren oder Änderungen",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/outgoing-connections",
+      "path": "playbooks/diagnose/security/outgoing-connections.yml",
+      "description": "Verdächtige Netzwerkverbindungen: sichtbare TCP-/UDP-Sockets, verfügbare Prozesszuordnungen, TCP-Listener und lokale Adressen; keine Richtungs- oder Angriffsbewertung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

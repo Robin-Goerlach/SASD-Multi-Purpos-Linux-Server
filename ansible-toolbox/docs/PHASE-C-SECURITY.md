@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.0)
+# Phase C — incident-specific security diagnostics (0.33.1)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -33,3 +33,57 @@ Target prerequisites: systemd journalctl/systemctl, iproute2 ss, GNU timeout and
 ## Proposed subsequent incidents
 
 Suspicious outgoing connections; unexpected privileged accounts; unknown authorized keys; suspicious processes/autostart; integrity alerts and evidence preservation; certificate failures. Reuse existing tools, prioritize independent observations, avoid a generic security engine. Blocking or other mutations are not part of this increment.
+
+## 0.33.1 — suspicious outgoing network connections
+
+0.33.0 passed all three push workflows. New standalone
+diagnose/security/outgoing-connections uses the existing diagnostic runner
+and no new CLI or dependencies.
+
+    playbookctl run diagnose/security/outgoing-connections lab01 -g --source-root . --confirm-diagnostic --format json
+
+    ss -H -ntp
+    ss -H -nup
+    ss -H -lntp
+    ip -brief address
+
+All four observations are required and individually limited to 20 seconds.
+Numeric socket endpoints avoid name/service resolution. The -p option
+requests visible process names, PIDs and file descriptors, not command lines,
+environment or payloads. Existing permissions may hide process associations
+even when ss returns 0. A missing association is unknown, not an anonymous
+attacker. Do not grant privileges to make it visible. TCP listeners and local
+addresses are context, not a proof of which process initiated a connection.
+The default non-listening TCP/UDP views are not a history and do not enumerate
+all socket states or unconnected UDP traffic. In particular, short-lived
+connections, raw sockets, other network namespaces and past traffic may be
+invisible. Sequential snapshots can change between probes; PID reuse and
+socket ownership changes prevent reliable attribution from separate samples.
+A remote endpoint may be internal, external, legitimate or unauthorized;
+no classification by port, address range, or process name, no outbound
+direction verdict. No automatic DNS, reverse lookup, scan, connection
+attempt, packet capture, payload, firewall modification or socket teardown.
+Ordinary SSH sessions themselves appear in socket evidence.
+
+Reuse sasd-netctl connections/listeners/routes, procctl list and svcctl status
+for separate corroboration, and compare with approved service/endpoint
+inventory and independent existing logs where available. Do not contact
+an unexpected endpoint to classify it. Preserve private evidence outside
+Git. Names, addresses and PIDs may be sensitive or attacker-controlled.
+Existing post-module output limits apply; no hard target-side byte cap.
+All four exact native commands returned 0 with empty stderr in the local
+development container; UDP output was empty. No captured socket data was
+committed. No native Ansible, remote SSH or real incident executed.
+Bookworm with iproute2 and GNU timeout first; existing non-root permissions.
+
+| Proposed lab case (not run) | Expected observation |
+| --- | --- |
+| Authorized disposable loopback TCP client/server | Observe endpoints and available ownership; both ends can appear |
+| Disposable connected UDP socket | Observe visible socket, not datagram history |
+| Legitimate incoming connection | No automatic outgoing classification |
+| Other account owns socket or namespace differs | Missing ownership/visibility is unknown |
+| Short-lived connection or no matches | No assertion of absent past traffic |
+| Missing tool, timeout or excessive output | Existing failure/incomplete evidence contract |
+| Before/after configuration | No intentional configuration changes |
+
+Next: unexpected privileged accounts. No blocking or remediation engine.

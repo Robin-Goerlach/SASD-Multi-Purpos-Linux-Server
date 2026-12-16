@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.1)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.2)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -91,3 +91,81 @@ Bookworm mit iproute2 und GNU timeout zuerst; bestehende Nicht-root-Rechte.
 | Konfiguration vor/nach der Abfrage | Keine absichtlichen Konfigurationsänderungen |
 
 Als Nächstes: unerwartete privilegierte Konten. Keine Sperr- oder Remediation-Engine.
+
+## 0.33.2 — unerwartete privilegierte Konten
+
+0.33.1 bestand alle drei Push-Workflows. Neues eigenständiges
+diagnose/security/privileged-accounts nutzt den bestehenden Runner,
+ohne neue CLI, Laufzeitabhängigkeit oder Paketinstallation auf dem Ziel.
+
+    playbookctl run diagnose/security/privileged-accounts lab01 -g --source-root . --confirm-diagnostic --format json
+
+Drei feste native Abfragen (je 20 Sekunden):
+
+1. Pflicht: python3 -I -c mit exakt vorhandenem ACCOUNT_PROBE aus
+   security_probes.py. Liest höchstens 256 KiB pro lokaler Kontendatei
+   /etc/passwd und /etc/group, plus ein Byte zur Größenprüfung; gibt Namen,
+   UIDs, GIDs und Shells sowie lokale sudo/wheel-Gruppennamen, numerische GIDs
+   und explizite Mitglieder zurück. Passwortfelder, GECOS und Home-Pfade
+   werden nicht ausgegeben. Niemals /etc/shadow oder /etc/gshadow lesen.
+2. Pflicht: stat-Metadaten für /etc/passwd und /etc/group.
+3. Optional: stat-Metadaten für /etc/sudoers und /etc/sudoers.d.
+   Beide stat-Abfragen liefern festen Pfad, Dateityp, numerischen Eigentümer
+   und Gruppe, Modus, Größe, mtime und ctime in Epochensekunden.
+   Keine sudo-Richtlinieninhalte, rekursive Verzeichnisauflistung oder
+   angeforderte Symlink-Auflösung. Fehlende sudo-Installation/Pfade können
+   partielle Nachweise ergeben; kein Beweis, dass sudo nicht verfügbar
+   ist oder kein Konto administrative Rechte besitzt.
+
+Der eingebettete Quelltext entspricht bytegenau der vorhandenen Abfrage,
+kein zweiter unabhängiger Parser; ein Regressionstest erzwingt Gleichheit.
+Er ist eingebettet, weil der überprüfte Runner ausschließlich das
+eigenständige Playbook kopiert. Das Playbook liefert das reduzierte JSON
+im stdout der Abfrage, ohne secctls controllerseitige accounts_view-
+Validierung oder Klassifizierung. Für validierte strukturierte UID-0-
+und Gruppenkandidatenlisten die vorhandenen unabhängigen Kommandos nutzen:
+
+    secctl privileged-users -g lab01 --format json
+    secctl sudo-status -g lab01 --format json
+
+UID-0-Konten und primäre/ergänzende sudo/wheel-Gruppenkandidaten mit einer
+separat freigegebenen Konten-Baseline vergleichen. Ein Gruppenkandidat
+muss keine wirksamen sudo-Rechte besitzen; fehlende Mitgliedschaften
+beweisen keine fehlenden administrativen Rechte. Ein neues Konto,
+abweichender Zeitstempel oder Modus ist ein Untersuchungsanlass, kein
+Kompromittierungsnachweis. Keine automatische Baseline-Erstellung,
+kein automatischer Vergleich oder Änderung. Kein sudo -l, sudoers-Parsing,
+NSS-/LDAP-Auflistung, PAM-, Zugriffs- oder Passwortstatusnachweis.
+Keine Rechteerhöhung, Kontenänderung, Loglöschung oder Remediation.
+Zielkernel und Dateisystem nur im gerechtfertigten Umfang vertrauen;
+die bestehende Kontenabfrage folgt Dateipfaden, ist keine Sandbox gegen
+ein manipuliertes Dateisystem und bietet keine atomare Momentaufnahme.
+Stat erfolgt nacheinander und validiert keine Dateiinhalte, übergeordneten
+Pfade, ACLs oder wirksame Richtlinie. Keine Rechtevergabe. Gewöhnliche
+SSH-Sitzungen und Zugriffszeit-Effekte können auftreten. Nachweise können
+sensible Kontennamen enthalten; außerhalb von Git halten. Bestehende
+Controller-Ausgabelimits gelten; übergroße Ausgabe oder fehlerhafte
+Nachweise sind keine vollständige Kontenbewertung.
+
+Lokale native Tests: SHA-256 der Kontenabfrage
+390661f463b4942d3cad7fe106ca189adc7cecf1ccbdd50c9f0f900d800e15cc
+entsprach dem kopierten Testquelltext. Alle drei Kommandos lieferten
+im isolierten Entwicklungscontainer 0 mit leerem stderr als root und
+nobody. JSON-Feldmengen geprüft, ohne Kontenwerte aufzuzeichnen.
+Kein vollständiger lokaler Checkout (GitHub-DNS-Auflösung fehlgeschlagen),
+codex-start, natives Ansible, reales SSH oder physische Abnahme.
+Bookworm zuerst; Python 3 und GNU coreutils erforderlich, bestehende
+Nicht-root-Leserechte. CI-Regressionstest prüft exakte argv,
+Quelltextgleichheit, Ein-Ziel-Runner und Pflicht-/Optional-Flags.
+
+| Vorgeschlagener Laborfall (nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Freigegebene gewöhnliche und UID-0-Konten | Numerische UIDs beobachten; mit unabhängig freigegebener Baseline vergleichen |
+| Primäre GID und explizite sudo/wheel-Mitgliedschaft | Beides beobachten; secctl für strukturierte Kandidaten verwenden |
+| Zusätzliche sudoers-Richtlinie oder entferntes Verzeichniskonto | Keine Aussage über vollständige wirksame Rechte |
+| Fehlende sudo-Pfade | Optionaler Fehler, partielle Nachweise; kein Unbedenklichkeitsurteil |
+| Unlesbare/übergroße oder nicht parsbare Kontendatei | Pflichtabfrage schlägt fehl; keine vollständige erfolgreiche Diagnose; zusätzliche secctl-Validierung bleibt separat |
+| Gleichzeitige Änderungen oder Symlinks | Keine atomare oder unabhängige Integritätsgarantie |
+| Konten- und Richtlinienzustand vorher/nachher | Keine absichtlichen Änderungen |
+
+Als Nächstes: unbekannte autorisierte SSH-Schlüssel im bestehenden Geltungsbereich des aktuellen Kontos.

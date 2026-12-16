@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.1)
+# Phase C — incident-specific security diagnostics (0.33.2)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -87,3 +87,77 @@ Bookworm with iproute2 and GNU timeout first; existing non-root permissions.
 | Before/after configuration | No intentional configuration changes |
 
 Next: unexpected privileged accounts. No blocking or remediation engine.
+
+## 0.33.2 — unexpected privileged accounts
+
+0.33.1 passed all three push workflows. New standalone
+diagnose/security/privileged-accounts uses the existing runner, with no
+new CLI, runtime dependency or target package installation.
+
+    playbookctl run diagnose/security/privileged-accounts lab01 -g --source-root . --confirm-diagnostic --format json
+
+Three fixed native probes (20 seconds each):
+
+1. Required: python3 -I -c with the exact existing ACCOUNT_PROBE from
+   security_probes.py. It reads at most 256 KiB from each local account file
+   /etc/passwd and /etc/group, plus one byte to detect oversize, returns names,
+   UIDs, GIDs and shells plus local sudo/wheel group names, numeric GIDs and
+   explicit members. Password fields, GECOS and home paths are not emitted.
+   It never reads /etc/shadow or /etc/gshadow.
+2. Required: stat metadata for /etc/passwd and /etc/group.
+3. Optional: stat metadata for /etc/sudoers and /etc/sudoers.d.
+   Both stat queries return fixed path, file type, numeric owner/group,
+   mode, size, mtime and ctime in epoch seconds. No sudo policy contents,
+   recursive directory enumeration or symlink dereferencing requested.
+   A missing sudo installation/path can produce partial evidence; not
+   evidence that sudo is unavailable or no account has administrative rights.
+
+The embedded source is byte-equivalent to the existing collector, not a
+second independent parser; a regression test enforces equality. It is
+embedded because the reviewed runner copies only the self-contained
+playbook. The playbook returns projected JSON in probe stdout and
+does not run secctl's controller-side accounts_view validation or
+classification. For validated structured UID-zero and group-candidate
+lists, use the existing independent commands:
+
+    secctl privileged-users -g lab01 --format json
+    secctl sudo-status -g lab01 --format json
+
+Compare UID 0 accounts and primary/supplementary sudo/wheel group candidates
+with a separately approved account baseline. A group candidate need not have
+effective sudo rights; the absence of these memberships does not prove a lack
+of administrative rights. A new account, timestamp or permission difference
+is a reason to investigate, not proof of compromise. No automatic baseline
+creation, comparison or modification. No sudo -l, sudoers parsing, NSS/LDAP
+enumeration, PAM checks, access or password-state proof. No actual privilege
+escalation, account changes, log deletion or remediation. Trust the target
+kernel/filesystem only to the extent justified; the existing account collector
+follows file paths, is not an adversarial filesystem sandbox and does not
+provide atomic snapshots. Stat is sequential and does not validate file
+contents, ancestry, ACLs or the effective policy. No privileges granted.
+Ordinary SSH sessions and file access-time effects may occur. Evidence can
+contain sensitive account names; keep outside Git. Existing controller output
+limits apply, and excessive output or malformed evidence must not be treated
+as a complete account assessment.
+
+Local native tests: the collector source SHA-256
+390661f463b4942d3cad7fe106ca189adc7cecf1ccbdd50c9f0f900d800e15cc
+matched the copied test source. All three commands returned 0 with empty
+stderr as root and as nobody in the isolated development container.
+JSON field sets checked without recording account values. No complete
+local checkout (GitHub DNS resolution failed), codex-start, native Ansible,
+real SSH or physical acceptance. Bookworm first; Python 3 and GNU coreutils
+required, existing non-root read access. CI regression test verifies exact
+argv, source equality, single-target runner and required/optional flags.
+
+| Proposed lab case (not run) | Expected observation |
+| --- | --- |
+| Approved ordinary and UID-zero accounts | Observe numeric UIDs; compare to independent approved baseline |
+| Primary GID and explicit sudo/wheel membership | Observe both; use secctl for structured candidates |
+| Additional sudoers policy or remote directory account | No assertion of complete effective privileges |
+| Missing sudo paths | Optional failure, partial evidence; no clean verdict |
+| Unreadable/oversized or unparseable account file | Required probe fails; no successful complete diagnosis; additional secctl validation remains separate |
+| Concurrent changes or symlinks | No atomic or independent integrity guarantee |
+| Before/after account and policy state | No intentional changes |
+
+Next: unknown authorized SSH keys, with existing current-account scope.

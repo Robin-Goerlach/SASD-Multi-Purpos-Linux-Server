@@ -1,0 +1,25 @@
+---
+- name: "Privilegierte Konten: lokale Konten- und Gruppenmetadaten"
+  hosts: sasd_targets
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: "Require exactly one inventory target"
+      ansible.builtin.assert: {"that":["ansible_play_hosts_all | length == 1"],"fail_msg":"Select exactly one sasd_targets host using --limit."}
+    - name: "Run bounded read-only probes"
+      ansible.builtin.command: {"argv":"{{ item.argv }}"}
+      loop: [{"label":"Local account and administrative group metadata","argv":["/usr/bin/timeout","--kill-after=2s","20s","python3","-I","-c","\nimport json\nfrom pathlib import Path\ndef lines(path):\n    with Path(path).open(\"rb\") as stream:\n        raw = stream.read(262145)\n    if len(raw) > 262144:\n        raise ValueError()\n    return raw.decode(\"utf-8\").splitlines()\ntry:\n    accounts = []\n    groups = []\n    for line in lines(\"/etc/passwd\"):\n        if not line or line.startswith(\"#\"):\n            continue\n        name, _, uid, gid, _, _, shell = line.split(\":\")\n        if not uid.isdecimal() or not gid.isdecimal():\n            raise ValueError()\n        accounts.append({\"name\": name, \"uid\": int(uid), \"gid\": int(gid),\n                         \"shell\": shell})\n    for line in lines(\"/etc/group\"):\n        if not line or line.startswith(\"#\"):\n            continue\n        name, _, gid, members = line.split(\":\")\n        if not gid.isdecimal():\n            raise ValueError()\n        if name in {\"sudo\", \"wheel\"}:\n            groups.append({\"name\": name, \"gid\": int(gid),\n                           \"members\": [m for m in members.split(\",\") if m]})\n    if not accounts:\n        raise ValueError()\n    print(json.dumps({\"accounts\": accounts, \"admin_groups\": groups}))\nexcept (OSError, ValueError):\n    raise SystemExit(\"Local account metadata unavailable.\")\n"],"required":true},{"label":"Local account file metadata","argv":["/usr/bin/timeout","--kill-after=2s","20s","stat","--format=%n|%F|%u|%g|%a|%s|%Y|%Z","--","/etc/passwd","/etc/group"],"required":true},{"label":"Sudo policy path metadata","argv":["/usr/bin/timeout","--kill-after=2s","20s","stat","--format=%n|%F|%u|%g|%a|%s|%Y|%Z","--","/etc/sudoers","/etc/sudoers.d"],"required":false}]
+      loop_control: {"label":"{{ item.label }}"}
+      register: "sasd_probe"
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: "Report each probe and return code"
+      ansible.builtin.debug: {"msg":{"probe":"{{ item.item.label }}","rc":"{{ item.rc | default(-1) }}","stdout":"{{ item.stdout | default('') }}","stderr":"{{ item.stderr | default(item.msg | default('')) }}"}}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+    - name: "Fail if a required probe did not complete"
+      ansible.builtin.assert: {"that":["item.rc | default(-1) == 0"],"fail_msg":"Required probe failed or timed out; do not treat diagnosis as complete."}
+      loop: "{{ sasd_probe.results }}"
+      loop_control: {"label":"{{ item.item.label }}"}
+      when: "item.item.required"

@@ -280,6 +280,13 @@
       "description": "Verdächtige Netzwerkverbindungen: sichtbare TCP-/UDP-Sockets, verfügbare Prozesszuordnungen, TCP-Listener und lokale Adressen; keine Richtungs- oder Angriffsbewertung",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/privileged-accounts",
+      "path": "playbooks/diagnose/security/privileged-accounts.yml",
+      "description": "Privilegierte Konten: lokale UID/GID-/Shell- und sudo/wheel-Metadaten, Dateimetadaten; keine wirksame Berechtigungsprüfung oder Kontenänderung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

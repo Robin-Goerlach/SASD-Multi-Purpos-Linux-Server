@@ -9,7 +9,7 @@ import sys
 import time
 
 from .cli_common import run_cli
-from .inventory import require
+from .inventory import InventoryError, require, unique_json
 from .remote import (DNS_LABEL, RemoteError, ansible_probe,
                      certificate_operation_spec, run_process)
 
@@ -17,7 +17,7 @@ DESCRIPTIONS = {
     "inspect": "Read public X.509 metadata from one supported target certificate file",
     "expiry": "Observe certificate validity dates and remaining lifetime",
     "verify-expiry": "Assert current validity and minimum remaining lifetime, not trust",
-    "tls": "Verify live TLS endpoint chain and identity from the controller",
+    "tls": "Verify live TLS chain, identity and optional expected leaf fingerprint",
 }
 
 
@@ -72,22 +72,45 @@ def endpoint_identity(name):
         return name
 
 
-def tls_check(target, port, name, timeout):
+def expected_fingerprint(value):
+    """Accept an explicit SHA-256 DER leaf fingerprint, never a trust override."""
+    require(isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{64}", value),
+            "Expected SHA-256 fingerprint must be exactly 64 hexadecimal digits.")
+    return value.lower()
+
+
+def tls_check(target, port, name, timeout, expect_sha256=None):
     require(type(port) is int and 1 <= port <= 65535, "Invalid TLS port.")
     name = endpoint_identity(name if name is not None else target["address"])
+    expected = expected_fingerprint(expect_sha256) if expect_sha256 is not None else None
     script = Path(__file__).with_name("tls_probe.py")
     run = run_process([sys.executable, "-I", str(script), target["address"],
                        str(port), name], timeout)
     try:
-        outcome = json.loads(run["stdout"])
-        if (not isinstance(outcome, dict) or type(outcome.get("exit_code")) is not int
-                or outcome["exit_code"] != run["rc"] or run["rc"] not in {0, 4, 6, 7}
-                or outcome.get("status") not in {"ok", "failed", "error", "verification_failed"}):
+        outcome = json.loads(run["stdout"], object_pairs_hook=unique_json)
+        states = {0: {"ok"}, 4: {"failed"}, 6: {"error"}, 7: {"error", "verification_failed"}}
+        if (not isinstance(outcome, dict) or not set(outcome) <= {"exit_code", "status", "data", "error"}
+                or type(run["rc"]) is not int or type(outcome.get("exit_code")) is not int
+                or outcome["exit_code"] != run["rc"] or run["rc"] not in states
+                or not isinstance(outcome.get("status"), str)
+                or outcome["status"] not in states[run["rc"]]
+                or ("data" in outcome and not isinstance(outcome["data"], dict))):
             raise ValueError("Invalid TLS outcome")
-    except (ValueError, TypeError) as exc:
+        if run["rc"] == 0:
+            data = outcome.get("data", {})
+            if (set(data) != {"trust_verified", "name_verified", "tls_version", "sha256",
+                              "not_before", "not_after", "subject", "issuer"}
+                    or data["trust_verified"] is not True or data["name_verified"] is not True
+                    or not isinstance(data["sha256"], str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", data["sha256"])):
+                raise ValueError("Incomplete TLS evidence")
+    except (ValueError, TypeError, RecursionError, InventoryError) as exc:
         raise RemoteError("Invalid controller TLS result.") from exc
-    return {**outcome, "endpoint": {"address": target["address"], "port": port, "name": name},
-            "duration_ms": run["duration_ms"], "backend_rc": run["rc"]}
+    result = {**outcome, "endpoint": {"address": target["address"], "port": port, "name": name},
+              "duration_ms": run["duration_ms"], "backend_rc": run["rc"]}
+    if expected is not None:
+        result["expected_sha256"] = expected
+    return result
 
 
 def transform(command, result):
@@ -95,6 +118,10 @@ def transform(command, result):
     if not isinstance(data, dict):
         raise RemoteError("Malformed certificate result.")
     if result["exit_code"] != 0:
+        if command == "tls" and "expected_sha256" in result:
+            data["fingerprint_matches"] = None
+            data["verification_passed"] = None
+            result["data"] = data
         if data.get("rc") == 124:
             result.update(status="error", exit_code=6, error="Remote certificate query timed out.")
         return
@@ -103,6 +130,19 @@ def transform(command, result):
             raise RemoteError("TLS trust or identity verification not established.")
         data.update(validity(data.get("not_before"), data.get("not_after")))
         result["note"] = "Verified controller-side handshake; no HTTP, revocation or application-health test."
+        if "expected_sha256" in result:
+            expected = expected_fingerprint(result["expected_sha256"])
+            observed = data.get("sha256")
+            if not isinstance(observed, str) or not re.fullmatch(r"[a-f0-9]{64}", observed):
+                raise RemoteError("Invalid peer certificate fingerprint.")
+            matches = observed == expected
+            data["fingerprint_matches"] = matches
+            passed = matches and data["valid_now"] is True
+            data["verification_passed"] = passed
+            if not passed:
+                result.update(status="verification_failed", exit_code=7,
+                              error="Expected leaf fingerprint or current validity condition not met.")
+            result["note"] += " Expected fingerprint is an additional condition, never a trust override."
         return
     metadata = parse_x509(data.get("stdout"))
     data["certificate"] = metadata
@@ -123,13 +163,15 @@ def main(argv=None, *, describe=False):
         if command == "tls":
             parser.add_argument("--port", type=int, default=443)
             parser.add_argument("--name", metavar="TLS-IDENTITY")
+            parser.add_argument("--expect-sha256", metavar="HEX",
+                                help="Require exact SHA-256 leaf fingerprint in addition to normal TLS trust")
         else:
             parser.add_argument("--file", required=True, metavar="CERTIFICATE")
             if command == "verify-expiry":
                 parser.add_argument("--minimum-days", type=int, default=30)
     def probe(target, command, timeout, args):
         if command == "tls":
-            return tls_check(target, args.port, args.name, timeout)
+            return tls_check(target, args.port, args.name, timeout, args.expect_sha256)
         certificate_operation_spec("certificate.inspect", args.file)
         minimum = getattr(args, "minimum_days", None)
         require(minimum is None or 0 <= minimum <= 3650, "Minimum days must be 0..3650.")

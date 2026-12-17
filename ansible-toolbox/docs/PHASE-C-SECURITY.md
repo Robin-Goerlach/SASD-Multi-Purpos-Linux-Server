@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.5)
+# Phase C — incident-specific security diagnostics (0.33.6)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -415,3 +415,66 @@ codex-start and native Ansible/SSH acceptance not run.
 | Baseline and report before/after | No intentional writes, deletion or scanner run |
 
 Next: certificate failures; reuse certctl and verifyctl.
+
+## 0.33.6 — certificate and TLS failures
+
+0.33.5 passed all three push workflows. No new playbook is needed:
+existing certctl and verifyctl already provide separately callable
+certificate inspection, lifetime verification and trusted TLS/HTTPS
+observations. The concrete gap is an explicit comparison of the
+served leaf fingerprint against an independently approved expectation.
+
+    certctl inspect -g lab01 --file /etc/ssl/certs/lab.pem --format json
+    verifyctl certificate -g lab01 --file /etc/ssl/certs/lab.pem --minimum-days 30 --format json
+    certctl tls -g lab01 --port 8443 --name lab.example --format json
+    certctl tls -g lab01 --port 8443 --name lab.example --expect-sha256 <approved-64-hex-digits> --format json
+    verifyctl https -g lab01 --port 8443 --name lab.example --path / --expect-status 200 --format json
+
+Replace the entire placeholder with the independently approved
+64-digit hexadecimal SHA-256 digest of the DER leaf certificate.
+These commands are independent, not an automatically executed sequence.
+Use only an explicitly authorized inventory target and endpoint. File
+queries require an accessible dedicated certificate-only file in the
+existing supported paths, not a combined private-key bundle such as
+the Pi-hole deployment bundle. Use a separately approved public
+certificate copy if needed; no automatic copying or permission grants.
+
+The additional certctl tls option is purely restrictive. Existing
+Python TLS chain and hostname checks remain mandatory, without a new
+CA import, trust override or insecure observation. The actual peer leaf
+fingerprint comes from the same verified handshake. Strictly validate
+the child result including duplicate JSON keys, exit/status consistency,
+success field set, boolean trust/name evidence and SHA-256 shape.
+Dry-run and invalid expectations never initiate a connection.
+Exit 0 plus explicit data.verification_passed=true with this option
+requires matching fingerprint, current validity and trusted identity.
+Exit 7 with false denotes an observed condition mismatch; failed
+handshake leaves comparison unknown (null), while pre-report errors
+may omit the comparison. Without the option no fingerprint expectation
+is asserted. Normal TLS errors retain their diagnostic status.
+No automatic file-to-live correlation, no inference of unauthorized
+replacement from a difference, no proof about all load-balanced
+instances, TLS revocation or application health. Time is the controller's
+clock; check independent time evidence when validity is disputed.
+Internal CA trust must already be configured. No service reload,
+renewal, key handling, DNS change or SCR integration. HTTPS GET is a
+separate explicitly authorized observation, not part of certctl tls.
+
+| Proposed lab case (not run in this increment) | Expected observation |
+| --- | --- |
+| Valid approved certificate and trusted endpoint serving same leaf | Explicit fingerprint verification succeeds |
+| Different trusted certificate for same identity | Fingerprint mismatch, exit 7 |
+| Expired or not-yet-valid file certificate | Existing validity observation/threshold distinguishes it |
+| Untrusted chain, expired peer or wrong hostname | Handshake fails; fingerprint cannot override trust |
+| Invalid fingerprint or preview | No connection |
+| Incorrect or duplicate child result | Reject; no successful verification |
+| File inspection succeeds but endpoint differs | Separate observations; investigate deployment, SNI or load balancing |
+| Trusted TLS but wrong HTTP response | Separate application-level verification |
+
+Regression tests added for exact expectation, mismatch, invalid
+arguments and preview, trust failure and malformed evidence, plus
+extension of existing disposable OpenSSL loopback test. Full local
+Git checkout again failed due to DNS resolution; no full local suite,
+codex-start or real SSH/VM acceptance run. CI pending. No new CLI
+command ID, playbook, runtime dependency or target changes.
+Next: Phase C consolidation; do not declare operational acceptance.

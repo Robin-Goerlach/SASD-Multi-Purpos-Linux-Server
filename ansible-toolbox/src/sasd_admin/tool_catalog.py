@@ -83,7 +83,7 @@ SPECIFIC = {
     "package.security-updates": ["DNF or Zypper provider; APT classification not supported"],
     "package.repositories": ["DNF or Zypper provider"],
     "package.broken": ["APT or DNF provider"],
-    "certificate.tls": ["Controller trust store and correct endpoint identity"],
+    "certificate.tls": ["Controller trust store and correct endpoint identity; optional independently approved leaf fingerprint"],
     "hardware.throttling": ["Raspberry Pi device-tree model and vcgencmd"],
     "lvm.usage": ["Live device-mapper utilization counters (normal lvs, not --readonly)"],
     "verify.tcp": ["Optional bound mode requires literal same-family IPs, Linux device binding and existing permission"],

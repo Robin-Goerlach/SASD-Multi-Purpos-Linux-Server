@@ -246,3 +246,7 @@ New `diagnose/security/process-autostart` observes numeric process identity, sys
 ## Version 0.33.5 — integrity alert diagnosis
 
 New `diagnose/security/integrity-alert` observes existing service, timer and report metadata; a separate local `integrity_report.py` projects a previously approved private report without scanner summaries. No scanner execution, report permission changes or baseline updates. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.6 — certificate and TLS diagnosis
+
+Existing `certctl tls` accepts optional `--expect-sha256` for an independently approved leaf fingerprint in addition to mandatory chain/name verification. No trust override or new playbook. See [CERTCTL](docs/CERTCTL.md), [deutsche Fassung](docs/CERTCTL.de.md) and [Phase C](docs/PHASE-C-SECURITY.md).

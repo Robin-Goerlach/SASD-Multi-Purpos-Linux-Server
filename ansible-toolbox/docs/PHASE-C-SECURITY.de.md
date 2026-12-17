@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.5)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.6)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -453,3 +453,72 @@ Abnahme nicht ausgeführt.
 | Baseline und Bericht vorher/nachher | Keine absichtlichen Schreibvorgänge, Löschung oder Scannerlauf |
 
 Als Nächstes: Zertifikatsfehler; certctl und verifyctl wiederverwenden.
+
+## 0.33.6 — Zertifikats- und TLS-Störungen
+
+0.33.5 bestand alle drei Push-Workflows. Kein neues Playbook nötig:
+certctl und verifyctl liefern bereits einzeln aufrufbare Zertifikats-,
+Laufzeit- und vertrauensgeprüfte TLS-/HTTPS-Beobachtungen. Die konkrete
+Lücke ist der explizite Vergleich des ausgelieferten Endzertifikat-
+Fingerabdrucks mit einer unabhängig freigegebenen Erwartung.
+
+    certctl inspect -g lab01 --file /etc/ssl/certs/lab.pem --format json
+    verifyctl certificate -g lab01 --file /etc/ssl/certs/lab.pem --minimum-days 30 --format json
+    certctl tls -g lab01 --port 8443 --name lab.example --format json
+    certctl tls -g lab01 --port 8443 --name lab.example --expect-sha256 <approved-64-hex-digits> --format json
+    verifyctl https -g lab01 --port 8443 --name lab.example --path / --expect-status 200 --format json
+
+Den gesamten Platzhalter durch den unabhängig freigegebenen 64-stelligen
+hexadezimalen SHA-256-Digest des DER-Endzertifikats ersetzen.
+Die Kommandos sind unabhängig, keine automatisch ausgeführte Folge.
+Nur ausdrücklich freigegebenes Inventarziel und Endpunkt verwenden.
+Dateiabfragen benötigen eine zugängliche reine Zertifikatsdatei in
+den bereits unterstützten Pfaden, kein kombiniertes Bündel mit
+privatem Schlüssel wie das Pi-hole-Deployment-Bundle. Bei Bedarf
+separat freigegebene öffentliche Zertifikatskopie nutzen; kein
+automatisches Kopieren oder Rechtevergabe.
+
+Die zusätzliche certctl-tls-Option ist ausschließlich einschränkend.
+Bestehende Python-TLS-Ketten- und Hostnamenprüfungen bleiben verpflichtend,
+kein neuer CA-Import, Vertrauens-Override oder unsichere Beobachtung.
+Der tatsächliche Fingerabdruck stammt aus demselben verifizierten
+Handshake. Kindprozessergebnis strikt validieren, einschließlich
+doppelter JSON-Schlüssel, Exit-/Status-Konsistenz, Erfolgsfeldmenge,
+boolescher Vertrauens-/Namensnachweise und SHA-256-Format.
+Dry-Run und ungültige Erwartungen initiieren keine Verbindung.
+Exitcode 0 plus explizites data.verification_passed=true mit dieser
+Option verlangt passenden Fingerabdruck, aktuelle Gültigkeit und
+vertrauensgeprüfte Identität. Exitcode 7 mit false bezeichnet eine
+beobachtete Abweichung; fehlgeschlagener Handshake lässt den Vergleich
+unbekannt (null), Fehler vor Berichtserstellung können Vergleichsfelder
+auslassen. Ohne Option wird keine Fingerabdruckerwartung geprüft.
+Normale TLS-Fehler behalten ihren Diagnosestatus.
+Keine automatische Datei-/Live-Zuordnung, keine Ableitung unberechtigten
+Austauschs aus einer Abweichung, kein Nachweis aller Lastverteilungs-
+instanzen, des TLS-Widerrufs oder der Anwendungsfunktion.
+Zeitquelle ist die Controller-Uhr; bei strittiger Gültigkeit unabhängige
+Zeitnachweise prüfen. Interne CA muss bereits als vertrauenswürdig
+konfiguriert sein. Keine Dienst-Reloads, Erneuerung, Schlüsselverwaltung,
+DNS-Änderung oder SCR-Integration. HTTPS-GET ist separate ausdrücklich
+freigegebene Beobachtung, nicht Bestandteil von certctl tls.
+
+| Vorgeschlagener Laborfall (in diesem Inkrement nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Gültiges freigegebenes Zertifikat und vertrauenswürdiger Endpunkt mit demselben Endzertifikat | Explizite Fingerabdruckverifikation erfolgreich |
+| Anderes vertrauenswürdiges Zertifikat derselben Identität | Fingerabdruckabweichung, Exitcode 7 |
+| Abgelaufenes oder noch nicht gültiges Dateizertifikat | Bestehende Gültigkeitsbeobachtung/Schwelle unterscheidet es |
+| Nicht vertrauenswürdige Kette, abgelaufener Peer oder falscher Hostname | Handshake scheitert; Fingerabdruck umgeht Vertrauen nicht |
+| Ungültiger Fingerabdruck oder Vorschau | Keine Verbindung |
+| Fehlerhaftes oder doppeltes Kindprozessergebnis | Zurückweisen; keine erfolgreiche Verifikation |
+| Dateiprüfung erfolgreich, Endpunkt abweichend | Getrennte Beobachtungen; Deployment, SNI oder Lastverteilung untersuchen |
+| Vertrauenswürdiges TLS, aber falsche HTTP-Antwort | Separate Anwendungsverifikation |
+
+Regressionstests ergänzt für exakte Erwartung, Abweichung, ungültige
+Argumente und Vorschau, Vertrauensfehler und fehlerhafte Nachweise;
+bestehenden entbehrlichen OpenSSL-Loopback-Test erweitert.
+Vollständiger lokaler Git-Checkout erneut wegen DNS-Auflösung
+fehlgeschlagen; keine vollständige lokale Testsuite, kein codex-start
+oder tatsächliche SSH-/VM-Abnahme ausgeführt. CI ausstehend.
+Keine neue CLI-Kommando-ID, kein Playbook, keine Laufzeitabhängigkeit
+oder Zieländerung. Als Nächstes: Phase-C-Konsolidierung; keine
+betriebliche Abnahme behaupten.

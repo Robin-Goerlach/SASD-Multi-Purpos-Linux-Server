@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.5; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.6; historische Quellstandangabe beibehalten. -->
 
-# Entwicklungsstand — 0.33.5
+# Entwicklungsstand — 0.33.6
 
 Dies ist eine Momentaufnahme der Implementierung, keine Abnahme. Die ursprüngliche Grundlagen-Hitliste G01–G36 und die Szenario-Arbeitspakete H01–H74 bleiben die Planungsreferenz; eine CLI-Operation nicht als abgeschlossenes H-Paket zählen.
 
@@ -88,8 +88,9 @@ Der Monitoringserver bleibt ein separates Projekt. Aus Kommandoanzahlen lässt s
 | 0.33.2 | eigenständige Diagnose privilegierter Konten mit exakt vorhandener Kontenabfrage und festen Dateimetadatenabfragen; drei native lokale Kommandos lieferten 0 als root und nobody; drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.33.3 | eigenständige SSH-Schlüsseldiagnose des aktuellen Kontos; exakt vorhandene Abfragen, sechs lokale synthetische Schlüsseldateifälle bestanden, drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.33.4 | eigenständige Prozess-/Autostart-Diagnose; lokale Prozess-, Unit-Datei- und Exe-Link-Abfragen erfolgreich, Timer-Manager nicht verfügbar; synthetischer Projektionstest bestanden; drei Push-CI-Workflows bestanden; Labor ausstehend |
-| 0.33.5 | Integritätswarnungsdiagnose und separate begrenzte lokale Berichtsprojektion; synthetische lokale Berichtstests bestanden; alle drei nativen Zielabfragen im Container nicht verfügbar; CI und Labor ausstehend |
-| als Nächstes | Phase C Zertifikatsfehler; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
+| 0.33.5 | Integritätswarnungsdiagnose und separate begrenzte lokale Berichtsprojektion; synthetische lokale Berichtstests bestanden; alle drei nativen Zielabfragen im Container nicht verfügbar; drei Push-CI-Workflows bestanden; Labor ausstehend |
+| 0.33.6 | Zertifikatsstörungsdiagnose durch Erweiterung von certctl tls um optionalen freigegebenen Endzertifikat-Fingerabdruck und strikte Ergebnisvalidierung; Regressionstests ergänzt, CI und Labor ausstehend |
+| als Nächstes | Phase-C-Konsolidierung und Entwicklungsintegration prüfen; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
 | zurückgestellt | Btrfs-spezifische Dateisystem-/Subvolume-/Scrub-Berichte bei Bedarf realer Hosts; keine Migrationsvoraussetzung |
 
 Release-Versionen nach 0.20 sind vorläufig. Ad-hoc-Umfang nach diesen Blöcken nicht weiter ausbauen; als Nächstes registrierte Wartungs-/Wiederherstellungs-Playbooks implementieren. Vollständige SQL-Diagnosen bleiben von einer separaten Zugangsdatenrichtlinie abhängig.

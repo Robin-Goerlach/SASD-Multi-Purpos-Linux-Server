@@ -250,3 +250,7 @@ New `diagnose/security/integrity-alert` observes existing service, timer and rep
 ## Version 0.33.6 — certificate and TLS diagnosis
 
 Existing `certctl tls` accepts optional `--expect-sha256` for an independently approved leaf fingerprint in addition to mandatory chain/name verification. No trust override or new playbook. See [CERTCTL](docs/CERTCTL.md), [deutsche Fassung](docs/CERTCTL.de.md) and [Phase C](docs/PHASE-C-SECURITY.md).
+
+## Version 0.33.7 — Phase C development integration candidate
+
+See [Phase C integration review](docs/PHASE-C-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-C-INTEGRATION-REVIEW.de.md). Explicit regression for denial of all seven maintenance candidates; no runtime logic changes or operational acceptance.

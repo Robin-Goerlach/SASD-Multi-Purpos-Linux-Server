@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.6; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.7; historische Quellstandangabe beibehalten. -->
 
-# Playbook-Entwicklung — 0.33.6
+# Playbook-Entwicklung — 0.33.7
 
 Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos eingefroren; Laborabnahme und verbleibende Remote-Ressourcen-/Datenschutzprüfung sind weiterhin Freigabevoraussetzungen. Der Monitoringserver bleibt ein separater Aufrufer.
 
@@ -41,7 +41,8 @@ Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos e
 | 0.33.4 | Phase C verdächtige Prozesse und Autostart | numerische Prozessidentität, System-Unit-Dateien/Timer und begrenzte Exe-Link-Hinweise; keine Prozess- oder Dienständerung |
 | 0.33.5 | Phase C Integritätswarnungen | passive Dienst-/Timer-/Berichtsmetadaten und separate private lokale Berichtsprojektion; keine Scanner oder Baseline-Änderungen |
 | 0.33.6 | Phase C Zertifikatsfehler | certctl tls mit optionalem explizitem Soll-SHA-256 des Endzertifikats wiederverwenden; verpflichtende Vertrauens-/Namensprüfung unverändert |
-| als Nächstes | Phase-C-Konsolidierung | Störungsabdeckung, Sicherheitsgrenzen und praktische Abnahme vor Entwicklungsmerge prüfen |
+| 0.33.7 | Phase-C-Integrationskandidat | zweisprachige Abnahmematrix und expliziter Regressionstest zur Verweigerung aller sieben Wartungskandidaten; keine Laufzeitänderungen |
+| als Nächstes | Phase-C-Entwicklungsmerge prüfen | explizite Entscheidung nach CI- und Diff-Prüfung; danach Phase D Backup-/Speicherstörungen |
 | später | Phase B–D | Netzwerk, Sicherheit, Backup-/Speicher-/Anwendungswiederherstellung, Konsolengrenzen |
 | bedingt | Phase E–F | anbieterspezifische und risikoreiche/manuelle Fälle; nicht automatisch ausführbar |
 

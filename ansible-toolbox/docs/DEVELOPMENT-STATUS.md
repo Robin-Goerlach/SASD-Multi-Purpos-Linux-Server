@@ -1,4 +1,4 @@
-# Development status — 0.33.6
+# Development status — 0.33.7
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -115,8 +115,9 @@ remain substantial.
 | 0.33.3 | independent current-account SSH key fingerprint diagnosis; exact existing probes, six local synthetic key-file cases passed, three push CI workflows passed; lab pending |
 | 0.33.4 | independent process/autostart diagnosis; local process, unit-file and executable-link queries succeeded, timer manager unavailable; synthetic projection fixture passed; three push CI workflows passed; lab pending |
 | 0.33.5 | integrity alert diagnosis and separate bounded local report projection; synthetic local report tests passed; all three native target probes unavailable in container; three push CI workflows passed; lab pending |
-| 0.33.6 | certificate incident diagnosis by extending certctl tls with optional approved leaf fingerprint and strict result validation; regression tests added, CI and lab pending |
-| next | Phase C consolidation and development integration review; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
+| 0.33.6 | certificate incident diagnosis by extending certctl tls with optional approved leaf fingerprint and strict result validation; regression tests added, three push CI workflows passed; lab pending |
+| 0.33.7 | Phase C integration candidate; bilingual incident and safety review, explicit all-seven maintenance dispatch refusal regression; CI and lab pending |
+| next | Phase C development merge review, then Phase D backup and storage incidents; remaining resource/privacy work and disposable Bookworm acceptance continue in parallel; no general engine or production release |
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.

@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von PLAYBOOKCTL.md; Quellstand: 6bd9220c0b8eb2b48f1ee8928b367052d7d47b25. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.6; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOKCTL.md; Quellstand: 6bd9220c0b8eb2b48f1ee8928b367052d7d47b25. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.7; historische Quellstandangabe beibehalten. -->
 
-# playbookctl 0.33.6 — Katalog, Validierung, Syntax und Diagnoserunner
+# playbookctl 0.33.7 — Katalog, Validierung, Syntax und Diagnoserunner
 
 Diagnosestufe der Schnittstelle für registrierte Playbooks. Verwendet die bestehende catalog.json in einem überprüften ansible-toolbox-Checkout als einzige Quelle registrierter IDs. Kein doppelter statischer Katalog. Explizites --source-root ist erforderlich (auch nach pip-Installation); das Python-Paket installiert die Playbook-Bibliothek nicht. Keinen nicht vertrauenswürdigen Checkout auswählen.
 

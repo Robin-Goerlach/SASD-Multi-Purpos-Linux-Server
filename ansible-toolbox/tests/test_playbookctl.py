@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
-from sasd_admin import inventory, playbook_catalog, playbookctl, remote
+from sasd_admin import inventory, playbook_catalog, playbookctl, playbook_runner, remote
 
 ROOT = Path(__file__).resolve().parents[1]
 ID = "diagnose/filesystem/disk-usage"
@@ -70,6 +70,36 @@ class PlaybookTests(unittest.TestCase):
             for task,module in zip(play["tasks"],("ansible.builtin.assert","ansible.builtin.assert","ansible.builtin.debug")):
                 self.assertEqual(set(task),{"name",module})
             self.assertEqual(play["tasks"][1]["ansible.builtin.assert"]["that"],["ansible_check_mode"])
+
+    def test_all_seven_maintenance_candidates_denied_before_dispatch(self):
+        catalog, blobs = playbook_catalog.load(ROOT)
+        expected = {
+            "maintain/filesystem/apt-cache-cleanup",
+            "maintain/filesystem/dnf-cache-cleanup",
+            "maintain/filesystem/zypper-cache-cleanup",
+            "maintain/filesystem/tmp-scratch-cleanup",
+            "maintain/services/failed-service-recovery",
+            "maintain/services/inactive-service-activation",
+            "maintain/logging/deleted-open-log",
+        }
+        self.assertEqual({row["id"] for row in catalog["playbooks"]
+                          if row["kind"] == "maintain"}, expected)
+        with patch.object(playbook_runner, "run",
+                          side_effect=AssertionError("maintenance dispatch forbidden")), \
+             patch.object(remote, "run_process",
+                          side_effect=AssertionError("process forbidden")), \
+             patch.object(remote, "executable",
+                          side_effect=AssertionError("executable lookup forbidden")), \
+             patch("socket.getaddrinfo", side_effect=AssertionError("network forbidden")):
+            for identity in sorted(expected):
+                with self.subTest(identity=identity):
+                    result = self.call("run", identity, "lab01", "-i", str(self.path),
+                                       "--confirm-diagnostic")
+                    self.assertEqual(result["exit_code"], 3)
+                    self.assertFalse(result["dispatch_attempted"])
+                    self.assertIn("maintenance is disabled", result["error"])
+                    with self.assertRaises(inventory.InventoryError):
+                        playbook_runner.approved(identity, blobs[identity])
 
     def test_preview_group_and_no_execution(self):
         with patch.object(remote,"run_process",side_effect=AssertionError("execution forbidden")), \

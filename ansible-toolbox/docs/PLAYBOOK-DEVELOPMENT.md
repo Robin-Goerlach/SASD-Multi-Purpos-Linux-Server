@@ -1,4 +1,4 @@
-# Playbook development — 0.33.6
+# Playbook development — 0.33.7
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -41,7 +41,8 @@ release gates. The monitoring server remains a separate caller.
 | 0.33.4 | Phase C suspicious processes and autostart | numeric process identity, system unit-file/timer metadata and bounded executable-link suffix observation; no process or service changes |
 | 0.33.5 | Phase C integrity alerts | passive service/timer/report metadata and separate private local report projection; no scanner execution or baseline changes |
 | 0.33.6 | Phase C certificate failures | reuse certctl tls with optional explicit expected leaf SHA-256; mandatory trust/name verification unchanged |
-| next | Phase C consolidation | review incident coverage, safety boundaries and practical acceptance before development merge |
+| 0.33.7 | Phase C integration candidate | bilingual acceptance matrix and explicit all-seven maintenance refusal regression; no runtime changes |
+| next | Phase C development merge review | explicit decision after CI and diff review; then Phase D backup/storage incidents |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

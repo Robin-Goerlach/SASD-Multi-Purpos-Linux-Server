@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.6)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.7)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -522,3 +522,7 @@ oder tatsächliche SSH-/VM-Abnahme ausgeführt. CI ausstehend.
 Keine neue CLI-Kommando-ID, kein Playbook, keine Laufzeitabhängigkeit
 oder Zieländerung. Als Nächstes: Phase-C-Konsolidierung; keine
 betriebliche Abnahme behaupten.
+
+## 0.33.7 — Prüfung der Entwicklungsintegration
+
+Siehe [Phase-C-Integrationsprüfung](PHASE-C-INTEGRATION-REVIEW.de.md) und [englische Fassung](PHASE-C-INTEGRATION-REVIEW.md) für Störungsmatrix, Sicherheitsgrenzen, SCR-Zuständigkeit und offene Abnahme. Keine betriebliche Abnahme; vor explizitem Merge CI und exakten PR-Diff prüfen.

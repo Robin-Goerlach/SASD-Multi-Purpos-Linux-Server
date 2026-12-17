@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.6)
+# Phase C — incident-specific security diagnostics (0.33.7)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -478,3 +478,7 @@ Git checkout again failed due to DNS resolution; no full local suite,
 codex-start or real SSH/VM acceptance run. CI pending. No new CLI
 command ID, playbook, runtime dependency or target changes.
 Next: Phase C consolidation; do not declare operational acceptance.
+
+## 0.33.7 — development integration review
+
+See [Phase C integration review](PHASE-C-INTEGRATION-REVIEW.md) and [German version](PHASE-C-INTEGRATION-REVIEW.de.md) for the incident matrix, safety boundaries, SCR ownership review and outstanding acceptance. No operational acceptance; review CI and exact PR diff before explicit merge.

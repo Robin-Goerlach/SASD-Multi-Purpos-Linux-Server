@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.4)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.5)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -342,3 +342,114 @@ Bookworm zuerst, procps, ggf. systemd, Python 3 und GNU timeout.
 Als Nächstes: Integritätswarnungen und Beweismittelerhalt; vorhandenes
 sasd_integrity.py und freigegebene private Berichte wiederverwenden,
 niemals Baselines zurücksetzen.
+
+## 0.33.5 — Integritätswarnungen und Beweismittelerhalt
+
+0.33.4 bestand alle drei Push-Workflows. Das vorhandene Stammprojekt
+sasd_integrity.py führt bereits AIDE, debsums, debsecan,
+check-support-status und needrestart sowie optionale Scanner aus
+und schreibt seinen privaten JSON-Bericht der Version 1.
+Dieses Berichtsformat wiederverwenden; nicht allein wegen einer
+Warnung erneut Scanner starten. Siehe ../../docs/INTEGRITY.md
+(relativ zum Dokumentationsverzeichnis der Toolbox).
+
+### Entfernte Beobachtungen
+
+Neues eigenständiges diagnose/security/integrity-alert verwendet
+den überprüften Ein-Ziel-Diagnoserunner:
+
+    playbookctl run diagnose/security/integrity-alert lab01 -g --source-root . --confirm-diagnostic --format json
+
+Drei feste native Abfragen, jeweils auf 20 Sekunden begrenzt:
+- Optional: systemctl show für exakt sasd-integrity.service,
+  begrenzt auf Id, LoadState, ActiveState, SubState, Result,
+  ExecMainCode und ExecMainStatus.
+- Optional: list-timers für sasd-integrity.timer, aidecheck.timer
+  und aide.timer; dieselbe Timer-Auswahl wie secctl integrity.
+- Pflicht: stat für den exakten Pfad
+  /var/lib/sasd-security/integrity.json ohne Auflösung eines
+  abschließenden Symlinks: Dateityp, UID, GID, Modus, Größe,
+  mtime und ctime in Epochensekunden.
+
+Keine entfernte Abfrage von Berichtsinhalten. Fehlender Bericht
+oder verweigerter Metadatenzugriff führt zum Fehler der Pflichtabfrage;
+fehlender Manager oder fehlgeschlagene Timerabfrage bedeutet partielle
+Nachweise. Erfolgreiches stat eines Symlinks liefert Metadaten,
+keinen gültigen Bericht. Timerzustand belegt keinen Prüflauf;
+Dienstzustand und Dateizeitstempel sind keine Scannerergebnisse,
+kein Aktualitäts- oder Authentizitätsnachweis. integrity-full.json
+des Stammprojekts und abweichende Pfade liegen außerhalb der
+Remote-Abfrage. Keine beliebigen Pfade oder Extra-Vars.
+
+### Separate lokale Berichtsprojektion
+
+Für eine ausdrücklich freigegebene private lokale Kopie, die bereits
+durch ein separat autorisiertes Verfahren zum Beweismittelerhalt
+beschafft wurde:
+
+    python3 src/sasd_admin/integrity_report.py /private/integrity-copy.json
+
+Aus dem Toolbox-Checkout ausführen oder python3 -m
+sasd_admin.integrity_report mit installiertem Paket verwenden.
+Das Hilfsprogramm ist kein installierter Konsoleneinstiegspunkt,
+keine Remote-Operation oder Zeitplanung. Es beschafft niemals den
+Originalbericht vom Ziel, verändert dessen Modus, ruft sudo auf,
+startet Scanner oder aktualisiert die Baseline. Sensible Berichte
+nicht in Git kopieren oder pauschalen Zugriff gewähren. Original
+und Herkunft separat sichern; das Hilfsprogramm implementiert
+keine forensische Beschaffung oder Beweismittelkette.
+
+Das Hilfsprogramm akzeptiert einen vertrauenswürdigen lokalen Pfad
+in einem vom Operator kontrollierten Verzeichnis. Öffnen ohne
+Auflösung eines abschließenden Symlinks; reguläre Datei mit genau
+einem Hardlink im Eigentum des effektiven Benutzers, Modus 0400
+oder 0600. Höchstens 256 KiB plus ein Byte lesen und Deskriptormetadaten
+vor/nach dem Lesen vergleichen. Übergeordnete Pfade werden nicht
+unabhängig validiert; keine Sandbox gegen manipulierte Dateisysteme
+oder privilegierte konkurrierende Schreibvorgänge. Lesen kann die
+Zugriffszeit beeinflussen. Die Ausgabe ist eine reduzierte JSON-
+Projektion von Schema 1 mit validiertem UTC-Zeitstempel, gemeldetem
+Status, bekannten Scannernamen und einzelnem Status/Exitcode oder
+Timeout-Grund. Fehlende Scanner bleiben not-installed; error bleibt
+error; finding bleibt finding. Der Gesamtstatus des Erzeugers kann
+auch bei fehlenden Scannern ok sein; all_listed_checks_returned
+wird separat ausgewiesen. Auch true bedeutet weder, dass alle
+optionalen Prüfungen liefen, noch dass jeder Scanner erfolgreich war.
+Keine Scannerzusammenfassungen oder beliebigen Quellfelder ausgeben.
+Doppelte JSON-Schlüssel, nicht unterstütztes Schema, widersprüchlichen
+Gesamtstatus, fehlende Pflichtscanner, unbekannte Scanner,
+unerwartete Felder und baseline_updated ungleich false zurückweisen.
+Exitcode 0 bedeutet erfolgreiche Projektion, keinen sauberen Host;
+Exitcode 3 bedeutet nicht verfügbaren oder ungültigen Bericht.
+Quellauthentizität und Systemintegrität bleiben ausdrücklich
+unverifiziert. Keine automatische Aktualitätsschwelle,
+Risikobewertung, Beweismittellöschung, Baseline-Aktualisierung
+oder SCR-Integration.
+
+### Tests und verbleibende Abnahme
+
+Das exakte lokale Hilfsprogramm mit SHA-256
+ca1c185ca0d3d09fe78be77941f2c0342aead221296b0aaf5665d4a352529319
+bestand synthetische Testfälle: gültige Projektion und Schwärzung,
+fehlender Scanner, Timeout, widersprüchlicher Status, ungültiges
+Schema/Zeitstempel/Baseline/Abdeckung, doppelter Schlüssel, unsicherer
+Modus, Symlink, Hardlink, FIFO, fehlende und zu große Datei.
+Regressionstests prüfen die Playbook-argv und das lokale Hilfsprogramm.
+Die drei nativen Remote-Abfragen lieferten im Entwicklungscontainer
+1 (kein systemd-Manager und kein SASD-Bericht); kein echter
+Zielbericht oder Scanner wurde geöffnet bzw. ausgeführt.
+CI ausstehend. Die DNS-Auflösung von GitHub verhinderte einen
+vollständigen lokalen Checkout; codex-start und native Ansible-/SSH-
+Abnahme nicht ausgeführt.
+
+| Vorgeschlagener Laborfall (nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Bekannter Dienst und Timer auf entbehrlichem Bookworm | Exakte Metadaten mit Konsole vergleichen |
+| Bericht fehlt oder nicht zugänglich | Pflichtfehler, kein Unbedenklichkeitsurteil |
+| Geschützter Bericht Modus 0600 | Kein Remote-Lesen oder Berechtigungswechsel |
+| Synthetischer Befund, Timeout oder fehlender Scanner | Unterschiedliche Status in freigegebener lokaler Kopie erhalten |
+| Veralteter oder gefälschter Bericht | Keine Authentizitäts-/Aktualitätsaussage |
+| Gleichzeitige Änderung oder fehlerhafte Datei | Erkannte Inkonsistenz zurückweisen; keine Rohausgabe |
+| Baseline und Bericht vorher/nachher | Keine absichtlichen Schreibvorgänge, Löschung oder Scannerlauf |
+
+Als Nächstes: Zertifikatsfehler; certctl und verifyctl wiederverwenden.

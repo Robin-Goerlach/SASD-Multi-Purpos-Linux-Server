@@ -36,7 +36,7 @@ Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
 [Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md) und
 [Log-Wiederöffnung](docs/DELETED-OPEN-LOG.md). Keine geplanten Wartungsplatzhalter verbleiben.
-`playbookctl run` führt ausschließlich die 35 geprüften Diagnose-Playbooks aus.
+`playbookctl run` führt ausschließlich die 36 geprüften Diagnose-Playbooks aus.
 
 Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -54,7 +54,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 35 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 36 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -96,7 +96,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 35 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 36 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -242,3 +242,7 @@ New `diagnose/security/authorized-keys` reuses current-account key fingerprint a
 ## Version 0.33.4 — process and systemd autostart diagnosis
 
 New `diagnose/security/process-autostart` observes numeric process identity, system unit-file and timer metadata and bounded executable-link suffix hints without executable paths or full arguments. No process or service changes. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.5 — integrity alert diagnosis
+
+New `diagnose/security/integrity-alert` observes existing service, timer and report metadata; a separate local `integrity_report.py` projects a previously approved private report without scanner summaries. No scanner execution, report permission changes or baseline updates. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).

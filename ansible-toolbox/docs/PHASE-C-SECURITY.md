@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.4)
+# Phase C — incident-specific security diagnostics (0.33.5)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -315,3 +315,103 @@ systemd where applicable, Python 3 and GNU timeout.
 
 Next: integrity alerts and evidence preservation; reuse existing
 sasd_integrity.py and approved private reports, never reset baselines.
+
+## 0.33.5 — integrity alerts and evidence preservation
+
+0.33.4 passed all three push workflows. The existing root project
+sasd_integrity.py already executes AIDE, debsums, debsecan,
+check-support-status and needrestart, with optional scanners, and
+writes its private version-1 JSON report. Reuse that report format;
+do not run scanners again merely because an alert arrives.
+See ../../docs/INTEGRITY.md (relative to the toolbox docs directory).
+
+### Remote observations
+
+New standalone diagnose/security/integrity-alert uses the reviewed
+single-target diagnostic runner:
+
+    playbookctl run diagnose/security/integrity-alert lab01 -g --source-root . --confirm-diagnostic --format json
+
+Three fixed native queries, each limited to 20 seconds:
+- Optional: systemctl show for the exact sasd-integrity.service,
+  restricted to Id, LoadState, ActiveState, SubState, Result,
+  ExecMainCode and ExecMainStatus.
+- Optional: list-timers for sasd-integrity.timer, aidecheck.timer
+  and aide.timer; same timer selection as secctl integrity.
+- Required: stat of the exact /var/lib/sasd-security/integrity.json
+  path, without following a final symlink: file type, UID, GID,
+  mode, size, mtime and ctime in epoch seconds.
+
+No report contents are read remotely. Missing report or denied
+metadata access is a required-probe failure; missing manager or
+timer query failure is partial evidence. A successful stat of a
+symlink is metadata, not confirmation of a valid report. Timer state
+is not evidence that checks ran; service status and file timestamps
+are not scanner results, proof of freshness or proof of authenticity.
+The root project's integrity-full.json and nonstandard paths are
+outside the remote probe. No arbitrary path or extra-vars accepted.
+
+### Separate local report projection
+
+For an explicitly approved private local copy already obtained
+through a separately authorized evidence-preservation procedure:
+
+    python3 src/sasd_admin/integrity_report.py /private/integrity-copy.json
+
+Run from the toolbox checkout, or use python3 -m
+sasd_admin.integrity_report with the installed package. The helper is
+not an installed console entry point, remote operation or scheduler.
+It never acquires the original report from a target, changes its mode,
+calls sudo, runs scanners or updates the baseline. Do not copy
+sensitive reports into Git or grant blanket access. Preserve the
+original and its provenance separately; this helper does not implement
+forensic acquisition or chain-of-custody management.
+
+The helper accepts a trusted local path in an operator-controlled
+directory. It opens without following a final symlink, requires a
+regular single-link file owned by the effective user with mode 0400
+or 0600, reads at most 256 KiB plus one byte, and compares descriptor
+metadata before and after the read. Parent paths are not independently
+validated; this is not a sandbox against malicious filesystems or
+privileged concurrent writers. Reading may affect access time.
+The output is a reduced JSON projection of schema 1 with validated
+UTC timestamp, reported status, known scanner names and individual
+status/exit code or timeout reason. Missing scanners remain
+not-installed; error remains error; finding remains finding.
+The producer's aggregate status can be ok even when scanners are
+not installed, so all_listed_checks_returned is separate. Even true
+does not mean all optional checks ran, or that each scanner succeeded.
+No scanner summaries or arbitrary source fields are echoed.
+Reject duplicate JSON keys, unsupported schema, inconsistent
+aggregate status, missing mandatory scanner records, unknown
+scanner names, unexpected fields and baseline_updated other than false.
+Exit 0 means successful projection, not a clean host; exit 3 means
+unavailable or invalid report. Source authenticity and system
+integrity are explicitly unverified. No automatic freshness threshold,
+risk score, evidence deletion, baseline refresh or SCR integration.
+
+### Tests and remaining acceptance
+
+The exact local helper SHA-256
+ca1c185ca0d3d09fe78be77941f2c0342aead221296b0aaf5665d4a352529319
+passed synthetic fixtures: valid projection and redaction, missing
+scanner, timeout, inconsistent status, invalid schema/timestamp/
+baseline/coverage, duplicate key, unsafe mode, symlink, hardlink,
+FIFO, absent file and oversized input. Regression tests cover the
+playbook argv and local helper. The three native remote queries
+returned 1 in the development container (no systemd manager and no
+SASD report); no real target report or scanner was accessed. CI
+pending. GitHub DNS resolution prevented a full local checkout;
+codex-start and native Ansible/SSH acceptance not run.
+
+| Proposed lab case (not run) | Expected observation |
+| --- | --- |
+| Known service and timer on disposable Bookworm | Compare exact metadata with console |
+| Report missing or inaccessible | Required failure, not a clean verdict |
+| Protected report mode 0600 | No remote read or permission change |
+| Existing synthetic finding, timeout or absent scanner | Preserve distinct statuses in approved local copy |
+| Report stale or forged | No authenticity/freshness claim |
+| Concurrent modification or malformed file | Reject detected inconsistency; no raw output |
+| Baseline and report before/after | No intentional writes, deletion or scanner run |
+
+Next: certificate failures; reuse certctl and verifyctl.

@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.4; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.5; historische Quellstandangabe beibehalten. -->
 
-# Playbook-Entwicklung — 0.33.4
+# Playbook-Entwicklung — 0.33.5
 
 Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos eingefroren; Laborabnahme und verbleibende Remote-Ressourcen-/Datenschutzprüfung sind weiterhin Freigabevoraussetzungen. Der Monitoringserver bleibt ein separater Aufrufer.
 
@@ -39,7 +39,8 @@ Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos e
 | 0.33.2 | Phase C unerwartete privilegierte Konten | exakt vorhandene Kontenabfrage wiederverwenden; ergänzende Dateimetadaten; kein Urteil zur wirksamen Richtlinie |
 | 0.33.3 | Phase C unbekannte autorisierte SSH-Schlüssel | vorhandene Fingerabdruckabfrage des aktuellen Kontos und ausgewählte Standard-Daemon-Einstellungen; kein Urteil zur wirksamen Autorisierung |
 | 0.33.4 | Phase C verdächtige Prozesse und Autostart | numerische Prozessidentität, System-Unit-Dateien/Timer und begrenzte Exe-Link-Hinweise; keine Prozess- oder Dienständerung |
-| als Nächstes | Phase C Integritätswarnungen | vorhandene Nachweise erhalten; niemals Baselines zurücksetzen |
+| 0.33.5 | Phase C Integritätswarnungen | passive Dienst-/Timer-/Berichtsmetadaten und separate private lokale Berichtsprojektion; keine Scanner oder Baseline-Änderungen |
+| als Nächstes | Phase C Zertifikatsfehler | vorhandene Zertifikats- und Endpunktprüfungen wiederverwenden |
 | später | Phase B–D | Netzwerk, Sicherheit, Backup-/Speicher-/Anwendungswiederherstellung, Konsolengrenzen |
 | bedingt | Phase E–F | anbieterspezifische und risikoreiche/manuelle Fälle; nicht automatisch ausführbar |
 

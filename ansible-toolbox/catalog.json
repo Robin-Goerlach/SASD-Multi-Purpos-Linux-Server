@@ -301,6 +301,13 @@
       "description": "Prozesse und Autostart: numerische Prozessidentitäten, systemd-Unit-Dateien und Timer, begrenzte Hinweise aus Exe-Links; keine Prozessargumente oder Änderungen",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/integrity-alert",
+      "path": "playbooks/diagnose/security/integrity-alert.yml",
+      "description": "Integritätswarnung: bestehender SASD-Prüfdienst, bekannte Timer und Metadaten des privaten Berichts; keine Scanner oder Baseline-Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

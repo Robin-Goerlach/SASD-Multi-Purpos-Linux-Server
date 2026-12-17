@@ -139,3 +139,37 @@ HARDENING_KEYS = (
     "net.ipv6.conf.all.accept_redirects",
 )
 
+
+# Fixed process-link observation for the self-contained diagnostic playbook.
+# No executable path, command line or environment is emitted.
+PROCESS_EXE_PROBE = """import json, os
+from pathlib import Path
+try:
+    seen = 0
+    readable = 0
+    unavailable = 0
+    deleted = []
+    with os.scandir('/proc') as entries:
+        for entry in entries:
+            if not entry.name.isascii() or not entry.name.isdecimal():
+                continue
+            seen += 1
+            if seen > 4096:
+                raise ValueError()
+            try:
+                target = os.readlink(Path(entry.path) / 'exe')
+            except OSError:
+                unavailable += 1
+                continue
+            readable += 1
+            if target.endswith(' (deleted)'):
+                deleted.append(int(entry.name))
+                if len(deleted) > 512:
+                    raise ValueError()
+    if not seen:
+        raise ValueError()
+    print(json.dumps(dict(visible_pid_entries=seen, readable_exe_links=readable,
+                          unavailable_exe_links=unavailable, deleted_suffix_pids=sorted(deleted))))
+except (OSError, ValueError):
+    raise SystemExit('Bounded executable-link observation unavailable.')
+"""

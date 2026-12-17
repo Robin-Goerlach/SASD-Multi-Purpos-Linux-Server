@@ -294,6 +294,13 @@
       "description": "Autorisierte SSH-Schlüssel des aktuellen Kontos: Fingerabdrücke und ausgewählte Standard-SSH-Einstellungen; keine wirksame Zugangsprüfung oder Schlüsseländerung",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/process-autostart",
+      "path": "playbooks/diagnose/security/process-autostart.yml",
+      "description": "Prozesse und Autostart: numerische Prozessidentitäten, systemd-Unit-Dateien und Timer, begrenzte Hinweise aus Exe-Links; keine Prozessargumente oder Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

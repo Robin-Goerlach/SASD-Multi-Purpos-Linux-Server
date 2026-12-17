@@ -1,4 +1,4 @@
-# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.3)
+# Phase C — störungsspezifische Sicherheitsdiagnosen (0.33.4)
 
 Entwicklungskandidat, keine betriebliche Abnahme. Phase B 0.32.8 wurde über PR #3 unter 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 nach jeweils drei erfolgreichen Push- und Pull-Request-Prüfungen gemergt. Die Laborvoraussetzungen der Phasen A/B bleiben offen. Die ursprünglichen exakten H28–H34-Titel und Szenariokriterien wurden nicht wiedergefunden; die Reihenfolge ist ein Vorschlag, keine Rekonstruktion dieser IDs.
 
@@ -260,3 +260,85 @@ installierter OpenSSH-Server optional für Konfigurationsnachweise.
 | Schlüssel- und Konfigurationsinhalte vorher/nachher | Keine absichtlichen Änderungen |
 
 Als Nächstes: verdächtige Prozesse und Autostart mit eingegrenzten passiven Beobachtungen.
+
+## 0.33.4 — verdächtige Prozesse und systemd-Autostart
+
+0.33.3 bestand alle drei Push-Workflows. Neues eigenständiges
+diagnose/security/process-autostart nutzt den bestehenden Ein-Ziel-Runner.
+
+    playbookctl run diagnose/security/process-autostart lab01 -g --source-root . --confirm-diagnostic --format json
+
+Vier feste Beobachtungen mit je 20 Sekunden Zeitlimit:
+- Pflicht: ps -eo pid,ppid,ruid,euid,stat,comm --sort=pid.
+  Sichtbare Prozess- und Elternprozess-ID, numerische reale/effektive
+  UID, Zustand und Kommandoname; keine vollständigen Argumente,
+  Umgebung oder Speicherinhalte.
+- Optional: systemctl --no-pager --no-legend --full list-unit-files
+  --type=service,timer,socket,path. Alle sichtbaren Zustände der
+  System-Unit-Dateien, nicht nur aktivierte Units. Enabled bedeutet
+  nicht aktuell laufend; static/disabled können durch Abhängigkeiten
+  oder Trigger aktiviert werden.
+- Optional: systemctl --no-pager --no-legend --full list-timers --all.
+  Sichtbare geladene System-Timer und Zeit-/Aktivierungsinformationen.
+- Pflicht: feste Python-Abfrage PROCESS_EXE_PROBE, im Playbook
+  eingebettet und per Regression auf exakte Gleichheit geprüft.
+  Erfasst höchstens 4096 sichtbare numerische /proc-Einträge, liest
+  nur das Ziel des exe-Symlinks und liefert visible_pid_entries,
+  readable_exe_links, unavailable_exe_links und höchstens 512
+  deleted_suffix_pids. Überschreitung einer Grenze schlägt ohne
+  teilweise stdout-Ausgabe fehl. Keine ausführbaren Dateipfade oder
+  Inhalte zurückgeben, Ziele der Links nicht durchlaufen.
+
+Das Suffix " (deleted)" ist ein Hinweis, kein Nachweis einer Löschung
+oder bösartiger Aktivität; reguläre Updates, memfd-basierte Programme
+und wörtliche Dateinamen können es verursachen. Nicht verfügbare Links
+können auf Berechtigungen, Kernelthreads, Zombies oder Prozessende
+zurückgehen; verborgene PIDs werden nicht gezählt. Die Zähler
+beschreiben den beobachteten Durchlauf, nicht die gesamte Maschine.
+PID-Wiederverwendung und exec-Race-Conditions verhindern zuverlässige
+Zuordnung getrennter Momentaufnahmen. Weder unauffällige Listen noch
+rc 0 beweisen Integrität. Prozess- und Unit-Namen können selbst
+sensible oder nicht vertrauenswürdige Texte enthalten. Nachweise
+privat halten; nie als Befehle interpretieren. Bestehende Ausgabelimits
+nach Modulausführung gelten; keine harte zielseitige Bytegrenze
+für ps oder systemctl.
+
+Geltungsbereich: sichtbarer PID-Namespace und System-Unit-Metadaten.
+Keine User-Manager, Cron-Inhalte, Desktop-Autostart, Shell-Startdateien,
+Container-/andere Namespace-Auflistung, Unit-Inhalte, ExecStart,
+Umgebung, Dateihashes oder vollständige Persistenzprüfung.
+procctl, svcctl und vorhandene Timerabfrage zur separaten Bestätigung
+wiederverwenden. Mit unabhängig freigegebenen Dienst-/Prozesserwartungen
+und Logs vergleichen. Kein ptrace, Signal, Prozessbeendigung,
+Dienständerungen, Dateilöschung, automatische Klassifizierung oder
+neue Rechte. Keine neue Laufzeitabhängigkeit. Rein lesende Beobachtung
+kann gewöhnliche SSH-/Ansible-Protokolle erzeugen.
+
+Lokale Tests: exakte ps- und Unit-Datei-Kommandos lieferten 0 mit
+leerem stderr; list-timers lieferte 1 wegen fehlendem laufenden
+systemd-Manager im Entwicklungscontainer. Exakter Python-Quelltext
+SHA-256 0c336674e4e3da9a066d1fc7ba44f52b791d2c2003f37688565465a585024088
+lieferte 0 mit konsistenten Zählern als root und nobody. Ein temporärer
+synthetischer proc-Baum, bei dem ausschließlich die Wurzel im
+Testquelltext ersetzt wurde, bestand die Projektion gelöschter/normaler/
+nicht verfügbarer Links ohne Pfadoffenlegung. Ergänzte Regressionstests
+prüfen auch beide Grenzen mit reduzierten synthetischen Limits;
+CI-Ergebnisse ausstehend. Kein realer Prozess mit gelöschter
+ausführbarer Datei erzeugt. Kein vollständiger lokaler Checkout,
+codex-start, natives Ansible oder reale SSH-/VM-Abnahme.
+Bookworm zuerst, procps, ggf. systemd, Python 3 und GNU timeout.
+
+| Vorgeschlagener Laborfall (nicht ausgeführt) | Erwartete Beobachtung |
+| --- | --- |
+| Freigegebene gewöhnliche/root-Prozesse | Sichtbare reale und effektive UID und Elternprozess-Metadaten |
+| Entbehrliche ausführbare Datei während Ausführung gelöscht | Suffix-Hinweis falls lesbar; kein Kompromittierungsurteil |
+| Anderes Konto oder Prozessende während Beobachtung | Nicht verfügbaren Link zählen; verborgene PIDs bleiben unbekannt |
+| Enabled, static, disabled oder ausgelöste System-Unit | Zustand melden, keine Persistenz oder Aktivität ableiten |
+| Fehlender systemd-Manager | Optionaler Fehler; partielle Nachweise |
+| Zu viele PIDs/Links oder Timeout | Fehler ohne vollständige erfolgreiche Diagnose |
+| Cron oder benutzerverwalteter Autostart | Ausdrücklich außerhalb der Abdeckung |
+| Konfiguration vorher/nachher | Keine absichtlichen Änderungen |
+
+Als Nächstes: Integritätswarnungen und Beweismittelerhalt; vorhandenes
+sasd_integrity.py und freigegebene private Berichte wiederverwenden,
+niemals Baselines zurücksetzen.

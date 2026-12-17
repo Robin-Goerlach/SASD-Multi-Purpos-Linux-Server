@@ -1,4 +1,4 @@
-# Phase C — incident-specific security diagnostics (0.33.3)
+# Phase C — incident-specific security diagnostics (0.33.4)
 
 Development candidate, no operational acceptance. Phase B 0.32.8 was merged through PR #3 at 1affc966fc2e7f5da9c79ebc67cc3aacb5b8a747 after three successful push and three successful pull-request checks. Phase A/B lab gates remain open. The original exact H28–H34 titles and scenario criteria have not been recovered; this is a proposed incident sequence, not a reconstruction of those IDs.
 
@@ -241,3 +241,77 @@ for configuration evidence.
 | Before/after key and configuration contents | No intentional changes |
 
 Next: suspicious processes and autostart, with passive scoped observations.
+
+## 0.33.4 — suspicious processes and systemd autostart
+
+0.33.3 passed all three push workflows. New standalone
+diagnose/security/process-autostart uses the existing single-target runner.
+
+    playbookctl run diagnose/security/process-autostart lab01 -g --source-root . --confirm-diagnostic --format json
+
+Four fixed observations with 20-second deadlines:
+- Required: ps -eo pid,ppid,ruid,euid,stat,comm --sort=pid.
+  Visible process identifiers, parent, numeric real/effective UID, state
+  and command name; no full arguments, environment or memory.
+- Optional: systemctl --no-pager --no-legend --full list-unit-files
+  --type=service,timer,socket,path. All visible system unit-file states,
+  not just enabled units. Enabled does not imply currently running;
+  static/disabled units may be activated by dependencies or triggers.
+- Optional: systemctl --no-pager --no-legend --full list-timers --all.
+  Visible loaded system timers and timing/activation information.
+- Required: fixed Python PROCESS_EXE_PROBE, embedded in the playbook
+  and pinned by an exact equality regression. Enumerates at most 4096
+  visible numeric /proc entries, reads only the exe symlink target,
+  and returns visible_pid_entries, readable_exe_links,
+  unavailable_exe_links and up to 512 deleted_suffix_pids. Exceeding
+  either bound fails without partial stdout. No executable pathname
+  or contents returned, no traversal of executable targets.
+
+A suffix " (deleted)" is a hint, not proof of unlink or malicious
+activity; ordinary upgrades, memfd-backed programs and literal
+filenames may produce it. Unavailable links can reflect permissions,
+kernel threads, zombies or process exit; hidden PIDs are not counted.
+The counts describe the observed iteration, not the complete machine.
+PID reuse and exec races prevent reliable joins between snapshots.
+Neither a clean-looking list nor rc 0 proves integrity.
+Process and unit names can themselves contain sensitive or untrusted
+text. Keep results private; never interpret them as commands.
+Existing output limits after module completion apply to native probes;
+no hard target-side byte cap for ps or systemctl.
+
+Scope is the visible PID namespace and system unit metadata. No
+user managers, cron contents, desktop autostart, shell startup files,
+container or other namespace enumeration, unit contents, ExecStart,
+environment, file hashes or full persistence audit. Reuse procctl,
+svcctl and existing timers separately for corroboration. Compare
+with independently approved service/process expectations and logs.
+No ptrace, signal, process termination, service changes, file deletion,
+automatic classification or new privileges. No new runtime dependency.
+Read-only observation may still generate ordinary SSH/Ansible logs.
+
+Local tests: exact ps and unit-file commands returned 0 with empty
+stderr; list-timers returned 1 because the development container has
+no running systemd manager. Exact Python source SHA-256
+0c336674e4e3da9a066d1fc7ba44f52b791d2c2003f37688565465a585024088
+returned 0 with consistent counts as root and nobody. A temporary
+synthetic proc tree, substituting only its root in the test source,
+passed projection of deleted/normal/unavailable links with no path
+disclosure. Added regression tests also exercise both bounds with
+reduced synthetic limits; CI results pending. No actual deleted
+executable process was created. No complete local checkout, codex-start,
+native Ansible or actual SSH/VM acceptance. Bookworm first, procps,
+systemd where applicable, Python 3 and GNU timeout.
+
+| Proposed lab case (not run) | Expected observation |
+| --- | --- |
+| Approved ordinary/root processes | Visible real and effective UID and parent metadata |
+| Disposable executable unlinked during execution | Suffix hint if readable; no compromise verdict |
+| Other account or process exits during observation | Unavailable link counted; hidden PIDs remain unknown |
+| Enabled, static, disabled or triggered system unit | Report state, not inferred persistence or activity |
+| Missing systemd manager | Optional failure; partial evidence |
+| Excessive PID/link count or timeout | Failure without successful complete diagnosis |
+| Cron or user-managed autostart | Explicitly outside coverage |
+| Before/after configuration | No intentional changes |
+
+Next: integrity alerts and evidence preservation; reuse existing
+sasd_integrity.py and approved private reports, never reset baselines.

@@ -1,13 +1,13 @@
-<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.3; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.4; historische Quellstandangabe beibehalten. -->
 
-# Entwicklungsstand — 0.33.3
+# Entwicklungsstand — 0.33.4
 
 Dies ist eine Momentaufnahme der Implementierung, keine Abnahme. Die ursprüngliche Grundlagen-Hitliste G01–G36 und die Szenario-Arbeitspakete H01–H74 bleiben die Planungsreferenz; eine CLI-Operation nicht als abgeschlossenes H-Paket zählen.
 
 ## Beobachteter Repository-Ausgangsstand
 
 0.28.0: Alle sechs CI-Läufe waren erfolgreich. 0.29.0 implementiert einen nativen Playbook-Runner ausschließlich für Diagnosen.
-26 primäre Administrations-CLIs einschließlich inventory, sasdctl und playbookctl; 201 einzelne Diagnose-Kommandonamen einschließlich wiederverwendeter Implementierungen; Aliase und das lokale Hilfsprogramm für Backup-Nachweise sind ausgenommen. Bestehender Katalog: 41 Einträge (34 Diagnosen mit Status implemented-unverified, sieben APT-/DNF-/Zypper-/Scratch-/Dienstwiederherstellungs-/Dienstaktivierungs-/Log-Wiederöffnungs-Laborkandidaten mit Status implemented-unverified). Daraus folgt weder eine Produktionsbereitstellung noch physische Laborabnahme. Die ursprünglichen vollständigen Hitlisten-Dokumente wurden separat bereitgestellt und in diesem Branch nicht gefunden.
+26 primäre Administrations-CLIs einschließlich inventory, sasdctl und playbookctl; 201 einzelne Diagnose-Kommandonamen einschließlich wiederverwendeter Implementierungen; Aliase und das lokale Hilfsprogramm für Backup-Nachweise sind ausgenommen. Bestehender Katalog: 42 Einträge (35 Diagnosen mit Status implemented-unverified, sieben APT-/DNF-/Zypper-/Scratch-/Dienstwiederherstellungs-/Dienstaktivierungs-/Log-Wiederöffnungs-Laborkandidaten mit Status implemented-unverified). Daraus folgt weder eine Produktionsbereitstellung noch physische Laborabnahme. Die ursprünglichen vollständigen Hitlisten-Dokumente wurden separat bereitgestellt und in diesem Branch nicht gefunden.
 
 ## Grundlagenarbeit (36 Pakete)
 
@@ -33,7 +33,7 @@ Kein Paket ist allein deshalb formal abgenommen, weil CI erfolgreich ist. Unmitt
 | F | H70–H74 | 5 | risikoreiche/manuelle Wiederherstellung |
 
 A–D = 51 priorisierte Pakete; E–F = 23 bedingte/manuelle Pakete.
-41 Katalogeinträge bedeuten keinen Abschlussgrad von 41/74: Ein Paket kann mehrere Abfragen kombinieren, ein Playbook mehrere Szenarien abdecken, und manche Arbeiten erfolgen nur controllerseitig oder manuell. Bestehende Playbooks und neue Grundbausteine vor dem Hinzufügen neuer Dateien den H-Abnahmekriterien zuordnen. Der ursprüngliche Katalog hat 55 anfängliche Szenarien; die größere Forschungs-Hitliste hat 163 Szenario-IDs (122 A–D, 41 E–F), nicht 163 verpflichtende Playbooks.
+42 Katalogeinträge bedeuten keinen Abschlussgrad von 42/74: Ein Paket kann mehrere Abfragen kombinieren, ein Playbook mehrere Szenarien abdecken, und manche Arbeiten erfolgen nur controllerseitig oder manuell. Bestehende Playbooks und neue Grundbausteine vor dem Hinzufügen neuer Dateien den H-Abnahmekriterien zuordnen. Der ursprüngliche Katalog hat 55 anfängliche Szenarien; die größere Forschungs-Hitliste hat 163 Szenario-IDs (122 A–D, 41 E–F), nicht 163 verpflichtende Playbooks.
 
 ## Freigabevoraussetzungen
 
@@ -86,8 +86,9 @@ Der Monitoringserver bleibt ein separates Projekt. Aus Kommandoanzahlen lässt s
 | 0.33.0 | unabhängiges SSH-Authentifizierungs-Playbook, begrenzte sichtbare Logstichproben und Dienst-/Socket-Nachweise; drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.33.1 | eigenständiges Playbook für auffällige Verbindungen mit vier passiven nativen Abfragen; alle vier lokalen Kommandos lieferten 0; drei Push-CI-Workflows bestanden; Labor ausstehend |
 | 0.33.2 | eigenständige Diagnose privilegierter Konten mit exakt vorhandener Kontenabfrage und festen Dateimetadatenabfragen; drei native lokale Kommandos lieferten 0 als root und nobody; drei Push-CI-Workflows bestanden; Labor ausstehend |
-| 0.33.3 | eigenständige SSH-Schlüsseldiagnose des aktuellen Kontos; exakt vorhandene Abfragen, sechs lokale synthetische Schlüsseldateifälle bestanden, CI und Labor ausstehend |
-| als Nächstes | Phase C verdächtige Prozesse und Autostart; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
+| 0.33.3 | eigenständige SSH-Schlüsseldiagnose des aktuellen Kontos; exakt vorhandene Abfragen, sechs lokale synthetische Schlüsseldateifälle bestanden, drei Push-CI-Workflows bestanden; Labor ausstehend |
+| 0.33.4 | eigenständige Prozess-/Autostart-Diagnose; lokale Prozess-, Unit-Datei- und Exe-Link-Abfragen erfolgreich, Timer-Manager nicht verfügbar; synthetischer Projektionstest bestanden; CI und Labor ausstehend |
+| als Nächstes | Phase C Integritätswarnungen und Beweismittelerhalt; verbleibende Ressourcen-/Datenschutzarbeit und Abnahme auf entbehrlichem Bookworm parallel fortsetzen; keine allgemeine Engine oder Produktionsfreigabe |
 | zurückgestellt | Btrfs-spezifische Dateisystem-/Subvolume-/Scrub-Berichte bei Bedarf realer Hosts; keine Migrationsvoraussetzung |
 
 Release-Versionen nach 0.20 sind vorläufig. Ad-hoc-Umfang nach diesen Blöcken nicht weiter ausbauen; als Nächstes registrierte Wartungs-/Wiederherstellungs-Playbooks implementieren. Vollständige SQL-Diagnosen bleiben von einer separaten Zugangsdatenrichtlinie abhängig.

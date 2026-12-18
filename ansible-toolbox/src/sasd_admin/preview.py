@@ -40,12 +40,15 @@ def validate(namespace, command, target, args):
             require(remote.PACKAGE_NAME.fullmatch(package), "Exact package name required.")
         spec("package.manager")
     elif namespace == "certificate":
-        from .certctl import endpoint_identity
+        from .certctl import endpoint_identity, expected_fingerprint
         if command == "tls":
             port = take("port")
             require(type(port) is int and 1 <= port <= 65535, "Invalid TLS port.")
             name = take("name")
             endpoint_identity(name if name is not None else target["address"])
+            expected = take("expect_sha256")
+            if expected is not None:
+                expected_fingerprint(expected)
             perspective = "controller"
         else:
             spec("certificate.inspect", certificate_path=take("file"))

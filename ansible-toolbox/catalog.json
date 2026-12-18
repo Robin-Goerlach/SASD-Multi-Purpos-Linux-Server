@@ -266,6 +266,48 @@
       "description": "Redundante Netzwerkpfade: Link-/Bonding-Details, alle IPv4-/IPv6-Routingtabellen und optionale Nexthop-Objekte; keine Umschaltung",
       "kind": "diagnose",
       "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/ssh-authentication",
+      "path": "playbooks/diagnose/security/ssh-authentication.yml",
+      "description": "SSH-Authentifizierung: begrenzte sichtbare Fehlversuchs-/Accepted-Meldungen, bekannte SSH-Dienste und TCP-Listener; keine Sperren oder Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/outgoing-connections",
+      "path": "playbooks/diagnose/security/outgoing-connections.yml",
+      "description": "Verdächtige Netzwerkverbindungen: sichtbare TCP-/UDP-Sockets, verfügbare Prozesszuordnungen, TCP-Listener und lokale Adressen; keine Richtungs- oder Angriffsbewertung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/privileged-accounts",
+      "path": "playbooks/diagnose/security/privileged-accounts.yml",
+      "description": "Privilegierte Konten: lokale UID/GID-/Shell- und sudo/wheel-Metadaten, Dateimetadaten; keine wirksame Berechtigungsprüfung oder Kontenänderung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/authorized-keys",
+      "path": "playbooks/diagnose/security/authorized-keys.yml",
+      "description": "Autorisierte SSH-Schlüssel des aktuellen Kontos: Fingerabdrücke und ausgewählte Standard-SSH-Einstellungen; keine wirksame Zugangsprüfung oder Schlüsseländerung",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/process-autostart",
+      "path": "playbooks/diagnose/security/process-autostart.yml",
+      "description": "Prozesse und Autostart: numerische Prozessidentitäten, systemd-Unit-Dateien und Timer, begrenzte Hinweise aus Exe-Links; keine Prozessargumente oder Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
+    },
+    {
+      "id": "diagnose/security/integrity-alert",
+      "path": "playbooks/diagnose/security/integrity-alert.yml",
+      "description": "Integritätswarnung: bestehender SASD-Prüfdienst, bekannte Timer und Metadaten des privaten Berichts; keine Scanner oder Baseline-Änderungen",
+      "kind": "diagnose",
+      "status": "implemented-unverified"
     }
   ]
 }

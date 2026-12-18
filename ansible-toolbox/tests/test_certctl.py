@@ -99,6 +99,65 @@ class CertificateTests(unittest.TestCase):
                     certctl.tls_check({"address": "192.0.2.1"}, 443, name, 10)
             self.assertEqual(run.call_count, 1)
 
+
+    def test_expected_fingerprint_cli_and_preview(self):
+        data = {"trust_verified": True, "name_verified": True, "tls_version": "TLSv1.3",
+                "sha256": "ab"*32, "not_before": "Jan  1 00:00:00 2020 GMT",
+                "not_after": "Jan  1 00:00:00 2030 GMT", "subject": [], "issuer": []}
+        native = {"rc": 0, "duration_ms": 1, "stdout": json.dumps(
+            {"status": "ok", "exit_code": 0, "data": data})}
+        base = ["tls", "lab01", "-i", str(self.path), "--name", "lab.example",
+                "--format", "json"]
+        with patch.object(certctl.time, "time", return_value=1735689600), \
+             patch.object(certctl, "run_process", return_value=native) as run:
+            for value, code in (("AB"*32, 0), ("cd"*32, 7)):
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    self.assertEqual(certctl.main(base+["--expect-sha256", value]), code)
+                result = json.loads(stdout.getvalue())
+                self.assertEqual(result["expected_sha256"], value.lower())
+                self.assertIs(result["data"]["fingerprint_matches"], code == 0)
+                self.assertIs(result["data"]["verification_passed"], code == 0)
+                self.assertIs(result["data"]["trust_verified"], True)
+                self.assertEqual(run.call_args.args[0][-3:], ["192.0.2.1", "443", "lab.example"])
+            run.reset_mock()
+            for extra, code in ((["--expect-sha256", "ab"*32, "--dry-run"], 0),
+                                (["--expect-sha256", "zz"*32, "--dry-run"], 3),
+                                (["--expect-sha256", "ab"], 3),
+                                (["--expect-sha256", "ab"*32+"\n"], 3)):
+                with contextlib.redirect_stdout(io.StringIO()) as stdout:
+                    self.assertEqual(certctl.main(base+extra), code)
+                if code == 0:
+                    self.assertFalse(json.loads(stdout.getvalue())["probe_invoked"])
+            run.assert_not_called()
+
+    def test_fingerprint_cannot_override_trust_or_malformed_evidence(self):
+        target = {"address": "192.0.2.1"}
+        failed = {"status": "verification_failed", "exit_code": 7,
+                  "data": {"trust_and_name_verified": False, "verify_code": 20}}
+        with patch.object(certctl, "run_process", return_value={
+                "rc": 7, "duration_ms": 1, "stdout": json.dumps(failed)}):
+            result = certctl.tls_check(target, 443, "lab.example", 10, "ab"*32)
+            certctl.transform("tls", result)
+            self.assertEqual(result["exit_code"], 7)
+            self.assertIsNone(result["data"]["verification_passed"])
+            self.assertIsNone(result["data"]["fingerprint_matches"])
+        data = {"trust_verified": True, "name_verified": True, "tls_version": "TLSv1.3",
+                "sha256": "ab"*32, "not_before": "Jan  1 00:00:00 2020 GMT",
+                "not_after": "Jan  1 00:00:00 2030 GMT", "subject": [], "issuer": []}
+        for invalid in (dict(data, trust_verified=1), dict(data, name_verified=False),
+                        dict(data, sha256="bad"), {}):
+            with patch.object(certctl, "run_process", return_value={
+                    "rc": 0, "duration_ms": 1, "stdout": json.dumps(
+                        {"status": "ok", "exit_code": 0, "data": invalid})}):
+                with self.assertRaises(remote.RemoteError):
+                    certctl.tls_check(target, 443, "lab.example", 10, "ab"*32)
+        raw = json.dumps({"status": "ok", "exit_code": 0, "data": data})
+        raw = raw.replace('"trust_verified": true', '"trust_verified": false, "trust_verified": true')
+        with patch.object(certctl, "run_process", return_value={
+                "rc": 0, "duration_ms": 1, "stdout": raw}):
+            with self.assertRaises(remote.RemoteError):
+                certctl.tls_check(target, 443, "lab.example", 10, "ab"*32)
+
     @unittest.skipUnless(shutil.which("openssl"), "OpenSSL unavailable")
     def test_native_certificate_and_verified_loopback(self):
         cert, key = self.directory / "cert.pem", self.directory / "key.pem"
@@ -140,6 +199,13 @@ class CertificateTests(unittest.TestCase):
                         observed = tls_probe.verified_tls("127.0.0.1", port, name, trust)
                         self.assertTrue(observed["trust_verified"])
                         self.assertEqual(observed["sha256"], meta["sha256"])
+                        for expected, rc in ((meta["sha256"], 0),
+                                             ("0"*64 if meta["sha256"] != "0"*64 else "1"*64, 7)):
+                            result = {"exit_code": 0, "status": "ok", "data": dict(observed),
+                                      "expected_sha256": expected}
+                            certctl.transform("tls", result)
+                            self.assertEqual(result["exit_code"], rc)
+                            self.assertIs(result["data"]["verification_passed"], rc == 0)
                     else:
                         with self.assertRaises(ssl.SSLCertVerificationError):
                             tls_probe.verified_tls("127.0.0.1", port, name, trust)

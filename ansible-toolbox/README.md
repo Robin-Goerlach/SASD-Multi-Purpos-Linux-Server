@@ -36,7 +36,7 @@ Root-Kontext sind zulässig; keine produktive Anwendung. Siehe
 [Dienstwiederherstellung](docs/FAILED-SERVICE-RECOVERY.md) und
 [Dienstaktivierung](docs/INACTIVE-SERVICE-ACTIVATION.md) und
 [Log-Wiederöffnung](docs/DELETED-OPEN-LOG.md). Keine geplanten Wartungsplatzhalter verbleiben.
-`playbookctl run` führt ausschließlich die 30 geprüften Diagnose-Playbooks aus.
+`playbookctl run` führt ausschließlich die 36 geprüften Diagnose-Playbooks aus.
 
 Keine automatische Löschung, kein automatischer Dienststart, keine
 allgemeine /tmp-Bereinigung, kein privilegierter Helper. Das tmpfiles-Beispiel
@@ -54,7 +54,7 @@ Diagnose und manuelle Eskalation statt automatischer Änderung.
 - AGENTS.md: Entwicklungs- und Abnahmeregeln.
 - tests/check.sh: Katalogprüfung und Ansible-Syntaxprüfung ohne Verbindung zu echten Hosts.
 
-Die 30 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
+Die 36 Diagnose-Playbooks sind Erstimplementierungen; sieben Wartungskandidaten sind implementiert, aber nicht abgenommen. Die Syntaxprüfung und Labortests sind vor Freigabe erforderlich. Keine produktive Ausführung aus diesem Branch. 
 
 ## Administration CLI
 
@@ -96,7 +96,7 @@ See [inventory](docs/INVENTORY.md) for private local inventory management and [h
 1. Inventory management and shared execution core (implemented; deployment acceptance pending).
 2. Ansible ad-hoc script package (implementation scope frozen; acceptance pending): short controller-side commands, one operation/host, native Ansible command/setup/ping modules; local inventory and controller-side DNS/TCP/SSH/TLS checks are explicit exceptions. Optional target utilities are used only by the relevant command. No alternative remote framework.
 3. Consolidation and acceptance of the ad-hoc package: container and application probes, catalog/contract review, shared primitives, real lab SSH and distribution tests.
-4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 30 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
+4. Individually callable maintenance and recovery playbooks, following the original scenario catalog and development hitlist. 36 diagnostic playbooks, seven unverified maintenance candidates are registered; no orchestration or automatic decision logic.
 
 The monitoring server remains a separate caller. It chooses the host, tool and timing. The toolbox does not schedule, decide, retry or automatically repair. No production readiness claim from CI alone.
 
@@ -222,3 +222,35 @@ Existing verifyctl tcp accepts paired --source-address and --interface for one L
 ## Version 0.32.8 — Phase B development integration candidate
 
 Scope and remaining lab gaps documented in [Phase B integration review](docs/PHASE-B-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-B-INTEGRATION-REVIEW.de.md). Additional IPv4/IPv6 bound TCP success/refusal regression tests; no runtime or playbook changes. No operational acceptance or automatic merge.
+
+## Version 0.33.0 — independently callable SSH authentication diagnosis
+
+Phase B integrated through PR #3. New `diagnose/security/ssh-authentication` collects two bounded visible current-boot journal samples, known loaded SSH units and TCP listeners. No blocking or compromise verdict. See [Phase C security](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.1 — suspicious connection diagnosis
+
+New `diagnose/security/outgoing-connections` observes visible TCP/UDP sockets, available process associations, TCP listeners and local addresses. No active scan, direction verdict or automatic blocking. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.2 — privileged account diagnosis
+
+New `diagnose/security/privileged-accounts` reuses the exact existing local account collector and adds fixed file metadata. No effective sudo policy verdict, baseline changes or account changes. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.3 — authorized SSH key diagnosis
+
+New `diagnose/security/authorized-keys` reuses current-account key fingerprint and selected default SSH settings collectors. No key changes, automatic baseline comparison or effective authorization verdict. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.4 — process and systemd autostart diagnosis
+
+New `diagnose/security/process-autostart` observes numeric process identity, system unit-file and timer metadata and bounded executable-link suffix hints without executable paths or full arguments. No process or service changes. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.5 — integrity alert diagnosis
+
+New `diagnose/security/integrity-alert` observes existing service, timer and report metadata; a separate local `integrity_report.py` projects a previously approved private report without scanner summaries. No scanner execution, report permission changes or baseline updates. See [Phase C](docs/PHASE-C-SECURITY.md) and [deutsche Fassung](docs/PHASE-C-SECURITY.de.md).
+
+## Version 0.33.6 — certificate and TLS diagnosis
+
+Existing `certctl tls` accepts optional `--expect-sha256` for an independently approved leaf fingerprint in addition to mandatory chain/name verification. No trust override or new playbook. See [CERTCTL](docs/CERTCTL.md), [deutsche Fassung](docs/CERTCTL.de.md) and [Phase C](docs/PHASE-C-SECURITY.md).
+
+## Version 0.33.7 — Phase C development integration candidate
+
+See [Phase C integration review](docs/PHASE-C-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-C-INTEGRATION-REVIEW.de.md). Explicit regression for denial of all seven maintenance candidates; no runtime logic changes or operational acceptance.

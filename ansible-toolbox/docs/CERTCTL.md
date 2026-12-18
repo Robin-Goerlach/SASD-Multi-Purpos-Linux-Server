@@ -1,4 +1,4 @@
-# certctl 0.12.0 – certificate diagnostics
+# certctl 0.33.6 – certificate diagnostics
 
 Separate read-only tool. No certificate issuance, renewal, key generation,
 deployment, service reload or automatic trust changes. The root repository's
@@ -56,3 +56,31 @@ References:
 - https://docs.openssl.org/3.0/man1/openssl-x509/
 - https://docs.python.org/3.11/library/ssl.html
 
+
+## 0.33.6 — expected deployed leaf certificate
+
+Inspect the independently approved certificate-only file first and
+compare its reported certificate.sha256 with the leaf actually served:
+
+    certctl inspect -g lab01 --file /etc/ssl/certs/lab.pem --format json
+    certctl tls -g lab01 --port 8443 --name lab.example --expect-sha256 <approved-64-hex-digits> --format json
+
+Replace the entire placeholder (including angle brackets) with the
+approved SHA-256 digest of the DER leaf certificate: exactly 64 hex
+digits, upper/lowercase accepted, no separators or whitespace. Do not
+derive trust solely from an unverified endpoint or an unapproved target
+file. This is an explicit additional expected condition; no automatic
+selection or retrieval of a file and no change to default trust.
+The original file metadata and live TLS operations remain independent.
+No connection on dry-run or invalid fingerprint. A successful trusted
+handshake with a different leaf or a no-longer-current validity interval
+returns exit 7 and verification_passed=false. A failed handshake gives
+no fingerprint comparison (null), never an unverified fallback.
+Successful exit 0 with this option requires trust/name validation,
+the observed fingerprint matching and current validity on the controller
+clock. Require explicit verification_passed=true as well as exit 0.
+Pre-report errors may omit comparison fields. No fingerprint condition
+is asserted when the option is omitted. Matching does not prove private
+key storage, all load-balanced instances, revocation or application health.
+Only one connection, no HTTP payload; normal TLS traffic/logs possible.
+Private CA must already be in the controller's trust configuration.

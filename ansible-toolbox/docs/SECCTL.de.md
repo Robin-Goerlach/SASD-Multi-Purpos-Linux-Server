@@ -40,3 +40,7 @@ Härtungsausgabe enthält aktuelle ASLR-, Kernel-Zeiger-/dmesg-Beschränkungen, 
 Ziel-Python, coreutils, procps, util-linux last, systemd und optional sshd/nft und Paketwerkzeuge je nach Bedarf. Native Zielkommandos sind auf 20 s begrenzt; Controller standardmäßig 30 s, 1–120. Gemeinsame Geltungsbereichsoptionen und JSON-Ausgabe gelten.
 
 Tests: synthetische Konto-/Schlüssel-/Konfigurations-/Zählerergebnisse, Gruppenkandidaten, fehlerhafte Daten, deaktiviertes Ziel, Ausgabevertraulichkeit, Wiederverwendung vorhandener Abfragen, native lokale Ansible-Konteninspektion und entbehrliche authorized_keys-Testdatei. Kein privilegiertes natives sshd/nft, tatsächliches SSH oder Produktionshosts. Abnahme für Debian Bookworm, Rocky und openSUSE weiterhin erforderlich.
+
+## 0.33.0 SSH-Störungs-Playbook
+
+Siehe [Phase C Sicherheit](PHASE-C-SECURITY.de.md). Bestehende secctl-Kommandos bleiben unverändert; das eigenständige Playbook umfasst getrennte sichtbare Accepted-/Fehlversuchsstichproben der drei bekannten Units, geladene Dienst-Units und TCP-Listener, ohne automatische Sperren oder Konfigurationsinspektion.

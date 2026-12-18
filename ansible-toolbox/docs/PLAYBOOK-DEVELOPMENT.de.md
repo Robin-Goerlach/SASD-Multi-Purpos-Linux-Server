@@ -1,6 +1,6 @@
-<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.32.8; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von PLAYBOOK-DEVELOPMENT.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.7; historische Quellstandangabe beibehalten. -->
 
-# Playbook-Entwicklung — 0.32.7
+# Playbook-Entwicklung — 0.33.7
 
 Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos eingefroren; Laborabnahme und verbleibende Remote-Ressourcen-/Datenschutzprüfung sind weiterhin Freigabevoraussetzungen. Der Monitoringserver bleibt ein separater Aufrufer.
 
@@ -34,7 +34,15 @@ Der Ad-hoc-Implementierungsumfang ist bei 201 Diagnose-/Verifikationskommandos e
 | 0.32.6 | Phase-B-Störung redundanter Pfade | eine unabhängige Momentaufnahme von Link, Routing und optionalen Nexthop-Objekten; keine Pfadumschaltung oder Redundanzbewertung |
 | 0.32.7 | Phase B gebundene TCP-Verifikation | bestehendes verifyctl tcp mit gepaarten Quell-/Geräteargumenten und unabhängigen Nachweisen; keine Ausweichverbindung, kein Failover oder neues Kommando |
 | 0.32.8 | Phase-B-Integrationskandidat | zweisprachige Störungs-/Abnahmematrix und native Loopback-Regressionen; keine Laufzeitänderungen |
-| als Nächstes | Phase-B-Entwicklungsmerge prüfen | explizite Entscheidung nach CI- und Diff-Prüfung; danach konkrete Phase-C-Sicherheitsdiagnosen |
+| 0.33.0 | Phase C auffällige SSH-Authentifizierung | eigenständiges Diagnose-Playbook für sichtbare Authentifizierungsstichproben, Dienst-Units und TCP-Listener; keine Sperren |
+| 0.33.1 | Phase C auffällige Netzwerkverbindungen | eigenständige passive Socket- und lokale Adressnachweise; kein Richtungs- oder Kompromittierungsurteil |
+| 0.33.2 | Phase C unerwartete privilegierte Konten | exakt vorhandene Kontenabfrage wiederverwenden; ergänzende Dateimetadaten; kein Urteil zur wirksamen Richtlinie |
+| 0.33.3 | Phase C unbekannte autorisierte SSH-Schlüssel | vorhandene Fingerabdruckabfrage des aktuellen Kontos und ausgewählte Standard-Daemon-Einstellungen; kein Urteil zur wirksamen Autorisierung |
+| 0.33.4 | Phase C verdächtige Prozesse und Autostart | numerische Prozessidentität, System-Unit-Dateien/Timer und begrenzte Exe-Link-Hinweise; keine Prozess- oder Dienständerung |
+| 0.33.5 | Phase C Integritätswarnungen | passive Dienst-/Timer-/Berichtsmetadaten und separate private lokale Berichtsprojektion; keine Scanner oder Baseline-Änderungen |
+| 0.33.6 | Phase C Zertifikatsfehler | certctl tls mit optionalem explizitem Soll-SHA-256 des Endzertifikats wiederverwenden; verpflichtende Vertrauens-/Namensprüfung unverändert |
+| 0.33.7 | Phase-C-Integrationskandidat | zweisprachige Abnahmematrix und expliziter Regressionstest zur Verweigerung aller sieben Wartungskandidaten; keine Laufzeitänderungen |
+| als Nächstes | Phase-C-Entwicklungsmerge prüfen | explizite Entscheidung nach CI- und Diff-Prüfung; danach Phase D Backup-/Speicherstörungen |
 | später | Phase B–D | Netzwerk, Sicherheit, Backup-/Speicher-/Anwendungswiederherstellung, Konsolengrenzen |
 | bedingt | Phase E–F | anbieterspezifische und risikoreiche/manuelle Fälle; nicht automatisch ausführbar |
 

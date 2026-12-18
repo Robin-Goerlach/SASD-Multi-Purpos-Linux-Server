@@ -1,4 +1,4 @@
-# Playbook development — 0.32.8
+# Playbook development — 0.33.7
 
 Ad-hoc implementation scope frozen at 201 diagnostic/verification commands;
 lab acceptance and remaining remote resource/privacy review are still
@@ -34,7 +34,15 @@ release gates. The monitoring server remains a separate caller.
 | 0.32.6 | Phase B redundant path incident | one independent snapshot of link, routing and optional nexthop objects; no path switching or redundancy verdict |
 | 0.32.7 | Phase B bound TCP verification | existing verifyctl tcp with paired source/device arguments and independent evidence; no fallback, failover or new command |
 | 0.32.8 | Phase B integration candidate | bilingual incident/acceptance matrix and native loopback regression cases; no runtime changes |
-| next | Phase B development merge review | explicit decision after CI and diff review; then Phase C concrete security diagnostics |
+| 0.33.0 | Phase C suspicious SSH authentication | one independent diagnostic playbook for visible authentication samples, service units and TCP listeners; no blocking |
+| 0.33.1 | Phase C suspicious network connections | standalone passive socket and local-address evidence; no direction or compromise verdict |
+| 0.33.2 | Phase C unexpected privileged accounts | reuse exact existing account probe; supplementary file metadata; no effective policy verdict |
+| 0.33.3 | Phase C unknown authorized SSH keys | existing current-account fingerprint and selected default daemon settings probes; no effective authorization verdict |
+| 0.33.4 | Phase C suspicious processes and autostart | numeric process identity, system unit-file/timer metadata and bounded executable-link suffix observation; no process or service changes |
+| 0.33.5 | Phase C integrity alerts | passive service/timer/report metadata and separate private local report projection; no scanner execution or baseline changes |
+| 0.33.6 | Phase C certificate failures | reuse certctl tls with optional explicit expected leaf SHA-256; mandatory trust/name verification unchanged |
+| 0.33.7 | Phase C integration candidate | bilingual acceptance matrix and explicit all-seven maintenance refusal regression; no runtime changes |
+| next | Phase C development merge review | explicit decision after CI and diff review; then Phase D backup/storage incidents |
 | later | Phase B–D | network, security, backup/storage/application recovery, console boundaries |
 | conditional | Phase E–F | provider-specific and high-risk/manual cases; not automatically runnable |
 

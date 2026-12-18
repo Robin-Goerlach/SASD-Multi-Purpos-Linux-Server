@@ -1,4 +1,4 @@
-.TH CERTCTL 1 "December 2026" "SASD 0.12.0" "User Commands"
+.TH CERTCTL 1 "December 2026" "SASD 0.33.6" "User Commands"
 .SH NAME
 certctl \- read-only X.509 certificate and TLS endpoint diagnostics
 .SH SYNOPSIS
@@ -15,7 +15,7 @@ Check validity dates only, not trust.
 .TP
 .B tls
 Verify live TLS chain and identity from controller. --port defaults to 443;
---name defaults to the inventory address. No insecure mode.
+--name defaults to the inventory address. Optional --expect-sha256 HEX\nrequires the exact 64-digit SHA-256 leaf fingerprint in addition to normal\nchain and identity validation. No insecure mode or trust override.
 .SH OPTIONS
 .BR \-g ", " \-H ", " \-l ", " \-i ", " \-\-profile
 select inventory before or after command.

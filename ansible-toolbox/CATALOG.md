@@ -1,6 +1,6 @@
 # Was-wäre-wenn-Katalog
 
-Die in catalog.json registrierten 30 Diagnose-Implementierungen, sieben nicht abgenommene Wartungskandidaten (APT, DNF, Zypper, Scratch, Testdienst-Wiederherstellung, -Aktivierung und Log-Wiederöffnung) sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
+Die in catalog.json registrierten 36 Diagnose-Implementierungen, sieben nicht abgenommene Wartungskandidaten (APT, DNF, Zypper, Scratch, Testdienst-Wiederherstellung, -Aktivierung und Log-Wiederöffnung) sind vom folgenden Ausbaukatalog zu unterscheiden. Alle Maßnahmen sind einzeln aufrufbar zu konzipieren. D = Diagnose, W = begrenzte Wartung, F = explizite menschliche Freigabe bzw. manuelle Durchführung. Keine automatische Steuerung in dieser Bibliothek.
 
 | Ereignis | Vorzubereitende Werkzeuge | Klasse |
 |---|---|---|

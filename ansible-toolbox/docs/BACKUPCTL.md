@@ -93,3 +93,22 @@ leak, fixed registry, native local Ansible missing-report fixture and
 installation lifecycle. Real root-owned report access and end-to-end backup
 producer, physical target and restore acceptance remain outstanding.
 
+
+## H35 — optional capacity requirement (0.34.0)
+
+    backupctl verify-age -g lab01 --job lab-system --max-hours 48 --min-available-bytes 1073741824
+
+The optional positive byte threshold (1..2^64-1) adds a restrictive
+condition to the existing verify-age operation. The last backup attempt
+must still succeed, and the backup, publication and capacity observation
+must all be no older than the explicitly chosen --max-hours. The reported
+available bytes must meet the threshold, including equality, and total
+capacity must be positive. Missing or stale capacity, a failed/partial
+latest attempt or insufficient space yields verification_failed / exit 7.
+All selected jobs must pass; --job restricts the assertion to one exact ID.
+The output includes each capacity observation, age and capacity_requirement_passed.
+Time boundaries use exact UTC timestamp differences. --dry-run validates
+parameters without a probe; it does not assert capacity. Without the option,
+verify-age retains its previous scope. This is recorded evidence only, not a
+live measurement, authenticated provider response or proof of recovery.
+No capacity collection, backup, restore, retention or pruning is performed.

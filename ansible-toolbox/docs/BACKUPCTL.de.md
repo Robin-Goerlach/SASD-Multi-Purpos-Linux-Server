@@ -44,3 +44,22 @@ Für eine kontrollierte Installation an der lokalen Konsole den validierten Beri
 Geltungsbereichsoptionen vor/nach dem Kommando, ein explizites aktives Ziel, Nicht-root-SSH-Konto, --format json und gemeinsame Exitcodes. Standard-Controller-Frist 30 Sekunden, Remote-Frist 20 Sekunden. Fehlender Bericht oder Berechtigungsfehler ist ein Abfragefehler, kein gesundes Backup. Fehlerhafte Berichte werden zurückgewiesen, ohne den Rohinhalt weiterzugeben. Exitcode 0 bedeutet abgeschlossene Beobachtung; verify-age verlangt zusätzlich einen erfolgreichen letzten aufgezeichneten Backup-Versuch und Alter/Veröffentlichung innerhalb von --max-hours (1..87600). Nicht gemeldete Fehler sind nicht sichtbar. Eine Live-Integritäts-/Wiederherstellungsprüfung, Anbieteradapter für Borg/andere Werkzeuge, Kapazitätserfassung und Aufbewahrungsrichtlinie bleiben getrennte Arbeiten. Restic-spezifische Konvertierung ruft Restic nicht auf und liest keine Passwörter.
 
 Tests: synthetische gültige/ungültige Berichte, veraltete/fehlgeschlagene Fälle, keine Offenlegung roher Ausgaben, festes Register, native lokale Ansible-Testkonstellation mit fehlendem Bericht und Installationslebenszyklus. Tatsächlicher Zugriff auf root-eigene Berichte und Ende-zu-Ende-Abnahme des Backup-Erzeugers, des physischen Ziels sowie der Wiederherstellung stehen weiterhin aus.
+
+## H35 – optionale Kapazitätsanforderung (0.34.0)
+
+    backupctl verify-age -g lab01 --job lab-system --max-hours 48 --min-available-bytes 1073741824
+
+Die optionale positive Mindestgröße in Bytes (1..2^64-1) ergänzt die
+bestehende verify-age-Prüfung. Der letzte Sicherungsversuch muss erfolgreich
+sein; Backup, Veröffentlichung und Kapazitätsmessung dürfen nicht älter als
+--max-hours sein. Gemeldeter freier Speicher muss mindestens der Grenze
+entsprechen; Gesamtkapazität muss positiv sein. Fehlende oder veraltete
+Kapazitätsdaten, fehlgeschlagene/partielle Sicherungen und zu wenig Platz
+liefern verification_failed / Exitcode 7. Alle ausgewählten Jobs müssen
+bestehen; --job beschränkt die Prüfung auf eine exakte ID. Die Ausgabe
+enthält Messung, Alter und capacity_requirement_passed. Zeitgrenzen werden
+anhand exakter UTC-Zeitdifferenzen geprüft. --dry-run validiert lokal ohne
+Zielkontakt. Ohne die Option gilt der bisherige Prüfumfang. Die Daten sind
+nur veröffentlichte Nachweise, keine Live-Messung, keine Authentizitäts- oder
+Wiederherstellbarkeitsgarantie. Keine Kapazitätserfassung, Sicherung,
+Wiederherstellung, Aufbewahrungsänderung oder Löschung.

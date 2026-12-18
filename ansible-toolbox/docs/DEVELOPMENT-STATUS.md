@@ -1,4 +1,4 @@
-# Development status — 0.33.7
+# Development status — 0.34.0
 
 This is an implementation snapshot, not acceptance. Original foundation
 hitlist G01–G36 and scenario work packages H01–H74 remain the planning
@@ -121,3 +121,13 @@ remain substantial.
 | deferred | Btrfs-specific filesystem/subvolume/scrub reports if required by actual hosts; no migration prerequisite |
 
 Release versions after 0.20 are provisional. Stop expanding ad-hoc scope after these blocks; implement registered maintenance/recovery playbooks next. Full SQL diagnostics remain conditional on a separate credential policy.
+
+## 0.34.0 — recovered hitlist and H35 increment
+
+Phase C 0.33.7 PR #4 was merged after all three PR workflows passed.
+The original hitlist version 1.0 (2026-12-09) has been recovered; see
+[Phase C/D mapping](PHASE-C-D-HITLIST-MAPPING.md). Earlier documents remain
+historical snapshots. H35 adds an optional fresh capacity requirement to
+existing backupctl verify-age, with neither a new command ID nor a playbook.
+No H35 acceptance claim until real publisher/target/capacity observations
+are checked. H36 is next; live recovery belongs to SCR or approved operator.

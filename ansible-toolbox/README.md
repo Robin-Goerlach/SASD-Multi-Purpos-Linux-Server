@@ -254,3 +254,7 @@ Existing `certctl tls` accepts optional `--expect-sha256` for an independently a
 ## Version 0.33.7 — Phase C development integration candidate
 
 See [Phase C integration review](docs/PHASE-C-INTEGRATION-REVIEW.md) and [deutsche Fassung](docs/PHASE-C-INTEGRATION-REVIEW.de.md). Explicit regression for denial of all seven maintenance candidates; no runtime logic changes or operational acceptance.
+
+## Version 0.34.0 — H35 backup evidence capacity
+
+The original scenario hitlist has been recovered. See [Phase C/D mapping](docs/PHASE-C-D-HITLIST-MAPPING.md) ([Deutsch](docs/PHASE-C-D-HITLIST-MAPPING.de.md)). Existing backupctl verify-age accepts an optional --min-available-bytes threshold; missing, stale or insufficient published capacity cannot pass. No live repository access or recovery. H35 remains subject to real lab acceptance.

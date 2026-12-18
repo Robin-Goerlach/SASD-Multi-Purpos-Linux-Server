@@ -75,6 +75,82 @@ class BackupTests(unittest.TestCase):
         with self.assertRaises(remote.RemoteError):
             backupctl.view("status", self.document, now=datetime(2025, 1, 1, tzinfo=timezone.utc))
 
+    def test_verify_age_optional_capacity_assertion(self):
+        job = self.document["jobs"][0]
+        capacity = {"observed_at_utc": "2026-01-03T08:00:00Z",
+                    "total_bytes": 1000, "available_bytes": 100}
+        def verify(**kwargs):
+            return backupctl.view("verify-age", self.document, max_hours=48, now=NOW,
+                                  min_available_bytes=100, **kwargs)
+        for report, passes in (
+            (None, False),
+            (dict(capacity, total_bytes=0, available_bytes=0), False),
+            (dict(capacity, available_bytes=0), False),
+            (dict(capacity, available_bytes=99), False),
+            (capacity, True),
+            (dict(capacity, observed_at_utc="2026-01-01T10:00:00Z"), True),
+            (dict(capacity, observed_at_utc="2026-01-01T09:59:59.999999Z"), False),
+        ):
+            with self.subTest(capacity=report):
+                job["capacity"] = report
+                result = verify()
+                self.assertEqual(result["verification_passed"], passes)
+                self.assertEqual(result["jobs"][0]["capacity_requirement_passed"], passes)
+                self.assertEqual(result["minimum_available_bytes"], 100)
+        job["capacity"] = capacity
+        other = copy.deepcopy(job)
+        other.update(id="other-job", capacity=None)
+        self.document["jobs"].append(other)
+        self.assertFalse(verify()["verification_passed"])
+        self.assertTrue(verify(job_id=job["id"])["verification_passed"])
+        # A fresh capacity observation cannot hide a failed or partial backup.
+        for outcome in ("failed", "partial"):
+            failed = {"kind": "backup", "outcome": outcome,
+                      "completed_at_utc": "2026-01-03T07:00:00Z",
+                      "snapshot_id": None, "coverage": "unknown", "error_code": "io"}
+            job["events"].append(failed)
+            self.assertFalse(verify(job_id=job["id"])["verification_passed"])
+            job["events"].pop()
+        # No successful backup, stale publication and stale backup all fail.
+        empty = copy.deepcopy(self.document)
+        empty["jobs"][0]["events"] = []
+        self.assertFalse(backupctl.view("verify-age", empty, max_hours=48, now=NOW,
+                                       min_available_bytes=100)["verification_passed"])
+        future_now = datetime(2026, 1, 5, 9, tzinfo=timezone.utc)
+        self.assertFalse(backupctl.view("verify-age", self.document, max_hours=48,
+                                       now=future_now, min_available_bytes=100)["verification_passed"])
+        # Existing callers without a capacity condition are unaffected by null capacity.
+        result = backupctl.view("verify-age", self.document, max_hours=48, now=NOW)
+        self.assertTrue(result["verification_passed"])
+        self.assertNotIn("minimum_available_bytes", result)
+
+    def test_verify_age_capacity_cli_preview_and_failure(self):
+        args = ["verify-age", "lab01", "-i", str(self.path), "--max-hours", "48",
+                "--format", "json", "--min-available-bytes"]
+        with patch.object(backupctl, "ansible_probe") as probe:
+            for value in ("0", "-1", str(1 << 64)):
+                for extra in ([], ["--dry-run"]):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(backupctl.main(args + [value] + extra), 3)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(backupctl.main(args + ["1", "--dry-run"]), 0)
+            planned = json.loads(out.getvalue())
+            self.assertEqual(planned["status"], "planned")
+            self.assertFalse(planned["probe_invoked"])
+            self.assertIsNone(planned["data"]["verification_passed"])
+            probe.assert_not_called()
+        with patch.object(backupctl, "ansible_probe", return_value={
+                "status": "ok", "exit_code": 0,
+                "data": {"stdout": json.dumps(self.document), "rc": 0}}) as probe:
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(backupctl.main(args + ["1"]), 7)
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["status"], "verification_failed")
+            self.assertFalse(result["data"]["verification_passed"])
+            self.assertFalse(result["data"]["jobs"][0]["capacity_requirement_passed"])
+            self.assertFalse(result["changed"])
+            probe.assert_called_once()
+
     def test_restic_adapter_minimal(self):
         report = {"action": "backup", "completed_at_utc": "2026-01-02T03:00:00Z",
                   "output": 'truncated text\n{"message_type":"summary","snapshot_id":"0123456789abcdef","secret":"never emit"}'}

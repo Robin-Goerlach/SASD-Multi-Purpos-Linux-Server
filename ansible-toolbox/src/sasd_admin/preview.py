@@ -56,10 +56,8 @@ def validate(namespace, command, target, args):
             require(minimum is None or 0 <= minimum <= 3650, "Minimum days must be 0..3650.")
             perspective = "target-file/controller-clock"
     elif namespace == "backup":
-        from .backup_evidence import token
-        job, hours = take("job"), take("max_hours")
-        require(job is None or token(job), "Invalid backup job ID.")
-        require(hours is None or 1 <= hours <= 87600, "Maximum hours must be 1..87600.")
+        from .backupctl import validate_requirements
+        validate_requirements(take("job"), take("max_hours"), take("min_available_bytes"))
         spec("backup.evidence")
     elif namespace == "vm":
         spec(operation, vm_name=take("vm"))

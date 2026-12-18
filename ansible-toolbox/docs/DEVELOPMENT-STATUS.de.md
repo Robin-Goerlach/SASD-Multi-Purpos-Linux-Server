@@ -1,4 +1,4 @@
-<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.33.7; historische Quellstandangabe beibehalten. -->
+<!-- Deutsche Übersetzung von DEVELOPMENT-STATUS.md; Quellstand: 42e5907da566ca502d9fac536d777d2b68d2248a. Englisches Original bleibt unverändert. Historische Aussagen beziehen sich auf dessen Versionsstand. Ergänzt bzw. abgeglichen für 0.34.0; historische Quellstandangabe beibehalten. -->
 
 # Entwicklungsstand — 0.33.7
 
@@ -95,3 +95,13 @@ Der Monitoringserver bleibt ein separates Projekt. Aus Kommandoanzahlen lässt s
 | zurückgestellt | Btrfs-spezifische Dateisystem-/Subvolume-/Scrub-Berichte bei Bedarf realer Hosts; keine Migrationsvoraussetzung |
 
 Release-Versionen nach 0.20 sind vorläufig. Ad-hoc-Umfang nach diesen Blöcken nicht weiter ausbauen; als Nächstes registrierte Wartungs-/Wiederherstellungs-Playbooks implementieren. Vollständige SQL-Diagnosen bleiben von einer separaten Zugangsdatenrichtlinie abhängig.
+
+## 0.34.0 – wiedergefundene Hitliste und H35-Inkrement
+
+Phase C 0.33.7 (PR #4) wurde nach erfolgreichem Abschluss aller drei PR-CI
+integriert. Die Original-Hitliste Version 1.0 (09.12.2026) liegt wieder vor;
+siehe [Phase-C/D-Zuordnung](PHASE-C-D-HITLIST-MAPPING.de.md). Ältere Dokumente
+bleiben historische Momentaufnahmen. H35 ergänzt eine optionale aktuelle
+Kapazitätsbedingung in backupctl verify-age, ohne neue Kommando-ID oder
+Playbook. H35 erst nach Prüfung des echten Publishers/Ziels und der Messung
+abnehmen. H36 folgt; Wiederherstellung gehört zu SCR/freigegebenem Operator.
